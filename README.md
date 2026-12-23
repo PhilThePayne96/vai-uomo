@@ -84,7 +84,8 @@ RIR e la nota dell'esercizio se l'avevi scritta.
 
 In Progressi -> **Storico** c'e' tutto, in ordine di data: le sessioni e
 anche i giorni segnati sulla Home (riposo, camminata, corsa...). Quelli
-segnati in anticipo stanno in cima, con "In programma". Toccando un giorno
+segnati in anticipo stanno in cima, con "In programma": nell'elenco corto i 3
+piu' vicini, con "Mostra tutto" tutti. Toccando un giorno
 segnato vai alla Home su quel giorno, dove lo cambi o lo togli.
 
 Tocchi una sessione e si apre: ogni
@@ -112,8 +113,10 @@ apre nello storico), e i pulsanti per **segnare il giorno**:
   facoltativa (40 min, 5 km)
 
 Si segnano anche i giorni che devono ancora venire: il mercoledi' puoi
-gia' mettere il sabato come riposo, e con `›` arrivi fino alla settimana
-prossima. In Home la casella di un giorno segnato in anticipo ha il bordo
+gia' mettere il sabato come riposo. Con `‹ ›`, o con uno **swipe** a destra e
+a sinistra, si va indietro e avanti di quante settimane vuoi. Lo stesso swipe
+nella pagina Schede passa da una scheda all'altra.
+In Home la casella di un giorno segnato in anticipo ha il bordo
 tratteggiato. Lo streak conta i giorni attivi di fila,
 sessioni e attivita'; un riposo segnato non lo aumenta e non lo spezza, un
 giorno vuoto si'. "Questa sett." conta solo le sessioni.

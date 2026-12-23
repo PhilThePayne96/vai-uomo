@@ -72,6 +72,9 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--f
 html,body{overflow:hidden;overscroll-behavior:none}
 body{display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
 #main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
+/* Di lato non scorre niente: il gesto resta all'app, per lo swipe. */
+#page-dashboard,#page-schede{touch-action:pan-y pinch-zoom}
+.top-tabs,.sub-tabs{touch-action:pan-x pan-y pinch-zoom}
 
 nav{order:2;flex-shrink:0;z-index:100;background:var(--bg2);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:8px 0 max(12px,env(safe-area-inset-bottom))}
 nav button{background:none;border:none;color:var(--muted);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-family:var(--font);transition:color .15s;padding:0 6px}
@@ -144,7 +147,6 @@ label{font-size:12px;color:var(--muted);margin-bottom:4px;display:block;font-wei
 .wk-nav{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .wk-nav h3{flex:1;margin:0;text-align:center}
 .wk-btn{background:var(--bg2);border:1px solid var(--border);color:var(--text);border-radius:8px;width:38px;height:32px;font-size:18px;cursor:pointer}
-.wk-btn:disabled{opacity:.25;cursor:default}
 .day-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-bottom:10px}
 .day-tile{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:8px 2px;text-align:center;cursor:pointer;min-width:0}
 .day-tile.done{border-color:var(--green);background:#071407}
@@ -430,7 +432,7 @@ label{font-size:12px;color:var(--muted);margin-bottom:4px;display:block;font-wei
 <div class="dlg" id="dlg" hidden><div class="dlg-box"><div class="dlg-txt" id="dlgTxt"></div><div class="dlg-btns" id="dlgBtns"></div></div></div>
 
 <!-- STORICO INCISO DAL PC — non modificare a mano: lo riscrive  node bake.js  -->
-<script id="seed" type="application/json">{"sessions":[{"id":1791820800000,"ts":1791820800000,"type":"bb_lun","label":"💪 BB Singolo — Lunedì","block":1,"week":1,"dayLabel":"Lun","exercises":[{"id":"bb_wup_lun","name":"Warm-up — Rotazioni pesi su mani","blk":1,"series":[{"peso":"16","reps":"20","rir":""},{"peso":"16","reps":"20","rir":""}],"note":""},{"id":"bb_skull_lun","name":"Skull Crasher su panca piana","blk":1,"series":[{"peso":"6","reps":"12","rir":""},{"peso":"6","reps":"12","rir":""}],"note":""},{"id":"bb_frpr_lun","name":"French Press con manubrio su panca piana","blk":1,"series":[{"peso":"16","reps":"12","rir":""},{"peso":"16","reps":"12","rir":""}],"note":""},{"id":"bb_curl70_lun","name":"Curl Bicipiti su panca 70°","blk":1,"series":[{"peso":"10","reps":"10","rir":""},{"peso":"10","reps":"10","rir":""}],"note":""},{"id":"bb_hammer_lun","name":"Curl Hammer Bicipiti in piedi alternati","blk":1,"series":[{"peso":"10","reps":"10","rir":""},{"peso":"10","reps":"10","rir":""}],"note":""},{"id":"bb_alzlat_lun","name":"Alzate Laterali sopra spalle su panca 70°","blk":1,"series":[{"peso":"6","reps":"12","rir":""},{"peso":"6","reps":"12","rir":""}],"note":""},{"id":"bb_crocinv_lun","name":"Croci Inverse su panca 30-40°","blk":1,"series":[{"peso":"6","reps":"12","rir":""},{"peso":"6","reps":"12","rir":""}],"note":""}],"notes":"Inserita dal PC: tutto come da scheda BLK1. RIR non registrato.","rating":2},{"id":1791909000000,"ts":1791909000000,"type":"bb_mar","label":"💪 BB Singolo — Martedì","block":1,"week":1,"dayLabel":"Mar","exercises":[{"id":"bb_wup_mar","name":"Warm-up — Calf Raise in piedi con DB","blk":1,"series":[{"peso":"","reps":"15","rir":""},{"peso":"","reps":"15","rir":""},{"peso":"","reps":"15","rir":""}],"note":""},{"id":"bb_spinte_mar","name":"Spinte su panca 0° (Press piana DB)","blk":1,"series":[{"peso":"16","reps":"10","rir":""},{"peso":"16","reps":"10","rir":""}],"note":""},{"id":"bb_croci_mar","name":"Croci su panca 0°/30°","blk":1,"series":[{"peso":"10","reps":"12","rir":""},{"peso":"10","reps":"12","rir":""}],"note":""},{"id":"bb_janicki_mar","name":"Janicki Fly su panca 0°","blk":1,"series":[{"peso":"6","reps":"6","rir":""},{"peso":"6","reps":"6","rir":""}],"note":""},{"id":"bb_rematore_mar","name":"Rematore DB un braccio su panca 30°","blk":1,"series":[{"peso":"16","reps":"8","rir":""},{"peso":"16","reps":"8","rir":""}],"note":"Mi e' piaciuto"},{"id":"bb_rem_bil_mar","name":"Rematore bilaterale busto inclinato (2 DB)","blk":1,"series":[{"peso":"16","reps":"10","rir":""},{"peso":"16","reps":"10","rir":""}],"note":"Mi e' piaciuto"},{"id":"bb_pullover_mar","name":"Pullover DB su panca","blk":1,"series":[{"peso":"16","reps":"10","rir":""},{"peso":"16","reps":"10","rir":""}],"note":"Non mi e' dispiaciuto"},{"id":"bb_inclfr_mar","name":"Incline Front Raise pancia su panca 60°","blk":1,"series":[{"peso":"6","reps":"8","rir":""},{"peso":"6","reps":"8","rir":""}],"note":"E' quello che sento meno"}],"notes":"Inserita dal PC: tutto come da scheda BLK1. RIR non registrato.","rating":2},{"id":1792162800000,"ts":1792162800000,"type":"bb_gio","label":"💪 BB Singolo — Giovedì","block":1,"week":1,"dayLabel":"Ven","exercises":[{"id":"bb_wup_gio","name":"Warm-up — Rotazioni pesi su mani","blk":1,"series":[{"peso":"16","reps":"20","rir":""},{"peso":"16","reps":"20","rir":""}],"note":""},{"id":"bb_press_gio","name":"Press Spalle su panca 60-70°","blk":1,"series":[{"peso":"16","reps":"10","rir":""},{"peso":"16","reps":"10","rir":""}],"note":""},{"id":"bb_alzlat2_gio","name":"Alzate Laterali in piedi","blk":1,"series":[{"peso":"6","reps":"12","rir":""},{"peso":"6","reps":"12","rir":""}],"note":""},{"id":"bb_crocinv2_gio","name":"Croci Inverse panca 30-40°","blk":1,"series":[{"peso":"6","reps":"12","rir":""},{"peso":"6","reps":"12","rir":""}],"note":""},{"id":"bb_clown_gio","name":"Clown Curl su panca","blk":1,"series":[{"peso":"6","reps":"10","rir":""},{"peso":"6","reps":"10","rir":""}],"note":""},{"id":"bb_french_gio","name":"French Press seduto su panca 90° (1 DB)","blk":1,"series":[{"peso":"10","reps":"12","rir":""},{"peso":"10","reps":"12","rir":""}],"note":""}],"rating":2},{"id":1792424435838,"ts":1792424435838,"type":"bb_lun","label":"💪 BB Singolo — Lunedì","block":1,"week":2,"dayLabel":"Lun","exercises":[{"id":"bb_wup_lun","name":"Warm-up — Rotazioni pesi su mani","blk":1,"series":[{"peso":"16","reps":"20","rir":""},{"peso":"16","reps":"20","rir":""}],"note":""},{"id":"bb_skull_lun","name":"Skull Crasher su panca piana","blk":1,"series":[{"peso":"6","reps":"12","rir":""},{"peso":"6","reps":"12","rir":""}],"note":""},{"id":"bb_frpr_lun","name":"French Press con manubrio su panca piana","blk":1,"series":[{"peso":"16","reps":"12","rir":""},{"peso":"16","reps":"12","rir":""}],"note":""},{"id":"bb_curl70_lun","name":"Curl Bicipiti su panca 70°","blk":1,"series":[{"peso":"10","reps":"10","rir":""},{"peso":"10","reps":"10","rir":""}],"note":""},{"id":"bb_hammer_lun","name":"Curl Hammer Bicipiti in piedi alternati","blk":1,"series":[{"peso":"10","reps":"10","rir":""},{"peso":"10","reps":"10","rir":""}],"note":""},{"id":"bb_alzlat_lun","name":"Alzate Laterali sopra spalle su panca 70°","blk":1,"series":[{"peso":"6","reps":"12","rir":""},{"peso":"6","reps":"12","rir":""}],"note":""},{"id":"bb_crocinv_lun","name":"Croci Inverse su panca 30-40°","blk":1,"series":[{"peso":"6","reps":"12","rir":""},{"peso":"6","reps":"12","rir":""}],"note":""},{"id":"bb_shrug_lun","name":"Shrug DB seduto su panca 70°","blk":1,"series":[{"peso":"16","reps":"12","rir":""},{"peso":"16","reps":"12","rir":""}],"note":""}],"rating":2},{"id":1792514725637,"ts":1792514725637,"type":"bb_mar","label":"💪 BB Singolo — Martedì","block":1,"week":2,"dayLabel":"Mar","exercises":[{"id":"bb_wup_mar","name":"Warm-up — Calf Raise in piedi con DB","blk":1,"series":[{"peso":"","reps":"15","rir":""},{"peso":"","reps":"15","rir":""},{"peso":"","reps":"15","rir":""}],"note":""},{"id":"bb_spinte_mar","name":"Spinte su panca 0° (Press piana DB)","blk":1,"series":[{"peso":"16","reps":"10","rir":""},{"peso":"16","reps":"10","rir":""}],"note":""},{"id":"bb_croci_mar","name":"Croci su panca 0°/30°","blk":1,"series":[{"peso":"10","reps":"12","rir":""},{"peso":"10","reps":"12","rir":""}],"note":""},{"id":"bb_rematore_mar","name":"Rematore DB un braccio su panca 30°","blk":1,"series":[{"peso":"16","reps":"8","rir":""},{"peso":"16","reps":"8","rir":""}],"note":""},{"id":"bb_rem_bil_mar","name":"Rematore bilaterale busto inclinato (2 DB)","blk":1,"series":[{"peso":"16","reps":"10","rir":""},{"peso":"16","reps":"10","rir":""}],"note":""},{"id":"bb_pullover_mar","name":"Pullover DB su panca","blk":1,"series":[{"peso":"16","reps":"10","rir":""},{"peso":"16","reps":"10","rir":""}],"note":""},{"id":"bb_alzlat_lean_mar","name":"Alzate Laterali in piedi a un braccio","blk":1,"series":[{"peso":"6","reps":"15","rir":""},{"peso":"6","reps":"15","rir":""}],"note":""}],"notes":"","rating":2},{"id":1792684244385,"ts":1792684244385,"type":"bb_gio","label":"💪 BB Singolo — Giovedì","block":1,"week":2,"dayLabel":"Gio","exercises":[{"id":"bb_wup_gio","name":"Warm-up — Rotazioni pesi su mani","blk":1,"series":[{"peso":"16","reps":"20","rir":""},{"peso":"16","reps":"20","rir":""}],"note":""},{"id":"bb_press_gio","name":"Press Spalle su panca 60-70°","blk":1,"series":[{"peso":"16","reps":"10","rir":""},{"peso":"16","reps":"10","rir":""}],"note":""},{"id":"bb_alzlat2_gio","name":"Alzate Laterali in piedi","blk":1,"series":[{"peso":"6","reps":"12","rir":""},{"peso":"6","reps":"12","rir":""}],"note":""},{"id":"bb_spinte_inc_gio","name":"Spinte su panca inclinata 30° (DB)","blk":1,"series":[{"peso":"16","reps":"10","rir":""},{"peso":"16","reps":"10","rir":""}],"note":""},{"id":"bb_crocinv2_gio","name":"Croci Inverse panca 30-40°","blk":1,"series":[{"peso":"6","reps":"12","rir":""},{"peso":"6","reps":"12","rir":""}],"note":""},{"id":"bb_clown_gio","name":"Clown Curl su panca","blk":1,"series":[{"peso":"6","reps":"10","rir":""},{"peso":"6","reps":"10","rir":""}],"note":""},{"id":"bb_french_gio","name":"French Press seduto su panca 90° (1 DB)","blk":1,"series":[{"peso":"10","reps":"12","rir":""},{"peso":"10","reps":"12","rir":""}],"note":""}],"rating":2}],"deleted":[1791907200000],"block":1,"week":2,"target":4,"inizio":"2027-01-04","mod":{"inizio":1798066839891},"exBLK":{},"days":{"2026-10-14":{"tipo":"attivita","cosa":"Stretching"},"2026-10-15":{"tipo":"riposo"},"2026-10-17":{"tipo":"riposo"},"2026-10-18":{"tipo":"riposo"},"2026-10-21":{"tipo":"riposo"},"2026-10-23":{"tipo":"attivita","cosa":"CrossFit"}}}</script>
+<script id="seed" type="application/json">{"sessions":[{"id":1791820800000,"ts":1791820800000,"type":"bb_lun","label":"💪 BB Singolo — Lunedì","block":1,"week":1,"dayLabel":"Lun","exercises":[{"id":"bb_wup_lun","name":"Warm-up — Rotazioni pesi su mani","blk":1,"series":[{"peso":"16","reps":"20","rir":""},{"peso":"16","reps":"20","rir":""}],"note":""},{"id":"bb_skull_lun","name":"Skull Crasher su panca piana","blk":1,"series":[{"peso":"6","reps":"12","rir":""},{"peso":"6","reps":"12","rir":""}],"note":""},{"id":"bb_frpr_lun","name":"French Press con manubrio su panca piana","blk":1,"series":[{"peso":"16","reps":"12","rir":""},{"peso":"16","reps":"12","rir":""}],"note":""},{"id":"bb_curl70_lun","name":"Curl Bicipiti su panca 70°","blk":1,"series":[{"peso":"10","reps":"10","rir":""},{"peso":"10","reps":"10","rir":""}],"note":""},{"id":"bb_hammer_lun","name":"Curl Hammer Bicipiti in piedi alternati","blk":1,"series":[{"peso":"10","reps":"10","rir":""},{"peso":"10","reps":"10","rir":""}],"note":""},{"id":"bb_alzlat_lun","name":"Alzate Laterali sopra spalle su panca 70°","blk":1,"series":[{"peso":"6","reps":"12","rir":""},{"peso":"6","reps":"12","rir":""}],"note":""},{"id":"bb_crocinv_lun","name":"Croci Inverse su panca 30-40°","blk":1,"series":[{"peso":"6","reps":"12","rir":""},{"peso":"6","reps":"12","rir":""}],"note":""}],"notes":"Inserita dal PC: tutto come da scheda BLK1. RIR non registrato.","rating":2},{"id":1791909000000,"ts":1791909000000,"type":"bb_mar","label":"💪 BB Singolo — Martedì","block":1,"week":1,"dayLabel":"Mar","exercises":[{"id":"bb_wup_mar","name":"Warm-up — Calf Raise in piedi con DB","blk":1,"series":[{"peso":"","reps":"15","rir":""},{"peso":"","reps":"15","rir":""},{"peso":"","reps":"15","rir":""}],"note":""},{"id":"bb_spinte_mar","name":"Spinte su panca 0° (Press piana DB)","blk":1,"series":[{"peso":"16","reps":"10","rir":""},{"peso":"16","reps":"10","rir":""}],"note":""},{"id":"bb_croci_mar","name":"Croci su panca 0°/30°","blk":1,"series":[{"peso":"10","reps":"12","rir":""},{"peso":"10","reps":"12","rir":""}],"note":""},{"id":"bb_janicki_mar","name":"Janicki Fly su panca 0°","blk":1,"series":[{"peso":"6","reps":"6","rir":""},{"peso":"6","reps":"6","rir":""}],"note":""},{"id":"bb_rematore_mar","name":"Rematore DB un braccio su panca 30°","blk":1,"series":[{"peso":"16","reps":"8","rir":""},{"peso":"16","reps":"8","rir":""}],"note":"Mi e' piaciuto"},{"id":"bb_rem_bil_mar","name":"Rematore bilaterale busto inclinato (2 DB)","blk":1,"series":[{"peso":"16","reps":"10","rir":""},{"peso":"16","reps":"10","rir":""}],"note":"Mi e' piaciuto"},{"id":"bb_pullover_mar","name":"Pullover DB su panca","blk":1,"series":[{"peso":"16","reps":"10","rir":""},{"peso":"16","reps":"10","rir":""}],"note":"Non mi e' dispiaciuto"},{"id":"bb_inclfr_mar","name":"Incline Front Raise pancia su panca 60°","blk":1,"series":[{"peso":"6","reps":"8","rir":""},{"peso":"6","reps":"8","rir":""}],"note":"E' quello che sento meno"}],"notes":"Inserita dal PC: tutto come da scheda BLK1. RIR non registrato.","rating":2},{"id":1792162800000,"ts":1792162800000,"type":"bb_gio","label":"💪 BB Singolo — Giovedì","block":1,"week":1,"dayLabel":"Ven","exercises":[{"id":"bb_wup_gio","name":"Warm-up — Rotazioni pesi su mani","blk":1,"series":[{"peso":"16","reps":"20","rir":""},{"peso":"16","reps":"20","rir":""}],"note":""},{"id":"bb_press_gio","name":"Press Spalle su panca 60-70°","blk":1,"series":[{"peso":"16","reps":"10","rir":""},{"peso":"16","reps":"10","rir":""}],"note":""},{"id":"bb_alzlat2_gio","name":"Alzate Laterali in piedi","blk":1,"series":[{"peso":"6","reps":"12","rir":""},{"peso":"6","reps":"12","rir":""}],"note":""},{"id":"bb_crocinv2_gio","name":"Croci Inverse panca 30-40°","blk":1,"series":[{"peso":"6","reps":"12","rir":""},{"peso":"6","reps":"12","rir":""}],"note":""},{"id":"bb_clown_gio","name":"Clown Curl su panca","blk":1,"series":[{"peso":"6","reps":"10","rir":""},{"peso":"6","reps":"10","rir":""}],"note":""},{"id":"bb_french_gio","name":"French Press seduto su panca 90° (1 DB)","blk":1,"series":[{"peso":"10","reps":"12","rir":""},{"peso":"10","reps":"12","rir":""}],"note":""}],"rating":2},{"id":1792424435838,"ts":1792424435838,"type":"bb_lun","label":"💪 BB Singolo — Lunedì","block":1,"week":2,"dayLabel":"Lun","exercises":[{"id":"bb_wup_lun","name":"Warm-up — Rotazioni pesi su mani","blk":1,"series":[{"peso":"16","reps":"20","rir":""},{"peso":"16","reps":"20","rir":""}],"note":""},{"id":"bb_skull_lun","name":"Skull Crasher su panca piana","blk":1,"series":[{"peso":"6","reps":"12","rir":""},{"peso":"6","reps":"12","rir":""}],"note":""},{"id":"bb_frpr_lun","name":"French Press con manubrio su panca piana","blk":1,"series":[{"peso":"16","reps":"12","rir":""},{"peso":"16","reps":"12","rir":""}],"note":""},{"id":"bb_curl70_lun","name":"Curl Bicipiti su panca 70°","blk":1,"series":[{"peso":"10","reps":"10","rir":""},{"peso":"10","reps":"10","rir":""}],"note":""},{"id":"bb_hammer_lun","name":"Curl Hammer Bicipiti in piedi alternati","blk":1,"series":[{"peso":"10","reps":"10","rir":""},{"peso":"10","reps":"10","rir":""}],"note":""},{"id":"bb_alzlat_lun","name":"Alzate Laterali sopra spalle su panca 70°","blk":1,"series":[{"peso":"6","reps":"12","rir":""},{"peso":"6","reps":"12","rir":""}],"note":""},{"id":"bb_crocinv_lun","name":"Croci Inverse su panca 30-40°","blk":1,"series":[{"peso":"6","reps":"12","rir":""},{"peso":"6","reps":"12","rir":""}],"note":""},{"id":"bb_shrug_lun","name":"Shrug DB seduto su panca 70°","blk":1,"series":[{"peso":"16","reps":"12","rir":""},{"peso":"16","reps":"12","rir":""}],"note":""}],"rating":2},{"id":1792514725637,"ts":1792514725637,"type":"bb_mar","label":"💪 BB Singolo — Martedì","block":1,"week":2,"dayLabel":"Mar","exercises":[{"id":"bb_wup_mar","name":"Warm-up — Calf Raise in piedi con DB","blk":1,"series":[{"peso":"","reps":"15","rir":""},{"peso":"","reps":"15","rir":""},{"peso":"","reps":"15","rir":""}],"note":""},{"id":"bb_spinte_mar","name":"Spinte su panca 0° (Press piana DB)","blk":1,"series":[{"peso":"16","reps":"10","rir":""},{"peso":"16","reps":"10","rir":""}],"note":""},{"id":"bb_croci_mar","name":"Croci su panca 0°/30°","blk":1,"series":[{"peso":"10","reps":"12","rir":""},{"peso":"10","reps":"12","rir":""}],"note":""},{"id":"bb_rematore_mar","name":"Rematore DB un braccio su panca 30°","blk":1,"series":[{"peso":"16","reps":"8","rir":""},{"peso":"16","reps":"8","rir":""}],"note":""},{"id":"bb_rem_bil_mar","name":"Rematore bilaterale busto inclinato (2 DB)","blk":1,"series":[{"peso":"16","reps":"10","rir":""},{"peso":"16","reps":"10","rir":""}],"note":""},{"id":"bb_pullover_mar","name":"Pullover DB su panca","blk":1,"series":[{"peso":"16","reps":"10","rir":""},{"peso":"16","reps":"10","rir":""}],"note":""},{"id":"bb_alzlat_lean_mar","name":"Alzate Laterali in piedi a un braccio","blk":1,"series":[{"peso":"6","reps":"15","rir":""},{"peso":"6","reps":"15","rir":""}],"note":""}],"notes":"","rating":2},{"id":1792684244385,"ts":1792684244385,"type":"bb_gio","label":"💪 BB Singolo — Giovedì","block":1,"week":2,"dayLabel":"Gio","exercises":[{"id":"bb_wup_gio","name":"Warm-up — Rotazioni pesi su mani","blk":1,"series":[{"peso":"16","reps":"20","rir":""},{"peso":"16","reps":"20","rir":""}],"note":""},{"id":"bb_press_gio","name":"Press Spalle su panca 60-70°","blk":1,"series":[{"peso":"16","reps":"10","rir":""},{"peso":"16","reps":"10","rir":""}],"note":""},{"id":"bb_alzlat2_gio","name":"Alzate Laterali in piedi","blk":1,"series":[{"peso":"6","reps":"12","rir":""},{"peso":"6","reps":"12","rir":""}],"note":""},{"id":"bb_spinte_inc_gio","name":"Spinte su panca inclinata 30° (DB)","blk":1,"series":[{"peso":"16","reps":"10","rir":""},{"peso":"16","reps":"10","rir":""}],"note":""},{"id":"bb_crocinv2_gio","name":"Croci Inverse panca 30-40°","blk":1,"series":[{"peso":"6","reps":"12","rir":""},{"peso":"6","reps":"12","rir":""}],"note":""},{"id":"bb_clown_gio","name":"Clown Curl su panca","blk":1,"series":[{"peso":"6","reps":"10","rir":""},{"peso":"6","reps":"10","rir":""}],"note":""},{"id":"bb_french_gio","name":"French Press seduto su panca 90° (1 DB)","blk":1,"series":[{"peso":"10","reps":"12","rir":""},{"peso":"10","reps":"12","rir":""}],"note":""}],"rating":2},{"id":1798067506005,"ts":1798067514000,"type":"bb_ven","label":"💪 BB Singolo — Venerdì","block":1,"week":null,"dayLabel":"Gio","exercises":[{"id":"bb_wup_ven","name":"Warm-up — Calf Raise in piedi con DB","blk":1,"series":[{"peso":"","reps":"15","rir":""},{"peso":"","reps":"15","rir":""},{"peso":"","reps":"15","rir":""}],"note":""},{"id":"bb_squat_ven","name":"Goblet Squat con KB — discesa lenta e pausa","blk":1,"series":[{"peso":"24","reps":"8","rir":""},{"peso":"24","reps":"8","rir":""}],"note":""},{"id":"bb_rum_ven","name":"Stacchi Rumeni DB/KB — Femorali","blk":1,"series":[{"peso":"16","reps":"10","rir":""},{"peso":"16","reps":"10","rir":""}],"note":""},{"id":"bb_plank_ven","name":"Plank frontale","blk":1,"series":[{"peso":"","reps":"30''","rir":""},{"peso":"","reps":"30''","rir":""}],"note":""},{"id":"bb_crunch_ven","name":"Crunch","blk":1,"series":[{"peso":"","reps":"10","rir":""},{"peso":"","reps":"10","rir":""}],"note":""},{"id":"bb_alzlat_light_ven","name":"Alzate Laterali leggere — chiusura spalle","blk":1,"series":[{"peso":"6","reps":"12","rir":""},{"peso":"6","reps":"12","rir":""}],"note":""}],"notes":"","rating":2}],"deleted":[1791907200000],"block":1,"target":4,"inizio":"2027-01-04","mod":{"inizio":1798066839891},"exBLK":{},"days":{"2026-10-14":{"tipo":"attivita","cosa":"Stretching"},"2026-10-15":{"tipo":"riposo"},"2026-10-17":{"tipo":"riposo"},"2026-10-18":{"tipo":"riposo"},"2026-10-21":{"tipo":"riposo"},"2026-10-23":{"tipo":"attivita","cosa":"CrossFit"},"2026-12-25":{"tipo":"attivita","cosa":"Altro","mod":1798067547630}}}</script>
 
 <script>
 // ══════════════════════════════════════════════════════════
@@ -829,7 +831,7 @@ const EX_SCHEDE = (()=>{
 // mod: quando hai cambiato blocco, target, inizio, eccezioni. Fra telefono,
 // backup e PC vince il cambio piu' recente.
 let S={block:1,week:1,target:4,inizio:'',sessions:[],exBLK:{},deleted:[],days:{},mod:{},corpo:{}};
-const VERSIONE='2026-12-24.5';   // la aggiorna  node controlla.js --versione
+const VERSIONE='2026-12-24.6';   // la aggiorna  node controlla.js --versione
 const IMPOSTAZIONI=['block','target','inizio','exBLK'];
 const LIM={block:[1,4],target:[1,8]};
 function valida(k,v){return LIM[k]?Number.isInteger(v)&&v>=LIM[k][0]&&v<=LIM[k][1]:k==='inizio'?dataValida(v):!!v&&typeof v==='object'&&!Array.isArray(v);}
@@ -1093,7 +1095,7 @@ function renderDashboard(){
 // allenato e scrive quale scheda hai fatto. Si torna indietro di settimana
 // in settimana, e toccando un giorno si apre: le sessioni, oppure il riposo
 // o un'attivita' fuori scheda da segnare. Anche in anticipo: il sabato di
-// riposo si segna il mercoledi', e si arriva fino alla settimana prossima.
+// riposo si segna il mercoledi', e avanti si va quanto si vuole.
 let HOME_WK=0, DAY_SEL=null, ACT_SCELTA=null, GIORNO_VISTO='';
 const ATTIVITA=[['🚶','Camminata'],['🏃','Corsa'],['⚽','Calcio'],['🚴','Bici'],['🏊','Nuoto'],['🏅','Altro']];
 
@@ -1158,14 +1160,13 @@ function nomeBreve(s){
   return ((pre?pre+' ':'')+(dopo?dopo.trim().slice(0,3):'')).trim()||'Sess.';
 }
 
-function cambiaSettimana(n){HOME_WK=Math.min(1,HOME_WK+n);DAY_SEL=null;ACT_SCELTA=null;renderSettimana();}
+function cambiaSettimana(n){HOME_WK+=n;DAY_SEL=null;ACT_SCELTA=null;renderSettimana();}
 
 function renderSettimana(){
   const oggi=new Date(); oggi.setHours(0,0,0,0);
   const lun=lunediDi(oggi); lun.setDate(lun.getDate()+HOME_WK*7);
   document.getElementById('wkTitle').textContent=HOME_WK===0?'Settimana corrente':HOME_WK===-1?'Settimana scorsa':HOME_WK===1?'Settimana prossima':
     'Settimana del '+dataBreve(lun,{weekday:undefined});
-  document.getElementById('wkNext').disabled=HOME_WK>=1;
   const nomi=['Lun','Mar','Mer','Gio','Ven','Sab','Dom'];
   const g=document.getElementById('dayGrid'); g.innerHTML='';
   for(let i=0;i<7;i++){
@@ -2134,10 +2135,17 @@ function vociStorico(){
   });
   return v.sort((a,b)=>b.ts-a.ts);
 }
+// L'elenco corto: i 3 giorni in programma piu' vicini e le ultime 10 voci.
+// Segnando tanti riposi in anticipo, le sessioni ne uscivano.
+function storicoCorto(tutte){
+  const o=new Date(); o.setHours(23,59,59,999);
+  const poi=tutte.filter(x=>x.ts>o.getTime());
+  return poi.slice(-3).concat(tutte.slice(poi.length,poi.length+10));
+}
 function renderRecent(){
   const el=document.getElementById('recentList');
   const tutte=vociStorico();
-  const r=HIST_ALL?tutte:tutte.slice(0,10);
+  const corto=storicoCorto(tutte), r=HIST_ALL?tutte:corto;
   if(!r.length){el.innerHTML='<div style="color:var(--muted);font-size:13px">Niente ancora: le sessioni del Log e i giorni segnati sulla Home finiscono qui.</div>';return;}
   const oggi=new Date(); oggi.setHours(23,59,59,999);
   el.innerHTML=r.map(x=>{
@@ -2158,13 +2166,13 @@ function renderRecent(){
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div style="font-size:13px;font-weight:700">${esc(s.label||s.type)}</div><div class="tag">${esc(dt)}</div></div>
       <div style="font-size:12px;color:var(--muted);margin-top:2px">${exl}${s.notes?' · 📝':''} <span style="color:var(--accent)">${aperta?'▲ chiudi':'▼ apri'}</span></div>
     </div>${aperta?dettaglioSessione(s):''}</div>`;
-  }).join('')+(tutte.length>10?`<button class="btn btn-ghost btn-sm btn-full" style="margin-top:10px" onclick="HIST_ALL=!HIST_ALL;renderRecent()">${HIST_ALL?'Mostra solo le ultime 10':'Mostra tutto ('+tutte.length+')'}</button>`:'');
+  }).join('')+(tutte.length>corto.length?`<button class="btn btn-ghost btn-sm btn-full" style="margin-top:10px" onclick="HIST_ALL=!HIST_ALL;renderRecent()">${HIST_ALL?'Mostra meno':'Mostra tutto ('+tutte.length+')'}</button>`:'');
 }
 // Dallo storico alla Home, sul giorno giusto, dove il segno si cambia o si toglie.
 function apriGiorno(k){
   const [y,m,d]=k.split('-').map(Number);
   const wk=Math.round((lunediDi(new Date(y,m-1,d))-lunediDi(new Date()))/(7*864e5));
-  HOME_WK=Math.min(1,wk); DAY_SEL=k; ACT_SCELTA=null;
+  HOME_WK=wk; DAY_SEL=k; ACT_SCELTA=null;
   goPage('dashboard');
   document.getElementById('dayGrid').scrollIntoView({block:'start'});
 }
@@ -2241,8 +2249,8 @@ function eliminaSess(id,s){
   toast(ok?'Sessione eliminata':'⚠️ Eliminata solo a schermo: il telefono non salva');
 }
 // Dalla Home: tocchi l'ultima sessione e si apre nello storico.
-// Una sessione piu' vecchia delle ultime 10 non c'era nell'elenco.
-function apriSessione(id){HIST_OPEN=id;if(vociStorico().findIndex(x=>x.sess&&Number(x.sess.id)===id)>=10)HIST_ALL=true;goPage('progress');document.getElementById('recentList').scrollIntoView({block:'start'});}
+// Una sessione che non sta nell'elenco corto lo apre tutto.
+function apriSessione(id){HIST_OPEN=id;if(!storicoCorto(vociStorico()).some(x=>x.sess&&Number(x.sess.id)===id))HIST_ALL=true;goPage('progress');document.getElementById('recentList').scrollIntoView({block:'start'});}
 
 // ══════════════════════════════════════════════════════════
 //  SETTINGS
@@ -2522,6 +2530,40 @@ document.addEventListener('click',ev=>{
 },true);
 // Senza un ascoltatore touchstart, Safari su iOS non applica :active.
 document.addEventListener('touchstart',()=>{},{passive:true});
+
+// Swipe: sulla Home cambia settimana, nelle Schede cambia scheda. Verso
+// sinistra si va avanti, verso destra indietro. Non parte dai campi, dal
+// giorno aperto e dalle schede in alto, che scorrono gia' di lato.
+function cambiaScheda(n){
+  const l=Object.keys(SCHEDE).flatMap(t=>Object.keys(SCHEDE[t].subs).map(s=>[t,s]));
+  const v=l[l.findIndex(([t,s])=>t===curTopTab&&s===curSubTab)+n]; if(!v) return;
+  [curTopTab,curSubTab]=v; ricordaTab(); buildTopTabs(); inCima();
+  document.querySelectorAll('#topTabs .active,#subTabs .active').forEach(e=>e.scrollIntoView({block:'nearest',inline:'nearest'}));
+}
+let TOCCO=null;
+const zonaSwipe=document.getElementById('main');
+zonaSwipe.addEventListener('touchstart',ev=>{
+  const t=ev.touches[0];
+  // A pagina ingrandita il dito serve a spostarsi.
+  const zoom=window.visualViewport&&visualViewport.scale>1.05;
+  TOCCO=ev.touches.length===1&&!zoom&&!ev.target.closest('input,textarea,select,#dayPanel,.top-tabs,.sub-tabs')?{x:t.clientX,y:t.clientY,ora:Date.now()}:null;
+},{passive:true});
+zonaSwipe.addEventListener('touchcancel',()=>{TOCCO=null;},{passive:true});
+zonaSwipe.addEventListener('touchend',ev=>{
+  const da=TOCCO, t=ev.changedTouches[0]; TOCCO=null;
+  if(!da||ev.touches.length) return;
+  const dx=t.clientX-da.x, dy=t.clientY-da.y;
+  // Un gesto lento o in diagonale e' uno scorrimento, non uno swipe.
+  if(Math.abs(dx)<50||Math.abs(dx)<2*Math.abs(dy)||Date.now()-da.ora>800) return;
+  const n=dx<0?1:-1;
+  if(document.getElementById('page-dashboard').classList.contains('active')){
+    // Un'attivita' scelta o scritta e non salvata: uno swipe per sbaglio la buttava.
+    const aMeta=ACT_SCELTA||['actNota','actCosa'].some(i=>{const e=document.getElementById(i);return e&&e.value!==e.defaultValue;});
+    if(aMeta) toast('Prima salva il giorno aperto, o chiudilo'); else cambiaSettimana(n);
+  }
+  // Qui si perde il punto dov'eri: il gesto dev'essere piu' deciso.
+  else if(Math.abs(dx)>=80&&document.getElementById('page-schede').classList.contains('active')) cambiaScheda(n);
+},{passive:true});
 
 // Sull'iPhone l'app resta aperta per giorni: tornandoci il lunedi' mostrava
 // ancora la domenica. Si ridisegna quando il giorno e' cambiato.
