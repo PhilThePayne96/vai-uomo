@@ -1,0 +1,11 @@
+# sistema
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# backup e temporanei
+*.bak
+*.tmp
+*.json.txt
+da-telefono*.json
+privato/
