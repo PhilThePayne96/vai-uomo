@@ -847,10 +847,26 @@ Fuori scheda le myo-rep passano dal BLK3 al BLK4:
 | Rematore in piedi | 3×15 | 3×15+myo |
 | Rematore ginocchio su panca | 3×10 | 3×10+myo |
 | Hip Thrust | 3×20 | 3×20+myo |
-| Stacchi KB 40 | 3×8 | 3×10 |
+| Stacchi KB 40 | 3×10 | 3×12 |
 | Hollow hold | 3×35'' | 3×40'' |
 | Candlestick | 3×10 | 3×12 |
-| Crunch laterale, per lato | 3×12 | 3×15 |
+| Crunch laterale, per lato | 3×15 | 3×18 |
 
-Una prova automatica controlla che resti cosi': 3 serie, BLK4 piu' duro del
-BLK3, solo pesi del kit, myo-rep solo al BLK4, campo peso uguale ai numeri.
+**BLK3 piu' duro del BLK2.** Tre esercizi restavano fermi o calavano:
+
+| Esercizio | Prima | Ora |
+|---|---|---|
+| Curl 70°, lunedi' Singolo | BLK2 3×12 10kg, uguale al BLK3 | BLK2 **3×10 10kg**, come nella Doppio |
+| Stacchi KB 40, fuori scheda | BLK2 3×8-10, BLK3 3×8, BLK4 3×10 | BLK3 **3×10**, BLK4 **3×12** |
+| Crunch laterale, fuori scheda | BLK2 e BLK3 3×12, BLK4 3×15 per lato | BLK3 **3×15**, BLK4 **3×18** per lato |
+
+**EMOM del lunedi' pomeriggio, CrossFit**: al BLK4 16 minuti invece di 15.
+Swing e Thruster si alternano, con 15 finiva 8 a 7: ora sono 8 giri interi.
+Gli altri numeri di CrossFit e TacFit non cambiano.
+
+**Spinte da 16 a 25 kg al BLK4**: i pesi restano. A fine BLK3 si prova una
+serie a 25 kg e si decide li'.
+
+Una prova automatica controlla che resti cosi': 3 serie al BLK4, BLK4 piu'
+duro del BLK3 e BLK3 del BLK2, solo pesi del kit, myo-rep solo al BLK4, campo
+peso uguale ai numeri.

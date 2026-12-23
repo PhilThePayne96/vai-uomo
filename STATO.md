@@ -22,6 +22,11 @@ nell'app e arriva da sola sul telefono con l'aggiornamento.
 - **Chi comanda sulle serie**: l'eccezione BLK sul singolo esercizio, poi il
   blocco globale. Un esercizio gia' compilato tiene il BLK con cui e' stato
   fatto. Un'eccezione uguale al globale si toglie da sola
+- **BLK3 mai uguale o piu' facile del BLK2**, e il BLK4 del BLK3: lo controlla
+  una prova. CrossFit e TacFit restano fuori da questa regola
+- **Al Salva** l'app elenca quello che manca: serie vuote, serie col peso o il
+  RIR ma senza ripetizioni, e i risultati di AMRAP, EMOM e tempi. Warm-up e
+  cool-down a minuti non si chiedono
 - **Settimana automatica**: si conta dal lunedi' d'inizio (`inizio`). Prima
   dell'inizio e dopo la 9 la settimana e' `null`, "fuori mesociclo". Il
   blocco resta a mano, la Home avvisa se non torna
@@ -44,15 +49,12 @@ nell'app e arriva da sola sul telefono con l'aggiornamento.
 
 ## Da decidere
 
-Trovati nel controllo del 24 dicembre 2026, le schede non sono state toccate:
+- **Spinte a 25 kg al BLK4** (piana 3×10, inclinata 3×8): a fine BLK3 provare
+  una serie a 25 kg e decidere li'. Il promemoria e' nella nota dei quattro
+  esercizi. Fino ad allora i pesi in scheda non cambiano
 
-- Curl 70° del lunedi' Singolo: BLK2 e BLK3 uguali, 3×12 10kg. Nella Doppio
-  il BLK2 e' 3×10. Da decidere prima della settimana 3 (18 gennaio)
-- EMOM del lunedi' pomeriggio CrossFit: al BLK4 dura 15 minuti, dispari, e
-  finisce con 8 minuti di Swing e 7 di Thruster. Con 14 o 16 i giri tornano
-- Stacchi KB 40 fuori scheda: il BLK3 (3×8) chiede meno del BLK2 (3×8-10)
-- Crunch laterale fuori scheda: BLK2 e BLK3 uguali, 3×12 per lato
-- CrossFit: AMRAP, EMOM e tempi lasciati vuoti si salvano senza avviso
+Le altre proposte del 24 dicembre 2026 sono applicate: numeri in
+`RICERCA.md`, sezione 20.
 
 ## Da provare su un iPhone vero
 

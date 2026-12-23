@@ -24,13 +24,20 @@ const esci = t => { console.error(t); process.exit(1); };
 const data = ts => new Date(ts).toLocaleDateString('it-IT');
 const riassunto = s => s.length ? s.length + ' sessioni, dal ' + data(s[0].ts) + ' al ' + data(s[s.length - 1].ts) : 'nessuna sessione';
 
+// La settimana si conta dall'inizio, come fa l'app: scritta nel file invecchiava.
+function settimana(inizio) {
+  const [a, m, g] = String(inizio || '').split('-').map(Number), o = new Date();
+  const n = Math.floor(Math.round((new Date(o.getFullYear(), o.getMonth(), o.getDate()) - new Date(a, m - 1, g)) / 864e5) / 7) + 1;
+  return n >= 1 && n <= 9 ? 'settimana ' + n : 'fuori mesociclo';
+}
+
 const html = fs.readFileSync(HTML, 'utf8');
 const seed = fs.existsSync(COMPLETO) ? JSON.parse(fs.readFileSync(COMPLETO, 'utf8')) : leggi(html).dati;
 const inciso = seed.sessions || [];
 
 if (!process.argv[2]) {
   console.log('\n  Storico: ' + riassunto(inciso));
-  console.log('  blocco ' + seed.block + ', settimana ' + seed.week + ', target ' + seed.target +
+  console.log('  blocco ' + seed.block + ', ' + settimana(seed.inizio) + ', target ' + seed.target +
     ', eliminate ' + (seed.deleted || []).length + ', giorni segnati ' + Object.keys(seed.days || {}).length);
   console.log('\n  Per aggiornarlo:  node bake.js <file-esportato-dal-telefono.json>\n');
   process.exit(0);
@@ -73,12 +80,12 @@ const nuovo = { sessions: fuse };
 if (eliminate.size) nuovo.deleted = [...eliminate];
 // Le impostazioni: vince chi le ha cambiate per ultimo, a parita' il telefono.
 const quando = (o, k) => Number(o.mod && o.mod[k]) || 0;
-const tipo = { block: 'number', week: 'number', target: 'number', inizio: 'string', exBLK: 'object' };
+const tipo = { block: 'number', target: 'number', inizio: 'string', exBLK: 'object' };
 Object.keys(tipo).forEach(k => {
-  const ok = o => o[k] && typeof o[k] === tipo[k], q = k === 'week' ? 'inizio' : k;
-  const da = ok(entrante) && (!ok(seed) || quando(entrante, q) >= quando(seed, q)) ? entrante : seed;
+  const ok = o => o[k] && typeof o[k] === tipo[k];
+  const da = ok(entrante) && (!ok(seed) || quando(entrante, k) >= quando(seed, k)) ? entrante : seed;
   if (ok(da)) nuovo[k] = da[k];
-  if (k !== 'week' && Math.max(quando(entrante, k), quando(seed, k))) (nuovo.mod = nuovo.mod || {})[k] = Math.max(quando(entrante, k), quando(seed, k));
+  if (Math.max(quando(entrante, k), quando(seed, k))) (nuovo.mod = nuovo.mod || {})[k] = Math.max(quando(entrante, k), quando(seed, k));
 });
 
 // Altezza e peso: solo nello storico completo, pubblico() li toglie.

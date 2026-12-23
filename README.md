@@ -153,8 +153,10 @@ Se hai fatto esattamente quello che dice la scheda, **Fatto come da
 scheda** compila peso e reps di tutte le serie con un tocco. Se scrivi solo
 le ripetizioni, si salva il peso grigio che hai davanti; per una serie a
 corpo libero scrivi 0. Il **RIR** resta vuoto finche' non tocchi il cursore.
-Al Salva l'app elenca gli esercizi rimasti senza serie e chiede se li hai
-fatti come da scheda.
+Al Salva l'app elenca gli esercizi rimasti senza serie, o con serie senza
+ripetizioni, e chiede se li hai fatti come da scheda. Se compila lei, il RIR
+gia' segnato resta. Poi elenca AMRAP, EMOM e tempi senza risultato: li scrivi,
+oppure salvi senza numeri. Warm-up e cool-down a minuti non li chiede.
 
 Il giorno della sessione e' quello in cui l'hai cominciata, e si cambia dal
 Riepilogo.
