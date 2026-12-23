@@ -16,7 +16,8 @@ const vietate = [];
 const elenco = path.join(PRIVATO, 'parole-vietate.txt'), completo = path.join(PRIVATO, 'storico-completo.json');
 if (fs.existsSync(elenco)) vietate.push(...fs.readFileSync(elenco, 'utf8').split(/\r?\n/).map(x => x.trim()).filter(x => x && x[0] !== '#'));
 else errori.push('manca ' + elenco + ': non posso controllare i nomi e le parole personali');
-if (fs.existsSync(completo)) vietate.push(...testi(JSON.parse(fs.readFileSync(completo, 'utf8'))).map(x => x.testo).filter(x => x.length > 5));
+// Solo le note: il nome di un'attivita' ("Tennis") puo' stare nell'app di suo.
+if (fs.existsSync(completo)) vietate.push(...testi(JSON.parse(fs.readFileSync(completo, 'utf8'))).filter(x => !x.dove.endsWith(' attivita')).map(x => x.testo).filter(x => x.length > 5));
 
 const file = git('ls-files', '-z').toString().split('\0').filter(Boolean);
 file.forEach(f => {

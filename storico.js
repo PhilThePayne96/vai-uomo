@@ -6,7 +6,7 @@
 const fs = require('fs'), path = require('path');
 const APERTURA = '<script id="seed" type="application/json">', CHIUSURA = '</' + 'script>';
 const PUBBLICHE = JSON.parse(fs.readFileSync(path.join(__dirname, 'note-pubbliche.json'), 'utf8'));
-const ATTIVITA = ['Camminata', 'Corsa', 'Calcio', 'Bici', 'Nuoto', 'Stretching', 'Altro'];
+const ATTIVITA = ['Camminata', 'Corsa', 'Calcio', 'Bici', 'Nuoto', 'Stretching', 'CrossFit', 'Altro'];
 const PAROLE_OK = /^(sec|min|reps|rep|lato|per|corpo|libero|myo|max)$/i;
 const data = ts => new Date(ts).toLocaleDateString('it-IT');
 
