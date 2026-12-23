@@ -54,6 +54,9 @@ in `note-pubbliche.json`. Una nota nuova quindi resta fuori da sola.
 `controlla.js` ferma il commit se trova una nota non elencata, testo dove ci
 vogliono numeri, o una delle parole in `../privato/parole-vietate.txt`.
 
+Le prove automatiche stanno in `../privato/prove`, perche' usano dati veri:
+`node ../privato/prove/tutte.js`.
+
 Dopo un clone nuovo: `git config core.hooksPath hooks`.
 
 ## Cosa misura la pagina Progressi
