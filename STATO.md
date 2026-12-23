@@ -15,6 +15,10 @@ nell'app e arriva da sola sul telefono con l'aggiornamento.
 - **Pesi fissi**: la progressione passa per ripetizioni e volume, non per il
   carico. Per questo Progressi mostra il volume (kg x reps)
 - **Dove cambia il manubrio** si riparte con meno ripetizioni
+- **BLK4 a 3 serie** come il BLK3 (24 dicembre 2026): sale con peso,
+  ripetizioni, myo-rep e RIR 1, non con le serie. Vale per BB Singolo, BB
+  Doppio ed esercizi fuori scheda. Le myo-rep stanno solo al BLK4. Numeri in
+  `RICERCA.md`, sezione 20
 - **Chi comanda sulle serie**: l'eccezione BLK sul singolo esercizio, poi il
   blocco globale. Un esercizio gia' compilato tiene il BLK con cui e' stato
   fatto. Un'eccezione uguale al globale si toglie da sola
@@ -40,10 +44,15 @@ nell'app e arriva da sola sul telefono con l'aggiornamento.
 
 ## Da decidere
 
-- BLK3 e BLK4 da ripensare come intensificazione, non accumulo, prima della
-  settimana 5 (1 febbraio). Da vedere insieme: dopo il 3×10 a 10 kg del BLK3
-  tre esercizi della BB Doppio saltano a 4×15 al BLK4, e gli esercizi fuori
-  scheda hanno le myo-rep al BLK3 invece che al BLK4
+Trovati nel controllo del 24 dicembre 2026, le schede non sono state toccate:
+
+- Curl 70° del lunedi' Singolo: BLK2 e BLK3 uguali, 3×12 10kg. Nella Doppio
+  il BLK2 e' 3×10. Da decidere prima della settimana 3 (18 gennaio)
+- EMOM del lunedi' pomeriggio CrossFit: al BLK4 dura 15 minuti, dispari, e
+  finisce con 8 minuti di Swing e 7 di Thruster. Con 14 o 16 i giri tornano
+- Stacchi KB 40 fuori scheda: il BLK3 (3×8) chiede meno del BLK2 (3×8-10)
+- Crunch laterale fuori scheda: BLK2 e BLK3 uguali, 3×12 per lato
+- CrossFit: AMRAP, EMOM e tempi lasciati vuoti si salvano senza avviso
 
 ## Da provare su un iPhone vero
 

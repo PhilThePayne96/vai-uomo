@@ -363,7 +363,7 @@ Per il gruppo in priorita' che ha raggiunto il tetto la progressione
 diventa carico, ripetizioni e myo-reps — non volume.
 
 E' il motivo per cui i blocchi alti (BLK3-4) vanno ripensati come
-intensificazione, non come accumulo. Da fare quando ci si arrivera'.
+intensificazione, non come accumulo. Fatto il 24 dicembre 2026: sezione 20.
 
 ---
 
@@ -475,6 +475,7 @@ Da tenere d'occhio sul recupero.
 - BB Doppio non e' stata toccata: ha gli stessi problemi di carichi
   inesistenti e le spalle a 32 serie
 - BLK3 e BLK4 restano da ripensare come intensificazione, non accumulo
+  (fatto il 24 dicembre 2026, sezione 20)
 - Manca un deload esplicito nel ciclo
 
 ---
@@ -673,8 +674,8 @@ terra e Stacco Rumeno a una gamba (sbilanciato). Assetto finale:
 
 | Esercizio | Cosa copre | BLK1 | BLK2 | BLK3 | BLK4 |
 |---|---|---|---|---|---|
-| Stacchi Rumeni DB (mattina) | femorali + glutei | 2×10 16kg | 3×10 16kg | 3×15 16kg | 4×10 25kg |
-| **Stacco Sumo con KB 40** | glutei + adduttori + femorali | 2×10 | 3×10 | 3×12 | 4×12 |
+| Stacchi Rumeni DB (mattina) | femorali + glutei | 2×10 16kg | 3×10 16kg | 3×15 16kg | 3×10 25kg |
+| **Stacco Sumo con KB 40** | glutei + adduttori + femorali | 2×10 | 3×10 | 3×12 | 3×15 |
 | **Squat Bulgaro**, 1 DB, mano al muro | glutei + quadricipiti | 2×8/lato 16kg | 3×8/lato 16kg | 3×10/lato 16kg | 3×8/lato 25kg |
 
 Perche' cosi':
@@ -799,10 +800,57 @@ ripetizioni, e il pullover della Singolo restava fermo dal BLK2.
 | Alzate laterali, lun. mat. e gio. pom. | Doppio | BLK3 3×15 10kg | **3×10 10kg** |
 | Croci inverse, gio. mat. | Doppio | BLK3 3×15 10kg | **3×10 10kg** |
 | French Press seduto, giovedi' | Singolo | BLK3 3×12 16kg | **3×10 16kg** |
-| Pullover, martedi' | Singolo | BLK3 e BLK4 3×12 16kg | **3×15 16kg, 4×10 25kg** |
+| Pullover, martedi' | Singolo | BLK3 e BLK4 3×12 16kg | **3×15 16kg, 3×10 25kg** |
 
 - **Plank + Crunch** (venerdi' Singolo) sono due esercizi: secondi e
   ripetizioni finivano sommati
 - **CrossFit e TacFit**: titoli e note non dicono piu' numeri validi per un
   BLK solo. AMRAP, EMOM, for time e warm-up si registrano con una riga sola
 - **Scarico**: settimana 9, al Blocco 1
+
+---
+
+## 20. BLK4 come intensificazione (24 dicembre 2026)
+
+Il BLK4 resta a **3 serie come il BLK3**. Sale con peso, ripetizioni, myo-rep
+e RIR 1. A 4 serie il deltoide laterale e posteriore passava il tetto prudente
+di ~18 (sezione 5).
+
+| Serie a settimana | BLK1 | BLK2 | BLK3 | BLK4 prima | BLK4 ora |
+|---|---|---|---|---|---|
+| Totale Singolo | 58 | 83 | 84 | 103 | **84** |
+| Totale Doppio | 72 | 102 | 102 | 126 | **102** |
+| Laterale + posteriore, Singolo | 12 | 17 | 18 | 23 | **18** |
+| Laterale + posteriore, Doppio | 12 | 18 | 18 | 24 | **18** |
+
+I totali contano anche il riscaldamento.
+
+Dove, tolta la quarta serie, il BLK4 restava uguale al BLK3 o piu' facile:
+
+| Esercizio | Scheda | BLK3 | BLK4 |
+|---|---|---|---|
+| Curl 70°, lunedi' | Singolo | 3×12 10kg | 3×15 10kg |
+| Rematore bilaterale, martedi' | Singolo | 3×8 25kg | 3×10 25kg |
+| Alzate laterali a un braccio, martedi' | Singolo e Doppio | 3×12 10kg | 3×15 10kg |
+| Croci inverse, giovedi' | Singolo | 3×18 6kg | 3×10 10kg |
+| Alzate frontali, martedi' | Doppio | 3×12 6kg | 3×15 6kg |
+| Stacco sumo, venerdi' | Doppio | 3×12 KB40 | 3×15 KB40 |
+
+Nella Doppio le alzate laterali di lunedi' e giovedi' e le croci inverse di
+giovedi' vanno da 3×10 a **3×12** a 10 kg, non piu' a 4×15.
+
+Fuori scheda le myo-rep passano dal BLK3 al BLK4:
+
+| Esercizio | BLK3 | BLK4 |
+|---|---|---|
+| Kick-back | 3×12 | 3×12+myo |
+| Rematore in piedi | 3×15 | 3×15+myo |
+| Rematore ginocchio su panca | 3×10 | 3×10+myo |
+| Hip Thrust | 3×20 | 3×20+myo |
+| Stacchi KB 40 | 3×8 | 3×10 |
+| Hollow hold | 3×35'' | 3×40'' |
+| Candlestick | 3×10 | 3×12 |
+| Crunch laterale, per lato | 3×12 | 3×15 |
+
+Una prova automatica controlla che resti cosi': 3 serie, BLK4 piu' duro del
+BLK3, solo pesi del kit, myo-rep solo al BLK4, campo peso uguale ai numeri.
