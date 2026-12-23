@@ -5,13 +5,17 @@
  *   node bake.js                  mostra cosa c'e' gia' inciso
  *   node bake.js da-telefono.json fonde quel file nello storico
  *
+ * Per correggere dal PC una sessione: si cambia in ../privato/storico-completo.json,
+ * le si mette "mod": (Date.now() di adesso), poi node bake.js su quello stesso
+ * file. Sul telefono arriva perche' la modifica e' piu' recente della sua.
+ *
  * Lo storico intero, con tutte le note, sta in ../privato (solo sul PC). In
  * index.html, che e' pubblico, finisce la versione senza note personali.
  * Le sessioni si fondono per id: rilanciarlo due volte non duplica niente.
  */
 'use strict';
 const fs = require('fs'), path = require('path');
-const { leggi, problemi, pubblico, incidi } = require('./storico.js');
+const { ATTIVITA, leggi, problemi, pubblico, incidi, nuovaVersione } = require('./storico.js');
 
 const HTML = path.join(__dirname, 'index.html');
 const PRIVATO = process.env.VAI_UOMO_PRIVATO || path.join(__dirname, '..', 'privato');
@@ -49,6 +53,8 @@ let nuove = 0, aggiornate = 0;
 entrante.sessions.forEach(s => {
   if (!s || s.id == null) return;
   const v = m.get(s.id);
+  // Corretta dal PC dopo l'ultima modifica sul telefono: resta quella del PC.
+  if (v && (v.mod || 0) > (s.mod || 0)) return;
   if (v) {
     tieni(v, s, 'notes', data(s.ts));
     (s.exercises || []).forEach(e => tieni((v.exercises || []).find(x => x.id === e.id), e, 'note', data(s.ts) + ' ' + e.name));
@@ -65,20 +71,38 @@ eliminate.forEach(id => { if (m.delete(id)) tolte++; });
 const fuse = [...m.values()].sort((a, b) => a.ts - b.ts);
 const nuovo = { sessions: fuse };
 if (eliminate.size) nuovo.deleted = [...eliminate];
-['block', 'week', 'target'].forEach(k => {
-  if (typeof entrante[k] === 'number') nuovo[k] = entrante[k];
-  else if (typeof seed[k] === 'number') nuovo[k] = seed[k];
+// Le impostazioni: vince chi le ha cambiate per ultimo, a parita' il telefono.
+const quando = (o, k) => Number(o.mod && o.mod[k]) || 0;
+const tipo = { block: 'number', week: 'number', target: 'number', inizio: 'string', exBLK: 'object' };
+Object.keys(tipo).forEach(k => {
+  const ok = o => o[k] && typeof o[k] === tipo[k], q = k === 'week' ? 'inizio' : k;
+  const da = ok(entrante) && (!ok(seed) || quando(entrante, q) >= quando(seed, q)) ? entrante : seed;
+  if (ok(da)) nuovo[k] = da[k];
+  if (k !== 'week' && Math.max(quando(entrante, k), quando(seed, k))) (nuovo.mod = nuovo.mod || {})[k] = Math.max(quando(entrante, k), quando(seed, k));
 });
-const inizio = entrante.inizio || seed.inizio;
-if (typeof inizio === 'string') nuovo.inizio = inizio;
-const exBLK = entrante.exBLK || seed.exBLK;
-if (exBLK && typeof exBLK === 'object') nuovo.exBLK = exBLK;
+
+// Altezza e peso: solo nello storico completo, pubblico() li toglie.
+const ce = seed.corpo || {}, cn = entrante.corpo || {};
+const alt = (cn.mod || 0) >= (ce.mod || 0) && (cn.mod || cn.altezza) ? cn : ce;
+const pesi = Object.assign({}, ce.pesi, cn.pesi), modPesi = Object.assign({}, ce.modPesi, cn.modPesi);
+Object.keys(pesi).forEach(k => {
+  const a = (ce.modPesi || {})[k] || 0, b = (cn.modPesi || {})[k] || 0;
+  if (a > b) { pesi[k] = ce.pesi[k]; modPesi[k] = a; }
+});
+if (alt.altezza || Object.keys(pesi).length) {
+  nuovo.corpo = { pesi, modPesi };
+  if (alt.altezza) nuovo.corpo.altezza = alt.altezza;
+  if (alt.mod) nuovo.corpo.mod = alt.mod;
+}
 
 // I giorni segnati si fondono per data: vince il telefono. Un segno tolto
 // arriva come {tipo:""} e resta tolto.
 const oggetto = d => (d && typeof d === 'object' && !Array.isArray(d)) ? d : {};
 Object.entries(oggetto(entrante.days)).forEach(([k, d]) => {
   const v = oggetto(seed.days)[k];
+  // "Altro" senza nota e' la copia pubblica di un'attivita' col nome suo
+  // (Tennis): quella vera sta solo qui. E vince la modifica piu' recente.
+  if (v && d && ((v.mod || 0) > (d.mod || 0) || (d.cosa === 'Altro' && !('nota' in d) && v.tipo === d.tipo && v.cosa && !ATTIVITA.includes(v.cosa)))) { entrante.days[k] = v; return; }
   if (v && d && v.tipo === d.tipo && v.cosa === d.cosa) tieni(v, d, 'nota', k);
 });
 const days = Object.assign({}, oggetto(seed.days), oggetto(entrante.days));
@@ -91,7 +115,8 @@ const { seed: online, tolte: nascoste } = pubblico(nuovo);
 fs.mkdirSync(PRIVATO, { recursive: true });
 if (fs.existsSync(COMPLETO)) fs.copyFileSync(COMPLETO, COMPLETO + '.bak');
 fs.writeFileSync(COMPLETO, JSON.stringify(nuovo, null, 1), 'utf8');
-fs.writeFileSync(HTML, incidi(html, online), 'utf8');
+const inciso2 = incidi(html, online);
+if (inciso2 !== html) fs.writeFileSync(HTML, nuovaVersione(inciso2), 'utf8');
 
 console.log('\n  Prima:  ' + riassunto(inciso) + '\n  Dopo:   ' + riassunto(fuse));
 console.log('  ' + nuove + ' nuove, ' + aggiornate + ' aggiornate' + (tolte ? ', ' + tolte + ' eliminate' : ''));

@@ -31,14 +31,20 @@ function testi(seed) {
   return t.filter(x => !PUBBLICHE.includes(x.testo));
 }
 
+// Altezza e peso stanno sul telefono, nel backup e in ../privato. Mai qui.
+const CORPO=['altezza','mod','pesi','modPesi'];
 // Quello che non si puo' togliere da soli: campi mai visti, parole dove
 // vanno numeri.
 function problemi(seed) {
   const p = [];
   const campi = (o, ok, dove) => Object.keys(o || {}).forEach(k => { if (!ok.includes(k)) p.push(dove + ', campo non previsto: ' + k); });
-  campi(seed, ['sessions', 'deleted', 'block', 'week', 'target', 'inizio', 'exBLK', 'days'], 'storico');
+  campi(seed, ['sessions', 'deleted', 'block', 'week', 'target', 'inizio', 'exBLK', 'days', 'mod', 'corpo'], 'storico');
+  campi(seed.mod, ['block', 'target', 'inizio', 'exBLK'], 'mod');
+  Object.entries(seed.mod || {}).forEach(([k, v]) => { if (typeof v !== 'number') p.push('mod, non e\' un numero: ' + k); });
+  campi(seed.corpo, CORPO, 'corpo');
   (seed.sessions || []).forEach(s => {
-    campi(s, ['id', 'ts', 'type', 'label', 'block', 'week', 'dayLabel', 'exercises', 'notes', 'rating'], data(s.ts));
+    campi(s, ['id', 'ts', 'type', 'label', 'block', 'week', 'dayLabel', 'exercises', 'notes', 'rating', 'mod', 'weekPrima'], data(s.ts));
+    if (s.mod != null && typeof s.mod !== 'number') p.push(data(s.ts) + ', mod non e\' un numero');
     (s.exercises || []).forEach(e => {
       const dove = data(s.ts) + ' ' + e.name;
       campi(e, ['id', 'name', 'blk', 'series', 'note'], dove);
@@ -50,16 +56,24 @@ function problemi(seed) {
       });
     });
   });
-  Object.entries(seed.days || {}).forEach(([k, d]) => campi(d, ['tipo', 'cosa', 'nota'], k));
+  Object.entries(seed.days || {}).forEach(([k, d]) => campi(d, ['tipo', 'cosa', 'nota', 'mod'], k));
   return p;
 }
 
 function pubblico(completo) {
   const seed = JSON.parse(JSON.stringify(completo)), tolte = testi(seed);
   tolte.forEach(x => x.togli());
+  delete seed.corpo;
   return { seed, tolte };
 }
 // Il '<' va come \u003c dentro il JSON: una nota con </script> chiuderebbe
 // il blocco e si porterebbe via lo storico.
 const incidi = (html, seed) => { const { dal, al } = leggi(html); return html.slice(0, dal) + JSON.stringify(seed).replace(/</g, '\\u003c') + html.slice(al); };
-module.exports = { leggi, testi, problemi, pubblico, incidi };
+// Il numero in fondo a Setup: data del giorno, piu' un contatore.
+const versione = html => (html.match(/const VERSIONE='([^']*)'/) || [])[1] || '';
+function nuovaVersione(html) {
+  const o = new Date(), g = [o.getFullYear(), o.getMonth() + 1, o.getDate()].map(n => String(n).padStart(2, '0')).join('-');
+  const [v, n] = versione(html).split('.');
+  return html.replace(/const VERSIONE='[^']*'/, "const VERSIONE='" + g + '.' + (v === g ? Number(n) + 1 : 1) + "'");
+}
+module.exports = { ATTIVITA, versione, nuovaVersione, leggi, testi, problemi, pubblico, incidi };

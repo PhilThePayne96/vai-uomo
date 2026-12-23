@@ -46,13 +46,16 @@ Le sessioni si fondono per `id`: rilanciare `bake.js` non duplica niente.
 ## Cosa finisce online
 
 Il repo e' pubblico. Fuori resta la cartella `../privato`, solo sul PC: lo
-storico completo delle note e gli originali dei documenti.
+storico completo delle note, altezza e peso, e gli originali dei documenti.
 
 `bake.js` scrive lo storico intero in `../privato` e in `index.html` solo la
 versione pubblica: date, esercizi, pesi, ripetizioni, e le sole note elencate
 in `note-pubbliche.json`. Una nota nuova quindi resta fuori da sola.
 `controlla.js` ferma il commit se trova una nota non elencata, testo dove ci
-vogliono numeri, o una delle parole in `../privato/parole-vietate.txt`.
+vogliono numeri, altezza e peso, un backup lasciato fra i file, o una delle
+parole in `../privato/parole-vietate.txt`. Si ferma anche se `index.html` e'
+cambiato e la versione no: `node controlla.js --versione` la fa salire
+(`bake.js` lo fa da solo). Il numero si legge in fondo a Setup.
 
 Le prove automatiche stanno in `../privato/prove`, perche' usano dati veri:
 `node ../privato/prove/tutte.js`.
@@ -73,6 +76,8 @@ RIR e la nota dell'esercizio se l'avevi scritta.
 - **Myo-rep**: scrivi `12+3+3` nelle ripetizioni e vengono sommate tutte.
 - **Esercizi senza peso** (plank, crunch, calf raise a corpo libero): il
   grafico conta le ripetizioni o i secondi totali.
+- **Sedute miste** (calf raise prima a corpo libero, poi con 16 kg): il
+  grafico conta le ripetizioni, cosi' ci sono tutte le sedute.
 - Nel menu vengono prima gli esercizi che hai gia' registrato.
 
 ## Lo storico: rileggere, annotare, eliminare
@@ -84,8 +89,8 @@ segnato vai alla Home su quel giorno, dove lo cambi o lo togli.
 
 Tocchi una sessione e si apre: ogni
 esercizio con le sue serie, i RIR, le note. Da li' puoi **aggiungere o
-correggere la nota** della sessione e il rating anche giorni dopo, oppure
-**eliminarla**. Dalla Home, toccando l'ultima sessione, arrivi direttamente
+correggere la nota** della sessione, il rating e il **giorno** anche dopo,
+oppure **eliminarla**. Dalla Home, toccando l'ultima sessione, arrivi direttamente
 li'.
 
 Le sessioni eliminate viaggiano come elenco di id (`deleted`) dentro
@@ -110,14 +115,21 @@ Si segnano anche i giorni che devono ancora venire: il mercoledi' puoi
 gia' mettere il sabato come riposo, e con `›` arrivi fino alla settimana
 prossima. In Home la casella di un giorno segnato in anticipo ha il bordo
 tratteggiato. Lo streak conta i giorni attivi di fila,
-sessioni e attivita'; il riposo no. "Questa sett." conta solo le sessioni.
+sessioni e attivita'; un riposo segnato non lo aumenta e non lo spezza, un
+giorno vuoto si'. "Questa sett." conta solo le sessioni.
 
-Il numero in alto (`Settimana 2`) e' la settimana del mesociclo e
-**avanza da sola ogni lunedi'**, contando dal lunedi' in cui il mesociclo
-e' cominciato. Se lo cambi in Setup, da li' riparte a contare. Dopo la
-settimana 9 la Home dice che il mesociclo e' finito: per ripartire metti
-Settimana 1 in Setup. Il blocco (BLK) invece resta a mano: la Home avvisa
-quando la settimana di solito vorrebbe un blocco diverso.
+Il numero in alto (`Settimana 2`) e' la settimana del mesociclo e **avanza
+da sola ogni lunedi'**, contando dalla **data d'inizio scelta in Setup**. Si
+puo' mettere anche nel futuro: fino a quel giorno la Home dice quando si
+parte e quanti giorni mancano, e quello che registri resta "fuori
+mesociclo", senza settimana. Una data che non e' lunedi' vale il lunedi' di
+quella settimana.
+
+Sono 8 settimane piu' la 9, lo **scarico**, che si fa al Blocco 1. Poi la Home
+dice che il mesociclo e' finito: per ripartire si sceglie una data nuova. Se
+la data rinumera sessioni gia' registrate, l'app lo chiede prima. Il blocco
+(BLK) resta a mano: la Home avvisa quando la settimana di solito vorrebbe un
+blocco diverso.
 
 Lo storico si sistema da solo a ogni apertura: la settimana di ogni
 sessione si ricalcola, e se un esercizio cambia nome nelle schede cambia
@@ -134,13 +146,18 @@ serie, RIR, nota) e la usa come suggerimento nei campi: e' il numero da
 battere. Il numero di serie arriva dalla prescrizione del blocco
 dell'esercizio (i calf raise sono 3 serie anche al BLK1).
 
+**La sessione in corso si salva a ogni tasto.** Se l'app si chiude a meta',
+nel Log e sulla Home c'e' **Riprendi**. Sparisce solo con Salva o Scarta.
+
 Se hai fatto esattamente quello che dice la scheda, **Fatto come da
-scheda** compila peso e reps di tutte le serie con un tocco: resta da
-controllare il RIR e premere Avanti. I numeri grigi nei campi sono solo
-suggerimenti: un campo lasciato vuoto non si salva. Se arrivi al Salva
-senza nessuna serie compilata, l'app chiede se hai fatto tutto come da
-scheda e, se si', compila lei gli esercizi vuoti: controlli il riepilogo
-e premi di nuovo Salva.
+scheda** compila peso e reps di tutte le serie con un tocco. Se scrivi solo
+le ripetizioni, si salva il peso grigio che hai davanti; per una serie a
+corpo libero scrivi 0. Il **RIR** resta vuoto finche' non tocchi il cursore.
+Al Salva l'app elenca gli esercizi rimasti senza serie e chiede se li hai
+fatti come da scheda.
+
+Il giorno della sessione e' quello in cui l'hai cominciata, e si cambia dal
+Riepilogo.
 
 Le conferme (Salva senza serie, Elimina, Importa, Cancella) sono finestre
 dell'app, non del browser: dentro Documents quelle del browser possono
@@ -159,8 +176,26 @@ toccare `BLK1..BLK4` su un singolo esercizio per fargli un'eccezione, e
 serie, gli altri quelle del blocco globale. Quando succede, la schermata
 delle serie lo scrive in arancione.
 
+Cambiare BLK a meta' seduta vale per gli esercizi ancora da fare: quelli gia'
+compilati tengono serie e BLK con cui li hai fatti. Dall'esercizio, con
+"passa al BLK2", lo cambi lo stesso.
+
 Le eccezioni si salvano sul dispositivo e viaggiano con `bake.js`, come lo
 storico.
+
+## Altezza e peso
+
+In Setup. Il peso tiene lo storico: una riga con la data ogni volta che
+cambia. Restano sul telefono e nel backup (Copia e Importa), e `bake.js` li
+scrive solo in `../privato`. "Cancella tutti i log" non li tocca.
+
+## Chi vince fra telefono, backup e PC
+
+Sessioni, giorni, pesi, blocco, target, inizio ed eccezioni ricordano quando li hai
+cambiati: vince la modifica piu' recente, a parita' il telefono. Per
+correggere una sessione dal PC la si cambia in
+`../privato/storico-completo.json`, le si mette `mod` con l'ora di adesso
+(`Date.now()`), e si lancia `node bake.js` su quello stesso file.
 
 ## Video della tecnica
 

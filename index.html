@@ -115,8 +115,12 @@ button:active,a:active,.sess-item:active,.ex-sel:active,.day-tile:active,.blk-op
 .dlg-txt{font-size:14px;line-height:1.55;white-space:pre-line;margin-bottom:14px}
 .dlg-btns{display:flex;flex-direction:column;gap:8px}
 
-input,select,textarea{background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--font);font-size:14px;padding:10px 12px;width:100%;outline:none;transition:border-color .15s}
+/* 16px: sotto, Safari su iPhone ingrandisce la pagina quando tocchi un campo. */
+input,select,textarea{background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--font);font-size:16px;padding:10px 12px;width:100%;outline:none;transition:border-color .15s}
 input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+/* Il campo data di iOS ignora la larghezza e usciva dal bordo. */
+input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;min-height:42px;text-align:left}
+input[type=date]::-webkit-date-and-time-value{text-align:left}
 label{font-size:12px;color:var(--muted);margin-bottom:4px;display:block;font-weight:500}
 .row{display:flex;gap:10px}.row>*{flex:1}
 
@@ -196,6 +200,7 @@ label{font-size:12px;color:var(--muted);margin-bottom:4px;display:block;font-wei
 .series-block{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:10px}
 .series-num{font-size:11px;font-weight:800;color:var(--accent);text-transform:uppercase;margin-bottom:10px}
 .rir-slider{-webkit-appearance:none;appearance:none;background:var(--bg4);height:4px;border-radius:2px;outline:none;width:100%}
+.rir-slider.vuoto{opacity:.35}
 .rir-slider::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--accent);cursor:pointer}
 .chkbox{width:20px;height:20px;border:2px solid var(--border);border-radius:4px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
 /* I pulsanti del Log restano incollati sopra la barra in basso. In fondo a
@@ -283,7 +288,7 @@ label{font-size:12px;color:var(--muted);margin-bottom:4px;display:block;font-wei
 <!-- DASHBOARD -->
 <div id="page-dashboard" class="page active">
   <div class="week-banner">
-    <div class="wlabel">Mesociclo in corso</div>
+    <div class="wlabel" id="wLabel">Mesociclo in corso</div>
     <div class="wbig" id="wBig">—</div>
     <div class="wsub" id="wSub">—</div>
     <div class="pbar-wrap"><div class="pbar" id="wPbar" style="width:0%"></div></div>
@@ -302,7 +307,7 @@ label{font-size:12px;color:var(--muted);margin-bottom:4px;display:block;font-wei
   <div id="dayPanel"></div>
   <h3>Ultima sessione</h3>
   <div class="card" id="lastCard"><div style="color:var(--muted);font-size:13px">Nessuna sessione — inizia dal tab Log.</div></div>
-  <button class="btn btn-accent btn-full" style="margin-top:8px" onclick="goPage('log')">+ Registra sessione</button>
+  <button class="btn btn-accent btn-full" id="homeLog" style="margin-top:8px" onclick="goPage('log')">+ Registra sessione</button>
 </div>
 
 <!-- SCHEDE -->
@@ -317,6 +322,7 @@ label{font-size:12px;color:var(--muted);margin-bottom:4px;display:block;font-wei
 <div id="page-log" class="page">
   <h1 style="margin-bottom:16px">Log sessione</h1>
   <div class="log-step active" id="ls1">
+    <div id="lsBozza"></div>
     <h3>Che sessione fai?</h3>
     <div id="stList"></div>
   </div>
@@ -342,6 +348,7 @@ label{font-size:12px;color:var(--muted);margin-bottom:4px;display:block;font-wei
   <div class="log-step" id="ls4">
     <div class="hrow"><h2>Riepilogo</h2><button class="btn btn-ghost btn-sm" onclick="lsGo(3)">← Indietro</button></div>
     <div class="card" id="lsSumm"></div>
+    <div style="margin-top:12px"><label>Giorno dell'allenamento</label><input type="date" id="lsData"></div>
     <div style="margin-top:12px"><label>Note sessione</label>
     <textarea id="lsNotes" rows="3" placeholder="Come ti sei sentito? Qualcosa da migliorare?"></textarea></div>
     <div style="margin-top:10px"><label>Rating sessione</label>
@@ -384,11 +391,22 @@ label{font-size:12px;color:var(--muted);margin-bottom:4px;display:block;font-wei
     <div id="blkNote" style="font-size:12px;color:var(--muted)"></div>
   </div>
   <div style="margin-bottom:22px">
-    <h3>Settimana mesociclo</h3>
+    <h3>Mesociclo</h3>
+    <label>Lunedì di inizio</label>
+    <div class="row"><div style="flex:2"><input type="date" id="cfgInizio" oninput="mostraInizio()"></div>
+      <button class="btn btn-ghost btn-sm" id="cfgInizioBtn" style="flex:1;justify-content:center" onclick="salvaInizio()">Imposta</button></div>
+    <div id="cfgSett" style="font-size:12px;color:var(--muted);margin:6px 0 12px;line-height:1.5"></div>
+    <label>Target sess./sett.</label><input type="number" id="cfgTarget" min="1" max="8" onchange="saveCfg()">
+  </div>
+  <div style="margin-bottom:22px">
+    <h3>Altezza e peso</h3>
     <div class="row">
-      <div><label>Settimana #</label><input type="number" id="cfgWeek" min="1" max="9" onchange="saveCfg()"><div style="font-size:11px;color:var(--muted);margin-top:4px">Avanza da sola ogni lunedi'</div></div>
-      <div><label>Target sess./sett.</label><input type="number" id="cfgTarget" min="1" max="8" onchange="saveCfg()"></div>
+      <div><label>Altezza (cm)</label><input type="text" inputmode="decimal" id="cfgAltezza" placeholder="es. 175"></div>
+      <div><label>Peso (kg)</label><input type="text" inputmode="decimal" id="cfgPeso" placeholder="es. 75,5"></div>
     </div>
+    <button class="btn btn-accent btn-sm btn-full" style="margin-top:8px" onclick="salvaCorpo()">💾 Salva</button>
+    <div id="corpoStato" style="font-size:12px;color:var(--muted);margin-top:6px">Restano su questo telefono e nel backup, non vanno online.</div>
+    <div id="corpoLista"></div>
   </div>
   <div style="margin-bottom:22px">
     <h3>Backup e trasferimento</h3>
@@ -399,10 +417,12 @@ label{font-size:12px;color:var(--muted);margin-bottom:4px;display:block;font-wei
       <button class="btn btn-ghost btn-sm" onclick="copiaData()">Copia</button>
       <button class="btn btn-ghost btn-sm" onclick="importData()">Importa</button>
     </div>
-    <textarea id="ioBox" placeholder="Premi Esporta per generare il backup, oppure incolla qui un backup e premi Importa." style="width:100%;margin-top:10px;min-height:110px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);color:var(--text);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;padding:10px;resize:vertical"></textarea>
+    <textarea id="ioBox" placeholder="Premi Esporta per generare il backup, oppure incolla qui un backup e premi Importa." style="width:100%;margin-top:10px;min-height:110px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);color:var(--text);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:16px;padding:10px;resize:vertical"></textarea>
+    <div id="ioRotto"></div>
     <div id="ioStatus" style="font-size:12px;margin-top:8px;color:var(--muted)">● Dati salvati su questo dispositivo</div>
   </div>
   <div><h3>Dati</h3><button class="btn btn-danger btn-sm" onclick="clearData()">🗑 Cancella tutti i log</button></div>
+  <div id="versione" style="font-size:11px;color:var(--muted);margin-top:18px"></div>
 </div>
 </div>
 
@@ -410,7 +430,7 @@ label{font-size:12px;color:var(--muted);margin-bottom:4px;display:block;font-wei
 <div class="dlg" id="dlg" hidden><div class="dlg-box"><div class="dlg-txt" id="dlgTxt"></div><div class="dlg-btns" id="dlgBtns"></div></div></div>
 
 <!-- STORICO INCISO DAL PC — non modificare a mano: lo riscrive  node bake.js  -->
-<script id="seed" type="application/json">{"sessions":[{"id":1791820800000,"ts":1791820800000,"type":"bb_lun","label":"💪 BB Singolo — Lunedì","block":1,"week":1,"dayLabel":"Lun","exercises":[{"id":"bb_wup_lun","name":"Warm-up — Rotazioni pesi su mani","blk":1,"series":[{"peso":"16","reps":"20","rir":""},{"peso":"16","reps":"20","rir":""}],"note":""},{"id":"bb_skull_lun","name":"Skull Crasher su panca piana","blk":1,"series":[{"peso":"6","reps":"12","rir":""},{"peso":"6","reps":"12","rir":""}],"note":""},{"id":"bb_frpr_lun","name":"French Press con manubrio su panca piana","blk":1,"series":[{"peso":"16","reps":"12","rir":""},{"peso":"16","reps":"12","rir":""}],"note":""},{"id":"bb_curl70_lun","name":"Curl Bicipiti su panca 70°","blk":1,"series":[{"peso":"10","reps":"10","rir":""},{"peso":"10","reps":"10","rir":""}],"note":""},{"id":"bb_hammer_lun","name":"Curl Hammer Bicipiti in piedi alternati","blk":1,"series":[{"peso":"10","reps":"10","rir":""},{"peso":"10","reps":"10","rir":""}],"note":""},{"id":"bb_alzlat_lun","name":"Alzate Laterali sopra spalle su panca 70°","blk":1,"series":[{"peso":"6","reps":"12","rir":""},{"peso":"6","reps":"12","rir":""}],"note":""},{"id":"bb_crocinv_lun","name":"Croci Inverse su panca 30-40°","blk":1,"series":[{"peso":"6","reps":"12","rir":""},{"peso":"6","reps":"12","rir":""}],"note":""}],"notes":"Inserita dal PC: tutto come da scheda BLK1. RIR non registrato.","rating":2},{"id":1791909000000,"ts":1791909000000,"type":"bb_mar","label":"💪 BB Singolo — Martedì","block":1,"week":1,"dayLabel":"Mar","exercises":[{"id":"bb_wup_mar","name":"Warm-up — Calf Raise in piedi con DB","blk":1,"series":[{"peso":"","reps":"15","rir":""},{"peso":"","reps":"15","rir":""},{"peso":"","reps":"15","rir":""}],"note":""},{"id":"bb_spinte_mar","name":"Spinte su panca 0° (Press piana DB)","blk":1,"series":[{"peso":"16","reps":"10","rir":""},{"peso":"16","reps":"10","rir":""}],"note":""},{"id":"bb_croci_mar","name":"Croci su panca 0°/30°","blk":1,"series":[{"peso":"10","reps":"12","rir":""},{"peso":"10","reps":"12","rir":""}],"note":""},{"id":"bb_janicki_mar","name":"Janicki Fly su panca 0°","blk":1,"series":[{"peso":"6","reps":"6","rir":""},{"peso":"6","reps":"6","rir":""}],"note":""},{"id":"bb_rematore_mar","name":"Rematore DB un braccio su panca 30°","blk":1,"series":[{"peso":"16","reps":"8","rir":""},{"peso":"16","reps":"8","rir":""}],"note":"Mi e' piaciuto"},{"id":"bb_rem_bil_mar","name":"Rematore bilaterale busto inclinato (2 DB)","blk":1,"series":[{"peso":"16","reps":"10","rir":""},{"peso":"16","reps":"10","rir":""}],"note":"Mi e' piaciuto"},{"id":"bb_pullover_mar","name":"Pullover DB su panca","blk":1,"series":[{"peso":"16","reps":"10","rir":""},{"peso":"16","reps":"10","rir":""}],"note":"Non mi e' dispiaciuto"},{"id":"bb_inclfr_mar","name":"Incline Front Raise pancia su panca 60°","blk":1,"series":[{"peso":"6","reps":"8","rir":""},{"peso":"6","reps":"8","rir":""}],"note":"E' quello che sento meno"}],"notes":"Inserita dal PC: tutto come da scheda BLK1. RIR non registrato.","rating":2},{"id":1792162800000,"ts":1792162800000,"type":"bb_gio","label":"💪 BB Singolo — Giovedì","block":1,"week":1,"dayLabel":"Ven","exercises":[{"id":"bb_wup_gio","name":"Warm-up — Rotazioni pesi su mani","blk":1,"series":[{"peso":"16","reps":"20","rir":""},{"peso":"16","reps":"20","rir":""}],"note":""},{"id":"bb_press_gio","name":"Press Spalle su panca 60-70°","blk":1,"series":[{"peso":"16","reps":"10","rir":""},{"peso":"16","reps":"10","rir":""}],"note":""},{"id":"bb_alzlat2_gio","name":"Alzate Laterali in piedi","blk":1,"series":[{"peso":"6","reps":"12","rir":""},{"peso":"6","reps":"12","rir":""}],"note":""},{"id":"bb_crocinv2_gio","name":"Croci Inverse panca 30-40°","blk":1,"series":[{"peso":"6","reps":"12","rir":""},{"peso":"6","reps":"12","rir":""}],"note":""},{"id":"bb_clown_gio","name":"Clown Curl su panca","blk":1,"series":[{"peso":"6","reps":"10","rir":""},{"peso":"6","reps":"10","rir":""}],"note":""},{"id":"bb_french_gio","name":"French Press seduto su panca 90° (1 DB)","blk":1,"series":[{"peso":"10","reps":"12","rir":""},{"peso":"10","reps":"12","rir":""}],"note":""}],"rating":2},{"id":1792424435838,"ts":1792424435838,"type":"bb_lun","label":"💪 BB Singolo — Lunedì","block":1,"week":2,"dayLabel":"Lun","exercises":[{"id":"bb_wup_lun","name":"Warm-up — Rotazioni pesi su mani","blk":1,"series":[{"peso":"16","reps":"20","rir":""},{"peso":"16","reps":"20","rir":""}],"note":""},{"id":"bb_skull_lun","name":"Skull Crasher su panca piana","blk":1,"series":[{"peso":"6","reps":"12","rir":""},{"peso":"6","reps":"12","rir":""}],"note":""},{"id":"bb_frpr_lun","name":"French Press con manubrio su panca piana","blk":1,"series":[{"peso":"16","reps":"12","rir":""},{"peso":"16","reps":"12","rir":""}],"note":""},{"id":"bb_curl70_lun","name":"Curl Bicipiti su panca 70°","blk":1,"series":[{"peso":"10","reps":"10","rir":""},{"peso":"10","reps":"10","rir":""}],"note":""},{"id":"bb_hammer_lun","name":"Curl Hammer Bicipiti in piedi alternati","blk":1,"series":[{"peso":"10","reps":"10","rir":""},{"peso":"10","reps":"10","rir":""}],"note":""},{"id":"bb_alzlat_lun","name":"Alzate Laterali sopra spalle su panca 70°","blk":1,"series":[{"peso":"6","reps":"12","rir":""},{"peso":"6","reps":"12","rir":""}],"note":""},{"id":"bb_crocinv_lun","name":"Croci Inverse su panca 30-40°","blk":1,"series":[{"peso":"6","reps":"12","rir":""},{"peso":"6","reps":"12","rir":""}],"note":""},{"id":"bb_shrug_lun","name":"Shrug DB seduto su panca 70°","blk":1,"series":[{"peso":"16","reps":"12","rir":""},{"peso":"16","reps":"12","rir":""}],"note":""}],"rating":2},{"id":1792514725637,"ts":1792514725637,"type":"bb_mar","label":"💪 BB Singolo — Martedì","block":1,"week":2,"dayLabel":"Mar","exercises":[{"id":"bb_wup_mar","name":"Warm-up — Calf Raise in piedi con DB","blk":1,"series":[{"peso":"","reps":"15","rir":""},{"peso":"","reps":"15","rir":""},{"peso":"","reps":"15","rir":""}],"note":""},{"id":"bb_spinte_mar","name":"Spinte su panca 0° (Press piana DB)","blk":1,"series":[{"peso":"16","reps":"10","rir":""},{"peso":"16","reps":"10","rir":""}],"note":""},{"id":"bb_croci_mar","name":"Croci su panca 0°/30°","blk":1,"series":[{"peso":"10","reps":"12","rir":""},{"peso":"10","reps":"12","rir":""}],"note":""},{"id":"bb_rematore_mar","name":"Rematore DB un braccio su panca 30°","blk":1,"series":[{"peso":"16","reps":"8","rir":""},{"peso":"16","reps":"8","rir":""}],"note":""},{"id":"bb_rem_bil_mar","name":"Rematore bilaterale busto inclinato (2 DB)","blk":1,"series":[{"peso":"16","reps":"10","rir":""},{"peso":"16","reps":"10","rir":""}],"note":""},{"id":"bb_pullover_mar","name":"Pullover DB su panca","blk":1,"series":[{"peso":"16","reps":"10","rir":""},{"peso":"16","reps":"10","rir":""}],"note":""},{"id":"bb_alzlat_lean_mar","name":"Alzate Laterali in piedi a un braccio","blk":1,"series":[{"peso":"6","reps":"15","rir":""},{"peso":"6","reps":"15","rir":""}],"note":""}],"notes":"","rating":2},{"id":1792684244385,"ts":1792684244385,"type":"bb_gio","label":"💪 BB Singolo — Giovedì","block":1,"week":2,"dayLabel":"Gio","exercises":[{"id":"bb_wup_gio","name":"Warm-up — Rotazioni pesi su mani","blk":1,"series":[{"peso":"16","reps":"20","rir":""},{"peso":"16","reps":"20","rir":""}],"note":""},{"id":"bb_press_gio","name":"Press Spalle su panca 60-70°","blk":1,"series":[{"peso":"16","reps":"10","rir":""},{"peso":"16","reps":"10","rir":""}],"note":""},{"id":"bb_alzlat2_gio","name":"Alzate Laterali in piedi","blk":1,"series":[{"peso":"6","reps":"12","rir":""},{"peso":"6","reps":"12","rir":""}],"note":""},{"id":"bb_spinte_inc_gio","name":"Spinte su panca inclinata 30° (DB)","blk":1,"series":[{"peso":"16","reps":"10","rir":""},{"peso":"16","reps":"10","rir":""}],"note":""},{"id":"bb_crocinv2_gio","name":"Croci Inverse panca 30-40°","blk":1,"series":[{"peso":"6","reps":"12","rir":""},{"peso":"6","reps":"12","rir":""}],"note":""},{"id":"bb_clown_gio","name":"Clown Curl su panca","blk":1,"series":[{"peso":"6","reps":"10","rir":""},{"peso":"6","reps":"10","rir":""}],"note":""},{"id":"bb_french_gio","name":"French Press seduto su panca 90° (1 DB)","blk":1,"series":[{"peso":"10","reps":"12","rir":""},{"peso":"10","reps":"12","rir":""}],"note":""}],"rating":2}],"deleted":[1791907200000],"block":1,"week":2,"target":4,"inizio":"2026-10-12","exBLK":{"Bodybuilding | BB Doppio":{"wup_calf_pom_gio":2}},"days":{"2026-10-14":{"tipo":"attivita","cosa":"Stretching"},"2026-10-15":{"tipo":"riposo"},"2026-10-17":{"tipo":"riposo"},"2026-10-18":{"tipo":"riposo"},"2026-10-21":{"tipo":"riposo"},"2026-10-23":{"tipo":"attivita","cosa":"CrossFit"}}}</script>
+<script id="seed" type="application/json">{"sessions":[{"id":1791820800000,"ts":1791820800000,"type":"bb_lun","label":"💪 BB Singolo — Lunedì","block":1,"week":1,"dayLabel":"Lun","exercises":[{"id":"bb_wup_lun","name":"Warm-up — Rotazioni pesi su mani","blk":1,"series":[{"peso":"16","reps":"20","rir":""},{"peso":"16","reps":"20","rir":""}],"note":""},{"id":"bb_skull_lun","name":"Skull Crasher su panca piana","blk":1,"series":[{"peso":"6","reps":"12","rir":""},{"peso":"6","reps":"12","rir":""}],"note":""},{"id":"bb_frpr_lun","name":"French Press con manubrio su panca piana","blk":1,"series":[{"peso":"16","reps":"12","rir":""},{"peso":"16","reps":"12","rir":""}],"note":""},{"id":"bb_curl70_lun","name":"Curl Bicipiti su panca 70°","blk":1,"series":[{"peso":"10","reps":"10","rir":""},{"peso":"10","reps":"10","rir":""}],"note":""},{"id":"bb_hammer_lun","name":"Curl Hammer Bicipiti in piedi alternati","blk":1,"series":[{"peso":"10","reps":"10","rir":""},{"peso":"10","reps":"10","rir":""}],"note":""},{"id":"bb_alzlat_lun","name":"Alzate Laterali sopra spalle su panca 70°","blk":1,"series":[{"peso":"6","reps":"12","rir":""},{"peso":"6","reps":"12","rir":""}],"note":""},{"id":"bb_crocinv_lun","name":"Croci Inverse su panca 30-40°","blk":1,"series":[{"peso":"6","reps":"12","rir":""},{"peso":"6","reps":"12","rir":""}],"note":""}],"notes":"Inserita dal PC: tutto come da scheda BLK1. RIR non registrato.","rating":2},{"id":1791909000000,"ts":1791909000000,"type":"bb_mar","label":"💪 BB Singolo — Martedì","block":1,"week":1,"dayLabel":"Mar","exercises":[{"id":"bb_wup_mar","name":"Warm-up — Calf Raise in piedi con DB","blk":1,"series":[{"peso":"","reps":"15","rir":""},{"peso":"","reps":"15","rir":""},{"peso":"","reps":"15","rir":""}],"note":""},{"id":"bb_spinte_mar","name":"Spinte su panca 0° (Press piana DB)","blk":1,"series":[{"peso":"16","reps":"10","rir":""},{"peso":"16","reps":"10","rir":""}],"note":""},{"id":"bb_croci_mar","name":"Croci su panca 0°/30°","blk":1,"series":[{"peso":"10","reps":"12","rir":""},{"peso":"10","reps":"12","rir":""}],"note":""},{"id":"bb_janicki_mar","name":"Janicki Fly su panca 0°","blk":1,"series":[{"peso":"6","reps":"6","rir":""},{"peso":"6","reps":"6","rir":""}],"note":""},{"id":"bb_rematore_mar","name":"Rematore DB un braccio su panca 30°","blk":1,"series":[{"peso":"16","reps":"8","rir":""},{"peso":"16","reps":"8","rir":""}],"note":"Mi e' piaciuto"},{"id":"bb_rem_bil_mar","name":"Rematore bilaterale busto inclinato (2 DB)","blk":1,"series":[{"peso":"16","reps":"10","rir":""},{"peso":"16","reps":"10","rir":""}],"note":"Mi e' piaciuto"},{"id":"bb_pullover_mar","name":"Pullover DB su panca","blk":1,"series":[{"peso":"16","reps":"10","rir":""},{"peso":"16","reps":"10","rir":""}],"note":"Non mi e' dispiaciuto"},{"id":"bb_inclfr_mar","name":"Incline Front Raise pancia su panca 60°","blk":1,"series":[{"peso":"6","reps":"8","rir":""},{"peso":"6","reps":"8","rir":""}],"note":"E' quello che sento meno"}],"notes":"Inserita dal PC: tutto come da scheda BLK1. RIR non registrato.","rating":2},{"id":1792162800000,"ts":1792162800000,"type":"bb_gio","label":"💪 BB Singolo — Giovedì","block":1,"week":1,"dayLabel":"Ven","exercises":[{"id":"bb_wup_gio","name":"Warm-up — Rotazioni pesi su mani","blk":1,"series":[{"peso":"16","reps":"20","rir":""},{"peso":"16","reps":"20","rir":""}],"note":""},{"id":"bb_press_gio","name":"Press Spalle su panca 60-70°","blk":1,"series":[{"peso":"16","reps":"10","rir":""},{"peso":"16","reps":"10","rir":""}],"note":""},{"id":"bb_alzlat2_gio","name":"Alzate Laterali in piedi","blk":1,"series":[{"peso":"6","reps":"12","rir":""},{"peso":"6","reps":"12","rir":""}],"note":""},{"id":"bb_crocinv2_gio","name":"Croci Inverse panca 30-40°","blk":1,"series":[{"peso":"6","reps":"12","rir":""},{"peso":"6","reps":"12","rir":""}],"note":""},{"id":"bb_clown_gio","name":"Clown Curl su panca","blk":1,"series":[{"peso":"6","reps":"10","rir":""},{"peso":"6","reps":"10","rir":""}],"note":""},{"id":"bb_french_gio","name":"French Press seduto su panca 90° (1 DB)","blk":1,"series":[{"peso":"10","reps":"12","rir":""},{"peso":"10","reps":"12","rir":""}],"note":""}],"rating":2},{"id":1792424435838,"ts":1792424435838,"type":"bb_lun","label":"💪 BB Singolo — Lunedì","block":1,"week":2,"dayLabel":"Lun","exercises":[{"id":"bb_wup_lun","name":"Warm-up — Rotazioni pesi su mani","blk":1,"series":[{"peso":"16","reps":"20","rir":""},{"peso":"16","reps":"20","rir":""}],"note":""},{"id":"bb_skull_lun","name":"Skull Crasher su panca piana","blk":1,"series":[{"peso":"6","reps":"12","rir":""},{"peso":"6","reps":"12","rir":""}],"note":""},{"id":"bb_frpr_lun","name":"French Press con manubrio su panca piana","blk":1,"series":[{"peso":"16","reps":"12","rir":""},{"peso":"16","reps":"12","rir":""}],"note":""},{"id":"bb_curl70_lun","name":"Curl Bicipiti su panca 70°","blk":1,"series":[{"peso":"10","reps":"10","rir":""},{"peso":"10","reps":"10","rir":""}],"note":""},{"id":"bb_hammer_lun","name":"Curl Hammer Bicipiti in piedi alternati","blk":1,"series":[{"peso":"10","reps":"10","rir":""},{"peso":"10","reps":"10","rir":""}],"note":""},{"id":"bb_alzlat_lun","name":"Alzate Laterali sopra spalle su panca 70°","blk":1,"series":[{"peso":"6","reps":"12","rir":""},{"peso":"6","reps":"12","rir":""}],"note":""},{"id":"bb_crocinv_lun","name":"Croci Inverse su panca 30-40°","blk":1,"series":[{"peso":"6","reps":"12","rir":""},{"peso":"6","reps":"12","rir":""}],"note":""},{"id":"bb_shrug_lun","name":"Shrug DB seduto su panca 70°","blk":1,"series":[{"peso":"16","reps":"12","rir":""},{"peso":"16","reps":"12","rir":""}],"note":""}],"rating":2},{"id":1792514725637,"ts":1792514725637,"type":"bb_mar","label":"💪 BB Singolo — Martedì","block":1,"week":2,"dayLabel":"Mar","exercises":[{"id":"bb_wup_mar","name":"Warm-up — Calf Raise in piedi con DB","blk":1,"series":[{"peso":"","reps":"15","rir":""},{"peso":"","reps":"15","rir":""},{"peso":"","reps":"15","rir":""}],"note":""},{"id":"bb_spinte_mar","name":"Spinte su panca 0° (Press piana DB)","blk":1,"series":[{"peso":"16","reps":"10","rir":""},{"peso":"16","reps":"10","rir":""}],"note":""},{"id":"bb_croci_mar","name":"Croci su panca 0°/30°","blk":1,"series":[{"peso":"10","reps":"12","rir":""},{"peso":"10","reps":"12","rir":""}],"note":""},{"id":"bb_rematore_mar","name":"Rematore DB un braccio su panca 30°","blk":1,"series":[{"peso":"16","reps":"8","rir":""},{"peso":"16","reps":"8","rir":""}],"note":""},{"id":"bb_rem_bil_mar","name":"Rematore bilaterale busto inclinato (2 DB)","blk":1,"series":[{"peso":"16","reps":"10","rir":""},{"peso":"16","reps":"10","rir":""}],"note":""},{"id":"bb_pullover_mar","name":"Pullover DB su panca","blk":1,"series":[{"peso":"16","reps":"10","rir":""},{"peso":"16","reps":"10","rir":""}],"note":""},{"id":"bb_alzlat_lean_mar","name":"Alzate Laterali in piedi a un braccio","blk":1,"series":[{"peso":"6","reps":"15","rir":""},{"peso":"6","reps":"15","rir":""}],"note":""}],"notes":"","rating":2},{"id":1792684244385,"ts":1792684244385,"type":"bb_gio","label":"💪 BB Singolo — Giovedì","block":1,"week":2,"dayLabel":"Gio","exercises":[{"id":"bb_wup_gio","name":"Warm-up — Rotazioni pesi su mani","blk":1,"series":[{"peso":"16","reps":"20","rir":""},{"peso":"16","reps":"20","rir":""}],"note":""},{"id":"bb_press_gio","name":"Press Spalle su panca 60-70°","blk":1,"series":[{"peso":"16","reps":"10","rir":""},{"peso":"16","reps":"10","rir":""}],"note":""},{"id":"bb_alzlat2_gio","name":"Alzate Laterali in piedi","blk":1,"series":[{"peso":"6","reps":"12","rir":""},{"peso":"6","reps":"12","rir":""}],"note":""},{"id":"bb_spinte_inc_gio","name":"Spinte su panca inclinata 30° (DB)","blk":1,"series":[{"peso":"16","reps":"10","rir":""},{"peso":"16","reps":"10","rir":""}],"note":""},{"id":"bb_crocinv2_gio","name":"Croci Inverse panca 30-40°","blk":1,"series":[{"peso":"6","reps":"12","rir":""},{"peso":"6","reps":"12","rir":""}],"note":""},{"id":"bb_clown_gio","name":"Clown Curl su panca","blk":1,"series":[{"peso":"6","reps":"10","rir":""},{"peso":"6","reps":"10","rir":""}],"note":""},{"id":"bb_french_gio","name":"French Press seduto su panca 90° (1 DB)","blk":1,"series":[{"peso":"10","reps":"12","rir":""},{"peso":"10","reps":"12","rir":""}],"note":""}],"rating":2}],"deleted":[1791907200000],"block":1,"week":2,"target":4,"inizio":"2027-01-04","mod":{"inizio":1798066839891},"exBLK":{},"days":{"2026-10-14":{"tipo":"attivita","cosa":"Stretching"},"2026-10-15":{"tipo":"riposo"},"2026-10-17":{"tipo":"riposo"},"2026-10-18":{"tipo":"riposo"},"2026-10-21":{"tipo":"riposo"},"2026-10-23":{"tipo":"attivita","cosa":"CrossFit"}}}</script>
 
 <script>
 // ══════════════════════════════════════════════════════════
@@ -454,9 +474,9 @@ const SCHEDE = {
             exs:[
               {id:"bb_wup_lun", name:"Warm-up — Rotazioni pesi su mani", target:"Avambracci", peso:"DB 16 kg", note:"Rotazioni in pronazione e supinazione. Rec. 30''. Protegge polsi e gomiti prima degli esercizi.", blk:{"1":"2×20 16kg","2":"3×20 16kg","3":"3×20 16kg","4":"3×25 16kg"}, vid:"https://www.youtube.com/results?search_query=dumbbell+wrist+pronation+supination"},
               {id:"bb_skull_lun", name:"Skull Crasher su panca piana", target:"Tricipite lungo", peso:"DB 6 kg (BLK1-3) / 10 kg (BLK4)", note:"Panca piatta, abbassa i DB verso la fronte, gomiti fermi verso il soffitto. Rec. 60''.", blk:{"1":"2×12 6kg","2":"3×12 6kg","3":"3×18 6kg","4":"4×12 10kg"}, vid:"https://www.youtube.com/watch?v=d_KZxkY_0cM"},
-              {id:"bb_frpr_lun", name:"French Press con manubrio su panca piana", target:"Tricipite lungo + laterale", peso:"DB 16 kg (BLK1-3) / 25 kg (BLK4)", note:"Un manubrio tenuto con entrambe le mani sopra la testa, scendi dietro la nuca. Rec. 60''.", blk:{"1":"2×12 16kg","2":"3×12 16kg","3":"3×18 16kg","4":"4×12 25kg"}, vid:"https://www.youtube.com/watch?v=d_KZxkY_0cM"},
-              {id:"bb_curl70_lun", name:"Curl Bicipiti su panca 70°", target:"Bicipite lungo", peso:"DB 10 kg", note:"Panca inclinata 70°, braccia pendenti, supina il polso in cima. Rec. 60''. Stretch massimo.", blk:{"1":"2×10 10kg","2":"3×12 10kg","3":"3×12 10kg","4":"4×12 10kg"}, vid:"https://www.youtube.com/watch?v=ykJmrZ5v0Oo"},
-              {id:"bb_hammer_lun", name:"Curl Hammer Bicipiti in piedi alternati", target:"Bicipite brachiale + avambraccio", peso:"DB 10 kg (BLK1-3) / 16 kg (BLK4)", note:"Per braccio. Presa neutra, pollice in su, alterna le braccia. Rec. 60''.", blk:{"1":"2×10 10kg","2":"3×10 10kg","3":"3×12 10kg","4":"4×10 16kg"}, vid:"https://www.youtube.com/watch?v=ykJmrZ5v0Oo"},
+              {id:"bb_frpr_lun", name:"French Press con manubrio su panca piana", target:"Tricipite lungo + laterale", peso:"DB 16 kg (BLK1-3) / 25 kg (BLK4)", note:"Un manubrio tenuto con entrambe le mani sopra la testa, scendi dietro la nuca. Rec. 60''.", blk:{"1":"2×12 16kg","2":"3×12 16kg","3":"3×18 16kg","4":"4×12 25kg"}, vid:"https://www.youtube.com/results?search_query=lying+dumbbell+overhead+triceps+extension"},
+              {id:"bb_curl70_lun", name:"Curl Bicipiti su panca 70°", target:"Bicipite lungo", peso:"DB 10 kg", note:"Panca inclinata 70°, braccia pendenti, supina il polso in cima. Rec. 60''. Stretch massimo.", blk:{"1":"2×10 10kg","2":"3×12 10kg","3":"3×12 10kg","4":"4×12 10kg"}, vid:"https://www.youtube.com/results?search_query=incline+dumbbell+curl"},
+              {id:"bb_hammer_lun", name:"Curl Hammer Bicipiti in piedi alternati", target:"Bicipite brachiale + avambraccio", peso:"DB 10 kg (BLK1-3) / 16 kg (BLK4)", note:"Per braccio. Presa neutra, pollice in su, alterna le braccia. Rec. 60''.", blk:{"1":"2×10 10kg","2":"3×10 10kg","3":"3×12 10kg","4":"4×10 16kg"}, vid:"https://www.youtube.com/results?search_query=alternating+dumbbell+hammer+curl"},
               {id:"bb_alzlat_lun", name:"Alzate Laterali sopra spalle su panca 70°", target:"Deltoide medio", peso:"DB 6 kg (BLK1-2) / 10 kg (BLK3-4)", note:"Seduto su panca a 70°, mignolo in alto, porta i DB sopra le spalle. Rec. 60''. Esercizio chiave per la larghezza delle spalle.", blk:{"1":"2×12 6kg","2":"3×12 6kg","3":"3×10 10kg","4":"4×12 10kg+myo"}, vid:"https://www.youtube.com/watch?v=3VcKaXpzqRo"},
               {id:"bb_crocinv_lun", name:"Croci Inverse su panca 30-40°", target:"Deltoide posteriore + romboide", peso:"DB 6 kg (BLK1-2) / 10 kg (BLK3-4)", note:"Pancia sulla panca inclinata, apri le braccia lateralmente. Rec. 60''. Fondamentale per bilanciare le spalle.", blk:{"1":"2×12 6kg","2":"3×12 6kg","3":"3×10 10kg","4":"4×12 10kg"}, vid:"https://www.youtube.com/results?search_query=incline+bench+reverse+fly+dumbbell"},
               {id:"bb_shrug_lun", name:"Shrug DB seduto su panca 70°", target:"Trapezio superiore", peso:"DB 16 kg (BLK1-3) / 25 kg (BLK4)", note:"Spostato dal giovedi', che con le spinte inclinate sarebbe diventato il giorno piu' lungo. Seduto, alzate le spalle verso le orecchie, tieni 1'', scendi lento. Rec. 60''.", blk:{"1":"2×12 16kg","2":"3×12 16kg","3":"3×18 16kg","4":"4×15 25kg"}, vid:"https://www.youtube.com/results?search_query=seated+dumbbell+shrug"},
@@ -468,9 +488,9 @@ const SCHEDE = {
               {id:"bb_wup_mar", name:"Warm-up — Calf Raise in piedi con DB", target:"Gastrocnemio + soleo", peso:"Corpo libero (BLK1) / DB 16 kg (BLK2-3) / 25 kg (BLK4), uno per mano", note:"Calf Raise in piedi, DB ai fianchi. Pausa 2'' in cima, discesa 3'' controllata. Rec. 30''. In piedi attiva il gastrocnemio, il muscolo più visibile del polpaccio.", blk:{"1":"3×15 corpo libero","2":"3×15 DB 16kg","3":"3×20 DB 16kg","4":"3×20 DB 25kg"}, vid:"https://www.youtube.com/results?search_query=standing+dumbbell+calf+raise"},
               {id:"bb_spinte_mar", name:"Spinte su panca 0° (Press piana DB)", target:"Petto medio + tricipite", peso:"DB 16 kg (BLK1-3) / 25 kg (BLK4)", note:"Panca piatta, abbassa i DB a livello del petto, spingi. Rec. 90''. Esercizio pesante: fallo fresco.", blk:{"1":"2×10 16kg","2":"3×10 16kg","3":"3×15 16kg","4":"4×10 25kg"}, vid:"https://www.youtube.com/watch?v=VmB1G1K7v94"},
               {id:"bb_croci_mar", name:"Croci su panca 0°/30°", target:"Petto isolamento", peso:"DB 10 kg (BLK1-2) / 16 kg (BLK3-4)", note:"Gomiti morbidi, arco ampio, stop alla linea delle spalle. Si parte a 10 kg in fascia alta: le croci caricano la spalla nel punto di massimo allungamento, e 12-15 rip. danno piu' stimolo di 6 rip. pesanti. I 16 kg rientrano dal BLK3. Rec. 60''.", blk:{"1":"2×12 10kg","2":"3×15 10kg","3":"3×8 16kg","4":"3×10 16kg"}, vid:"https://www.youtube.com/watch?v=eozdVDA78K0"},
-              {id:"bb_rematore_mar", name:"Rematore DB un braccio su panca 30°", target:"Dorsale + romboide + bicipite", peso:"DB 16 kg (BLK1-3) / 25 kg (BLK4)", note:"Per braccio. Panca a 30°, petto appoggiato. Tira il gomito verso il soffitto, pausa 1'' in cima. Il salto 16→25 e' grosso: al BLK3 si sale di ripetizioni, non di carico. Rec. 75''.", blk:{"1":"2×8 16kg","2":"3×8 16kg","3":"3×12 16kg","4":"4×8 25kg"}, vid:"https://www.youtube.com/watch?v=pYcpY20QaE8"},
+              {id:"bb_rematore_mar", name:"Rematore DB un braccio su panca 30°", target:"Dorsale + romboide + bicipite", peso:"DB 16 kg (BLK1-3) / 25 kg (BLK4)", note:"Per braccio. Panca a 30°, petto appoggiato. Tira il gomito verso il soffitto, pausa 1'' in cima. Il salto 16→25 e' grosso: al BLK3 si sale di ripetizioni, non di carico. Rec. 75''.", blk:{"1":"2×8 16kg","2":"3×8 16kg","3":"3×12 16kg","4":"4×8 25kg"}, vid:"https://www.youtube.com/results?search_query=one+arm+chest+supported+dumbbell+row"},
               {id:"bb_rem_bil_mar", name:"Rematore bilaterale busto inclinato (2 DB)", target:"Dorsale + romboide + trapezio medio", peso:"DB 16 kg (BLK1-2) / 25 kg (BLK3-4)", note:"NUOVO. Due manubri, busto a 45°, schiena neutra, tira i gomiti verso l'anca, pausa 1'' in alto. E' il tirare orizzontale pesante che serve allo spessore: con due DB si carica il doppio di un rematore a un braccio. Rec. 90''.", blk:{"1":"2×10 16kg","2":"3×10 16kg","3":"3×8 25kg","4":"4×8 25kg"}, vid:"https://www.youtube.com/results?search_query=dumbbell+bent+over+row+two+arms"},
-              {id:"bb_pullover_mar", name:"Pullover DB su panca", target:"Dorsale + petto basso", peso:"DB 16 kg", note:"Panca trasversale, DB sopra il petto, scendi dietro la testa con braccia tese. Rec. 60''.", blk:{"1":"2×10 16kg","2":"3×12 16kg","3":"3×12 16kg","4":"3×12 16kg"}, vid:"https://www.youtube.com/results?search_query=dumbbell+pullover+tecnica"},
+              {id:"bb_pullover_mar", name:"Pullover DB su panca", target:"Dorsale + petto basso", peso:"DB 16 kg (BLK1-3) / 25 kg (BLK4)", note:"Panca trasversale, DB sopra il petto, scendi dietro la testa con braccia tese. Rec. 60''.", blk:{"1":"2×10 16kg","2":"3×12 16kg","3":"3×15 16kg","4":"4×10 25kg"}, vid:"https://www.youtube.com/results?search_query=dumbbell+pullover+tecnica"},
               {id:"bb_alzlat_lean_mar", name:"Alzate Laterali in piedi a un braccio", target:"Deltoide medio", peso:"DB 6 kg (BLK1-2) / 10 kg (BLK3-4)", note:"Al posto dell'Incline Front Raise: l'anteriore lavora gia' con le spinte e con il press del giovedi', il laterale e' la priorita'. Una mano a un appoggio, prima tutte le ripetizioni con un braccio e poi l'altro. Busto un poco inclinato avanti, gomito morbido, mignolo in alto, stop a livello spalla. Quando le 15 a 6 kg diventano facili, inclinarsi via dall'appoggio (lean-away) la rende piu' dura senza cambiare peso. Rec. 60''.", blk:{"1":"2×15 6kg","2":"3×15 6kg","3":"3×12 10kg","4":"4×12 10kg"}, vid:"https://www.youtube.com/watch?v=3VcKaXpzqRo"},
             ]},
 
@@ -482,24 +502,25 @@ const SCHEDE = {
               {id:"bb_alzlat2_gio", name:"Alzate Laterali in piedi", target:"Deltoide medio", peso:"DB 6 kg (BLK1-2) / 10 kg (BLK3-4)", note:"Busto leggermente inclinato avanti, gomiti morbidi. Rec. 60''. Variante rispetto a lunedì.", blk:{"1":"2×12 6kg","2":"3×12 6kg","3":"3×10 10kg","4":"4×12 10kg"}, vid:"https://www.youtube.com/watch?v=3VcKaXpzqRo"},
               {id:"bb_spinte_inc_gio", name:"Spinte su panca inclinata 30° (DB)", target:"Petto alto + deltoide anteriore + tricipite", peso:"DB 16 kg (BLK1-3) / 25 kg (BLK4)", note:"NUOVO, al posto delle Alzate frontali. Il petto passa a due sedute a settimana (martedi' e giovedi') e la parte alta prima non aveva niente; l'anteriore lavora qui e nel press, non serve isolarlo. Dopo le alzate laterali, cosi' l'anteriore riposa fra le due spinte. Panca a 30°, gomiti a 45°, scendi fino a sentire lo stretch sul petto, pausa 1'' in basso. Rec. 90''.", blk:{"1":"2×10 16kg","2":"3×10 16kg","3":"3×12 16kg","4":"4×8 25kg"}, vid:"https://www.youtube.com/results?search_query=incline+dumbbell+press+30+degrees"},
               {id:"bb_crocinv2_gio", name:"Croci Inverse panca 30-40°", target:"Deltoide posteriore + schiena alta", peso:"DB 6 kg", note:"Pancia sulla panca, apri lateralmente. Rec. 60''. Bilancia il lavoro delle spalle anteriori.", blk:{"1":"2×12 6kg","2":"3×15 6kg","3":"3×18 6kg","4":"4×15 6kg"}, vid:"https://www.youtube.com/results?search_query=incline+bench+reverse+fly+dumbbell"},
-              {id:"bb_clown_gio", name:"Clown Curl su panca", target:"Picco bicipite", peso:"DB 6 kg", note:"Braccio appoggiato trasversalmente sulla coscia, contrazione massima in cima. Rec. 60''. Mantieni per toccare anche bicipiti.", blk:{"1":"2×10 6kg","2":"3×12 6kg","3":"3×15 6kg","4":"3×15 6kg+myo"}, vid:"https://www.youtube.com/watch?v=ykJmrZ5v0Oo"},
-              {id:"bb_french_gio", name:"French Press seduto su panca 90° (1 DB)", target:"Tricipite lungo", peso:"DB 10 kg (BLK1-2) / 16 kg (BLK3-4)", note:"NUOVO. Un manubrio a due mani sopra la testa, schiena appoggiata alla panca a 90°, scendi dietro la nuca con i gomiti stretti. Serve a portare i tricipiti a due sedute a settimana come i bicipiti: prima erano solo al lunedi'. Rec. 75''.", blk:{"1":"2×12 10kg","2":"3×12 10kg","3":"3×12 16kg","4":"4×12 16kg"}, vid:"https://www.youtube.com/results?search_query=seated+overhead+dumbbell+triceps+extension"},
+              {id:"bb_clown_gio", name:"Clown Curl su panca", target:"Picco bicipite", peso:"DB 6 kg", note:"Braccio appoggiato trasversalmente sulla coscia, contrazione massima in cima. Rec. 60''. Mantieni per toccare anche bicipiti.", blk:{"1":"2×10 6kg","2":"3×12 6kg","3":"3×15 6kg","4":"3×15 6kg+myo"}, vid:"https://www.youtube.com/results?search_query=dumbbell+concentration+curl"},
+              {id:"bb_french_gio", name:"French Press seduto su panca 90° (1 DB)", target:"Tricipite lungo", peso:"DB 10 kg (BLK1-2) / 16 kg (BLK3-4)", note:"NUOVO. Un manubrio a due mani sopra la testa, schiena appoggiata alla panca a 90°, scendi dietro la nuca con i gomiti stretti. Serve a portare i tricipiti a due sedute a settimana come i bicipiti: prima erano solo al lunedi'. Rec. 75''.", blk:{"1":"2×12 10kg","2":"3×12 10kg","3":"3×10 16kg","4":"4×12 16kg"}, vid:"https://www.youtube.com/results?search_query=seated+overhead+dumbbell+triceps+extension"},
             ]},
 
           { giorno:"VENERDÌ", sessione:"bb_ven", colore:"#0a0a1a",
             note:"💪 Gambe + Core — Warm-up polpacci · Squat + Stacchi + Core · Alzate laterali leggere",
             exs:[
               {id:"bb_wup_ven", name:"Warm-up — Calf Raise in piedi con DB", target:"Gastrocnemio (riscaldamento)", peso:"Corpo libero (BLK1) / DB 16 kg (BLK2-3) / 25 kg (BLK4), uno per mano", note:"Calf Raise in piedi, DB ai fianchi. Pausa 2'' in cima, discesa 3'' controllata. Rec. 30''.", blk:{"1":"3×15 corpo libero","2":"3×15 DB 16kg","3":"3×20 DB 16kg","4":"3×20 DB 25kg"}, vid:"https://www.youtube.com/results?search_query=standing+dumbbell+calf+raise"},
-              {id:"bb_squat_ven", name:"Goblet Squat con KB — discesa lenta e pausa", target:"Quadricipiti + glutei", peso:"KB 24 kg (BLK1-3) / KB 40 kg (BLK4)", note:"KB in posizione goblet al petto: piu' stabile di due manubri e con una scala di carico vera (24 → 40). Discesa 3'', pausa 1'' in fondo, risalita esplosiva. Rec. 90''. Max 45° di flessione se da' fastidio.", blk:{"1":"2×8 KB24","2":"3×8 KB24","3":"3×10 KB24","4":"4×6 KB40"}, vid:"https://www.youtube.com/watch?v=YaXPRqUwItQ"},
-              {id:"bb_rum_ven", name:"Stacchi Rumeni DB/KB — Femorali", target:"Femorali + glutei", peso:"DB 16 kg (BLK1-3) / KB 40 kg (BLK4)", note:"Schiena neutra, i pesi scorrono lungo le gambe fino a sentire lo stretch sui femorali. Non bloccare le ginocchia. Rec. 90''.", blk:{"1":"2×10 16kg","2":"3×10 16kg","3":"3×12 16kg","4":"4×10 KB40"}, vid:"https://www.youtube.com/watch?v=hCDzSR6bW10"},
-              {id:"bb_plank_ven", name:"Plank frontale + Crunch", target:"Core", peso:"Corpo libero", note:"Plank frontale, poi Crunch: nel BLK trovi i secondi di plank + le ripetizioni di crunch. Rec. 45''. Core statico, nessun carico sul ginocchio.", blk:{"1":"2×30''+2×10 corpo libero","2":"3×40''+3×12 corpo libero","3":"3×45''+3×15 corpo libero","4":"3×60''+3×20 corpo libero"}, vid:"https://www.youtube.com/results?search_query=plank+crunch+tecnica"},
-              {id:"bb_alzlat_light_ven", name:"Alzate Laterali leggere — chiusura spalle", target:"Deltoide medio", peso:"DB 6 kg (BLK1-3) / 10 kg (BLK4)", note:"Peso leggero, solo mantenimento. Chiusura settimanale.", blk:{"1":"2×12 6kg","2":"2×15 6kg","3":"3×15 6kg","4":"3×15 10kg"}, vid:"https://www.youtube.com/watch?v=3VcKaXpzqRo"},
+              {id:"bb_squat_ven", name:"Goblet Squat con KB — discesa lenta e pausa", target:"Quadricipiti + glutei", peso:"KB 24 kg (BLK1-3) / KB 40 kg (BLK4)", note:"KB in posizione goblet al petto: piu' stabile di due manubri e con una scala di carico vera (24 → 40). Discesa 3'', pausa 1'' in fondo, risalita esplosiva. Rec. 90''. Max 45° di flessione se da' fastidio.", blk:{"1":"2×8 KB24","2":"3×8 KB24","3":"3×10 KB24","4":"4×6 KB40"}, vid:"https://www.youtube.com/results?search_query=kettlebell+goblet+squat"},
+              {id:"bb_rum_ven", name:"Stacchi Rumeni DB/KB — Femorali", target:"Femorali + glutei", peso:"DB 16 kg (BLK1-3) / KB 40 kg (BLK4)", note:"Schiena neutra, i pesi scorrono lungo le gambe fino a sentire lo stretch sui femorali. Non bloccare le ginocchia. Rec. 90''.", blk:{"1":"2×10 16kg","2":"3×10 16kg","3":"3×12 16kg","4":"4×10 KB40"}, vid:"https://www.youtube.com/results?search_query=dumbbell+romanian+deadlift"},
+              {id:"bb_plank_ven", name:"Plank frontale", target:"Core", peso:"Corpo libero", note:"Gomiti sotto le spalle, bacino in linea, respira. Rec. 45''. Core statico, nessun carico sul ginocchio.", blk:{"1":"2×30'' corpo libero","2":"3×40'' corpo libero","3":"3×45'' corpo libero","4":"3×60'' corpo libero"}, vid:"https://www.youtube.com/results?search_query=plank+frontale+tecnica"},
+              {id:"bb_crunch_ven", name:"Crunch", target:"Core", peso:"Corpo libero", note:"Lento e controllato, non tirare col collo. Rec. 45''. Si puo' alternare al plank, una serie e una.", blk:{"1":"2×10 corpo libero","2":"3×12 corpo libero","3":"3×15 corpo libero","4":"3×20 corpo libero"}, vid:"https://www.youtube.com/results?search_query=crunch+tecnica+addominali"},
+              {id:"bb_alzlat_light_ven", name:"Alzate Laterali leggere — chiusura spalle", target:"Deltoide medio", peso:"DB 6 kg (BLK1-3) / 10 kg (BLK4)", note:"Solo mantenimento: peso leggero fino al BLK3, i 10 kg solo al BLK4. Chiusura settimanale.", blk:{"1":"2×12 6kg","2":"2×15 6kg","3":"3×15 6kg","4":"3×15 10kg"}, vid:"https://www.youtube.com/watch?v=3VcKaXpzqRo"},
             ]},
 
           { giorno:"MERCOLEDÌ — Opzionale", sessione:"bb_bonus", colore:"#141414",
             note:"Recupero attivo · Stretching + mobilità · Mai forzare",
             exs:[
-              {id:"bb_mob", name:"Mobility 20 min + Core leggero", target:"Mobilità + recupero", peso:"—", note:"10 min stretching spalle/petto/schiena · 10 min: 3×12 crunch · 3×30'' plank frontale · 3×10 hip thrust. Nessuna pressione.", blk:{"1":"Solo stretch","2":"Stretch+core","3":"Stretch+core","4":"Stretch+core"}, vid:"https://www.youtube.com/watch?v=M0uO8X3_tEA"},
+              {id:"bb_mob", name:"Mobility 20 min + Core leggero", target:"Mobilità + recupero", peso:"—", note:"Stretching spalle/petto/schiena · Dal BLK2 anche 10 min di core: 3×12 crunch · 3×30'' plank frontale · 3×10 hip thrust. Nessuna pressione.", blk:{"1":"Solo stretch","2":"Stretch+core","3":"Stretch+core","4":"Stretch+core"}, vid:"https://www.youtube.com/results?search_query=shoulder+back+mobility+routine"},
             ]},
         ]
       },
@@ -514,8 +535,8 @@ const SCHEDE = {
             exs:[
               {id:"wup_m_lun", name:"Rotazioni pesi su mani", target:"Avambracci", peso:"DB 16 kg", note:"Pronazione e supinazione alternata. Rec. 30''. Prima cosa sempre.", blk:{"1":"2×18 16kg","2":"3×20 16kg","3":"3×20 16kg","4":"3×20 16kg"}, vid:"https://www.youtube.com/results?search_query=dumbbell+wrist+pronation+supination"},
               {id:"skull_m_lun", name:"Skull Crasher su panca piana", target:"Tricipite lungo", peso:"DB 6 kg (BLK1-3) / 10 kg (BLK4)", note:"Abbassa i DB verso la fronte, gomiti fermi. Rec. 60''.", blk:{"1":"2×15 6kg","2":"3×15 6kg","3":"3×20 6kg","4":"4×12 10kg"}, vid:"https://www.youtube.com/watch?v=d_KZxkY_0cM"},
-              {id:"curl70_m_lun", name:"Curl Bicipiti su panca 70°", target:"Bicipite lungo", peso:"DB 10 kg", note:"Panca a 70°, braccia pendenti. Supina il polso in cima. Rec. 60''.", blk:{"1":"2×10 10kg","2":"3×10 10kg","3":"3×12 10kg","4":"4×15 10kg"}, vid:"https://www.youtube.com/watch?v=ykJmrZ5v0Oo"},
-              {id:"alzlat_m_lun", name:"Alzate Laterali sopra spalle panca 70°", target:"Deltoide medio", peso:"DB 6 kg (BLK1-2) / 10 kg (BLK3-4)", note:"Seduto, porta i DB sopra le spalle. Rec. 60''.", blk:{"1":"2×15 6kg","2":"3×15 6kg","3":"3×15 10kg","4":"4×15 10kg"}, vid:"https://www.youtube.com/watch?v=3VcKaXpzqRo"},
+              {id:"curl70_m_lun", name:"Curl Bicipiti su panca 70°", target:"Bicipite lungo", peso:"DB 10 kg", note:"Panca a 70°, braccia pendenti. Supina il polso in cima. Rec. 60''.", blk:{"1":"2×10 10kg","2":"3×10 10kg","3":"3×12 10kg","4":"4×15 10kg"}, vid:"https://www.youtube.com/results?search_query=incline+dumbbell+curl"},
+              {id:"alzlat_m_lun", name:"Alzate Laterali sopra spalle panca 70°", target:"Deltoide medio", peso:"DB 6 kg (BLK1-2) / 10 kg (BLK3-4)", note:"Seduto, porta i DB sopra le spalle. Rec. 60''.", blk:{"1":"2×15 6kg","2":"3×15 6kg","3":"3×10 10kg","4":"4×15 10kg"}, vid:"https://www.youtube.com/watch?v=3VcKaXpzqRo"},
             ]},
 
           { giorno:"LUNEDÌ – Pomeriggio", sessione:"bb_pom_lun", colore:"#1a1a0a",
@@ -524,15 +545,15 @@ const SCHEDE = {
               {id:"wup_calf_pom_lun", name:"Warm-up — Calf Raise in piedi con DB", target:"Gastrocnemio (riscaldamento)", peso:"Corpo libero (BLK1) / DB 16 kg (BLK2-3) / 25 kg (BLK4), uno per mano", note:"Calf Raise in piedi, DB ai fianchi. Pausa 2'' in cima, discesa 3'' controllata. Rec. 30''.", blk:{"1":"3×15 corpo libero","2":"3×15 DB 16kg","3":"3×20 DB 16kg","4":"3×20 DB 25kg"}, vid:"https://www.youtube.com/results?search_query=standing+dumbbell+calf+raise"},
               {id:"press_sp_p_lun", name:"Press Spalle DB su panca 60-70°", target:"Deltoide anteriore + medio", peso:"DB 16 kg (BLK1-3) / 25 kg (BLK4)", note:"Seduto su panca a 60-70°, DB ai lati delle orecchie, spingi verso l'alto fino a braccia quasi tese. Rec. 75''. Stimolo diverso dalle alzate laterali di stamattina: qui il deltoide spinge invece di alzare.", blk:{"1":"2×10 16kg","2":"3×10 16kg","3":"3×15 16kg","4":"4×10 25kg"}, vid:"https://www.youtube.com/results?search_query=seated+dumbbell+shoulder+press+tecnica"},
               {id:"spinte_p_lun", name:"Spinte su panca 0° (Press piana DB)", target:"Petto medio + tricipite", peso:"DB 16 kg (BLK1-3) / 25 kg (BLK4)", note:"Panca piatta, abbassa i DB a petto, spingi. Rec. 90''.", blk:{"1":"2×10 16kg","2":"3×10 16kg","3":"3×15 16kg","4":"4×10 25kg"}, vid:"https://www.youtube.com/watch?v=VmB1G1K7v94"},
-              {id:"rematore_p_lun", name:"Rematore DB alternato su panca 30°", target:"Dorsale + romboide + bicipite", peso:"DB 16 kg (BLK1-3) / 25 kg (BLK4)", note:"Per braccio. Panca a 30°, petto appoggiato. A panca quasi piatta si può spingere più peso: fino a 25 kg. Tira il gomito verso il soffitto, pausa 1'' in cima. Rec. 75''.", blk:{"1":"2×8 16kg","2":"3×8 16kg","3":"3×12 16kg","4":"4×10 25kg"}, vid:"https://www.youtube.com/watch?v=pYcpY20QaE8"},
+              {id:"rematore_p_lun", name:"Rematore DB alternato su panca 30°", target:"Dorsale + romboide + bicipite", peso:"DB 16 kg (BLK1-3) / 25 kg (BLK4)", note:"Per braccio. Panca a 30°, petto appoggiato. A panca quasi piatta si può spingere più peso: fino a 25 kg. Tira il gomito verso il soffitto, pausa 1'' in cima. Rec. 75''.", blk:{"1":"2×8 16kg","2":"3×8 16kg","3":"3×12 16kg","4":"4×10 25kg"}, vid:"https://www.youtube.com/results?search_query=one+arm+chest+supported+dumbbell+row"},
             ]},
 
           { giorno:"MARTEDÌ – Mattina", sessione:"bb_mat_mar", colore:"#1a0a1a",
             note:"💪 Avambracci + French Press + Hammer Bicipiti + Alzate frontali",
             exs:[
               {id:"wup_m_mar", name:"Rotazioni pesi su mani", target:"Avambracci", peso:"DB 16 kg", note:"Pronazione e supinazione. Rec. 30''.", blk:{"1":"2×18 16kg","2":"3×20 16kg","3":"3×20 16kg","4":"3×20 16kg"}, vid:"https://www.youtube.com/results?search_query=dumbbell+wrist+pronation+supination"},
-              {id:"frpr_m_mar", name:"French Press con manubrio su panca piana", target:"Tricipite lungo", peso:"DB 16 kg (BLK1-3) / 25 kg (BLK4)", note:"Manubrio a due mani sopra la testa, scendi dietro la nuca. Rec. 60''.", blk:{"1":"2×15 16kg","2":"3×15 16kg","3":"3×18 16kg","4":"4×15 25kg"}, vid:"https://www.youtube.com/watch?v=d_KZxkY_0cM"},
-              {id:"hammer_m_mar", name:"Curl Hammer Bicipiti alternati panca 70°", target:"Bicipite brachiale + avambraccio", peso:"DB 10 kg (BLK1-3) / 16 kg (BLK4)", note:"Per braccio. Presa neutra su panca inclinata. Rec. 60''.", blk:{"1":"2×10 10kg","2":"3×10 10kg","3":"3×12 10kg","4":"4×10 16kg"}, vid:"https://www.youtube.com/watch?v=ykJmrZ5v0Oo"},
+              {id:"frpr_m_mar", name:"French Press con manubrio su panca piana", target:"Tricipite lungo", peso:"DB 16 kg (BLK1-3) / 25 kg (BLK4)", note:"Manubrio a due mani sopra la testa, scendi dietro la nuca. Rec. 60''.", blk:{"1":"2×15 16kg","2":"3×15 16kg","3":"3×18 16kg","4":"4×15 25kg"}, vid:"https://www.youtube.com/results?search_query=lying+dumbbell+overhead+triceps+extension"},
+              {id:"hammer_m_mar", name:"Curl Hammer Bicipiti alternati panca 70°", target:"Bicipite brachiale + avambraccio", peso:"DB 10 kg (BLK1-3) / 16 kg (BLK4)", note:"Per braccio. Presa neutra su panca inclinata. Rec. 60''.", blk:{"1":"2×10 10kg","2":"3×10 10kg","3":"3×12 10kg","4":"4×10 16kg"}, vid:"https://www.youtube.com/results?search_query=alternating+dumbbell+hammer+curl"},
               {id:"alzfr_m_mar", name:"Alzate Frontali su panca 60-70°", target:"Deltoide anteriore", peso:"DB 6 kg", note:"Seduto su panca inclinata, solleva le braccia in avanti fino a livello spalle, non oltre. Rec. 60''. Isola il deltoide anteriore senza coinvolgere il trapezio.", blk:{"1":"2×8 6kg","2":"3×8 6kg","3":"3×12 6kg","4":"4×12 6kg"}, vid:"https://www.youtube.com/results?search_query=seated+incline+front+raise+dumbbell"},
             ]},
 
@@ -542,23 +563,23 @@ const SCHEDE = {
               {id:"wup_calf_pom_mar", name:"Warm-up — Calf Raise in piedi con DB", target:"Gastrocnemio (riscaldamento)", peso:"Corpo libero (BLK1) / DB 16 kg (BLK2-3) / 25 kg (BLK4), uno per mano", note:"Calf Raise in piedi, DB ai fianchi. Pausa 2'' in cima, discesa 3'' controllata. Rec. 30''.", blk:{"1":"3×15 corpo libero","2":"3×15 DB 16kg","3":"3×20 DB 16kg","4":"3×20 DB 25kg"}, vid:"https://www.youtube.com/results?search_query=standing+dumbbell+calf+raise"},
               {id:"shrug_p_mar", name:"Shrug DB seduto su panca 70°", target:"Trapezio superiore", peso:"DB 16 kg (BLK1-3) / 25 kg (BLK4)", note:"Spalle verso orecchie, tieni 1'', scendi lento. Rec. 60''.", blk:{"1":"2×12 16kg","2":"3×12 16kg","3":"3×18 16kg","4":"4×15 25kg"}, vid:"https://www.youtube.com/results?search_query=seated+dumbbell+shrug"},
               {id:"alzlat_lean_p_mar", name:"Alzate Laterali in piedi a un braccio", target:"Deltoide medio", peso:"DB 6 kg (BLK1-2) / 10 kg (BLK3-4)", note:"Sostituisce il Press Spalle presa chiusa: l'anteriore prendeva quanto il laterale, e il laterale e' la priorita'. Una mano a un appoggio, prima tutte le ripetizioni con un braccio e poi l'altro. Busto un poco inclinato avanti, gomito morbido, mignolo in alto, stop a livello spalla. Quando le 15 a 6 kg diventano facili, inclinarsi via dall'appoggio (lean-away) la rende piu' dura senza cambiare peso. Rec. 60''.", blk:{"1":"2×15 6kg","2":"3×15 6kg","3":"3×12 10kg","4":"4×12 10kg"}, vid:"https://www.youtube.com/watch?v=3VcKaXpzqRo"},
-              {id:"rematore50_p_mar", name:"Rematore bilaterale DB su panca 50°", target:"Dorsale medio + trapezio medio", peso:"2 DB 16 kg (BLK1-3) / 2 DB 25 kg (BLK4)", note:"A due braccia insieme, un manubrio per mano, petto appoggiato. Panca a 50° (piu' verticale): controllo tecnico superiore, carico minore rispetto al 30°. Tira verso i fianchi, gomiti a 90°, pausa 1'' in alto. E' il rematore bilaterale della settimana: l'altro e' a un braccio. Rec. 75''.", blk:{"1":"2×12 16kg","2":"3×12 16kg","3":"3×15 16kg","4":"4×12 25kg"}, vid:"https://www.youtube.com/watch?v=pYcpY20QaE8"},
+              {id:"rematore50_p_mar", name:"Rematore bilaterale DB su panca 50°", target:"Dorsale medio + trapezio medio", peso:"2 DB 16 kg (BLK1-3) / 2 DB 25 kg (BLK4)", note:"A due braccia insieme, un manubrio per mano, petto appoggiato. Panca a 50° (piu' verticale): controllo tecnico superiore, carico minore rispetto al 30°. Tira verso i fianchi, gomiti a 90°, pausa 1'' in alto. E' il rematore bilaterale della settimana: l'altro e' a un braccio. Rec. 75''.", blk:{"1":"2×12 16kg","2":"3×12 16kg","3":"3×15 16kg","4":"4×12 25kg"}, vid:"https://www.youtube.com/results?search_query=chest+supported+dumbbell+row"},
             ]},
 
           { giorno:"GIOVEDÌ – Mattina", sessione:"bb_mat_gio", colore:"#0a1a1a",
             note:"💪 Avambracci + Skull seduto + Preacher Curl + Croci inverse",
             exs:[
               {id:"wup_m_gio", name:"Rotazioni pesi su mani", target:"Avambracci", peso:"DB 16 kg", note:"Rec. 30''.", blk:{"1":"2×18 16kg","2":"3×20 16kg","3":"3×20 16kg","4":"3×20 16kg"}, vid:"https://www.youtube.com/results?search_query=dumbbell+wrist+pronation+supination"},
-              {id:"skull_sed_m_gio", name:"Skull Crasher da seduto", target:"Tricipite lungo", peso:"DB 6 kg (BLK1-3) / 10 kg (BLK4)", note:"Seduto su panca, abbassa i DB verso la nuca. Rec. 60''. Variante rispetto a lunedì.", blk:{"1":"2×15 6kg","2":"3×15 6kg","3":"3×20 6kg","4":"4×12 10kg"}, vid:"https://www.youtube.com/watch?v=d_KZxkY_0cM"},
-              {id:"preacher_m_gio", name:"Preacher Curl alternato", target:"Bicipite corto", peso:"DB 6 kg", note:"Per braccio. Braccio appoggiato sulla coscia inclinata. Contrazione massima in cima. Rec. 60''.", blk:{"1":"2×10 6kg","2":"3×10 6kg","3":"3×12 6kg","4":"4×12 6kg+myo"}, vid:"https://www.youtube.com/watch?v=ykJmrZ5v0Oo"},
-              {id:"crocinv_m_gio", name:"Croci Inverse su panca 30-40°", target:"Deltoide posteriore", peso:"DB 6 kg (BLK1-2) / 10 kg (BLK3-4)", note:"Pancia sulla panca inclinata, apri le braccia lateralmente verso l'alto. Rec. 60''. Terzo fascio del deltoide: completa il lavoro fatto su anteriore e medio negli altri giorni.", blk:{"1":"2×15 6kg","2":"3×15 6kg","3":"3×15 10kg","4":"4×15 10kg"}, vid:"https://www.youtube.com/results?search_query=incline+bench+reverse+fly+dumbbell"},
+              {id:"skull_sed_m_gio", name:"Skull Crasher da seduto", target:"Tricipite lungo", peso:"DB 6 kg (BLK1-3) / 10 kg (BLK4)", note:"Seduto su panca, abbassa i DB verso la nuca. Rec. 60''. Variante rispetto a lunedì.", blk:{"1":"2×15 6kg","2":"3×15 6kg","3":"3×20 6kg","4":"4×12 10kg"}, vid:"https://www.youtube.com/results?search_query=seated+dumbbell+skull+crusher"},
+              {id:"preacher_m_gio", name:"Preacher Curl alternato", target:"Bicipite corto", peso:"DB 6 kg", note:"Per braccio. Braccio appoggiato sulla coscia inclinata. Contrazione massima in cima. Rec. 60''.", blk:{"1":"2×10 6kg","2":"3×10 6kg","3":"3×12 6kg","4":"4×12 6kg+myo"}, vid:"https://www.youtube.com/results?search_query=one+arm+dumbbell+preacher+curl"},
+              {id:"crocinv_m_gio", name:"Croci Inverse su panca 30-40°", target:"Deltoide posteriore", peso:"DB 6 kg (BLK1-2) / 10 kg (BLK3-4)", note:"Pancia sulla panca inclinata, apri le braccia lateralmente verso l'alto. Rec. 60''. Terzo fascio del deltoide: completa il lavoro fatto su anteriore e medio negli altri giorni.", blk:{"1":"2×15 6kg","2":"3×15 6kg","3":"3×10 10kg","4":"4×15 10kg"}, vid:"https://www.youtube.com/results?search_query=incline+bench+reverse+fly+dumbbell"},
             ]},
 
           { giorno:"GIOVEDÌ – Pomeriggio", sessione:"bb_pom_gio", colore:"#0a1a1a",
             note:"💪 Warm-up polpacci + Alzate laterali + Spinte inclinata + Pullover",
             exs:[
               {id:"wup_calf_pom_gio", name:"Warm-up — Calf Raise in piedi con DB", target:"Gastrocnemio (riscaldamento)", peso:"Corpo libero (BLK1) / DB 16 kg (BLK2-3) / 25 kg (BLK4), uno per mano", note:"Calf Raise in piedi, DB ai fianchi. Pausa 2'' in cima, discesa 3'' controllata. Rec. 30''.", blk:{"1":"3×15 corpo libero","2":"3×15 DB 16kg","3":"3×20 DB 16kg","4":"3×20 DB 25kg"}, vid:"https://www.youtube.com/results?search_query=standing+dumbbell+calf+raise"},
-              {id:"alzlat_pip_p_gio", name:"Alzate Laterali in piedi variante", target:"Deltoide medio", peso:"DB 6 kg (BLK1-2) / 10 kg (BLK3-4)", note:"Busto inclinato avanti 15-20°, gomiti morbidi. Questa inclinazione sposta il carico verso la parte media del deltoide rispetto all'alzata in posizione eretta. Rec. 60''.", blk:{"1":"2×15 6kg","2":"3×15 6kg","3":"3×15 10kg","4":"4×15 10kg+myo"}, vid:"https://www.youtube.com/watch?v=3VcKaXpzqRo"},
+              {id:"alzlat_pip_p_gio", name:"Alzate Laterali in piedi variante", target:"Deltoide medio", peso:"DB 6 kg (BLK1-2) / 10 kg (BLK3-4)", note:"Busto inclinato avanti 15-20°, gomiti morbidi. Questa inclinazione sposta il carico verso la parte media del deltoide rispetto all'alzata in posizione eretta. Rec. 60''.", blk:{"1":"2×15 6kg","2":"3×15 6kg","3":"3×10 10kg","4":"4×15 10kg+myo"}, vid:"https://www.youtube.com/watch?v=3VcKaXpzqRo"},
               {id:"spinte_inc_p_gio", name:"Spinte su panca inclinata 30° (DB)", target:"Petto alto + tricipite", peso:"DB 16 kg (BLK1-3) / 25 kg (BLK4)", note:"NUOVO. Panca a 30°, gomiti a 45°, scendi fino a sentire lo stretch sul petto, pausa 1'' in basso. E' la seconda spinta della settimana: prima il petto aveva un solo press. Rec. 90''.", blk:{"1":"2×10 16kg","2":"3×10 16kg","3":"3×12 16kg","4":"4×8 25kg"}, vid:"https://www.youtube.com/results?search_query=incline+dumbbell+press+30+degrees"},
               {id:"pullover_p_gio", name:"Pullover DB su panca", target:"Dorsale (ampiezza) + petto basso", peso:"DB 16 kg (BLK1-3) / 25 kg (BLK4)", note:"Sostituisce il Rematore 30°: il dorso aveva tre rematori e nessun movimento verticale, e con questa attrezzatura il pullover e' l'unico sostituto delle trazioni. Come si fa: sdraiato di schiena sulla panca piana, un solo manubrio tenuto a due mani (palmi contro il disco superiore, pollici incrociati) sopra il petto, braccia quasi tese. Scendi lento ad arco dietro la testa finche' senti tirare sotto le ascelle, senza inarcare la schiena ne' aprire le costole; poi risali tirando con i gomiti fino sopra il petto, non oltre. Gomiti leggermente piegati e fissi per tutto il movimento. Se la spalla da' fastidio in fondo, accorcia la discesa. Rec. 75''.", blk:{"1":"2×12 16kg","2":"3×12 16kg","3":"3×15 16kg","4":"4×10 25kg"}, vid:"https://www.youtube.com/results?search_query=dumbbell+pullover+tecnica"},
             ]},
@@ -567,9 +588,9 @@ const SCHEDE = {
             note:"💪 Avambracci warm-up + Tricipiti + Bicipiti + Stacchi Rumeni",
             exs:[
               {id:"wup_m_ven", name:"Warm-up — Rotazioni pesi su mani", target:"Avambracci", peso:"DB 16 kg", note:"Pronazione e supinazione. Rec. 30''.", blk:{"1":"2×18 16kg","2":"3×20 16kg","3":"3×20 16kg","4":"3×20 16kg"}, vid:"https://www.youtube.com/results?search_query=dumbbell+wrist+pronation+supination"},
-              {id:"tric_schiena_m_ven", name:"Tricipiti dietro la schiena alternati da seduto", target:"Tricipite", peso:"DB 6 kg (BLK1-3) / 10 kg (BLK4)", note:"Per braccio. Seduto, DB dietro la testa, estendi verso il soffitto. Rec. 60''.", blk:{"1":"2×10 6kg","2":"3×10 6kg","3":"3×15 6kg","4":"4×12 10kg"}, vid:"https://www.youtube.com/watch?v=d_KZxkY_0cM"},
+              {id:"tric_schiena_m_ven", name:"Tricipiti dietro la schiena alternati da seduto", target:"Tricipite", peso:"DB 6 kg (BLK1-3) / 10 kg (BLK4)", note:"Per braccio. Seduto, DB dietro la testa, estendi verso il soffitto. Rec. 60''.", blk:{"1":"2×10 6kg","2":"3×10 6kg","3":"3×15 6kg","4":"4×12 10kg"}, vid:"https://www.youtube.com/results?search_query=seated+one+arm+overhead+triceps+extension"},
               {id:"curl_pip_m_ven", name:"Curl Bicipiti in piedi alternati", target:"Bicipite", peso:"DB 10 kg", note:"Per braccio. Supina il polso in cima. Rec. 60''.", blk:{"1":"2×10 10kg","2":"3×10 10kg","3":"3×12 10kg","4":"4×15 10kg"}, vid:"https://www.youtube.com/watch?v=ykJmrZ5v0Oo"},
-              {id:"stacchi_m_ven", name:"Stacchi Rumeni DB — Femorali", target:"Femorali + glutei", peso:"DB 16 kg (BLK1-3) / 25 kg (BLK4)", note:"Schiena neutra, DB lungo le gambe. Rec. 90''.", blk:{"1":"2×10 16kg","2":"3×10 16kg","3":"3×15 16kg","4":"4×10 25kg"}, vid:"https://www.youtube.com/watch?v=hCDzSR6bW10"},
+              {id:"stacchi_m_ven", name:"Stacchi Rumeni DB — Femorali", target:"Femorali + glutei", peso:"DB 16 kg (BLK1-3) / 25 kg (BLK4)", note:"Schiena neutra, DB lungo le gambe. Rec. 90''.", blk:{"1":"2×10 16kg","2":"3×10 16kg","3":"3×15 16kg","4":"4×10 25kg"}, vid:"https://www.youtube.com/results?search_query=dumbbell+romanian+deadlift"},
             ]},
 
           { giorno:"VENERDÌ – Pomeriggio", sessione:"bb_pom_ven", colore:"#0a0a1a",
@@ -598,12 +619,12 @@ const SCHEDE = {
           { giorno:"LUNEDÌ – Mattina", sessione:"cf_lun_mat", colore:"#0a1a2a",
             note:"🦵 GAMBE OK — AMRAP full body · Goblet + Push-up deficit + Swing",
             exs:[
-              {id:"amrap_lun", name:"AMRAP 20 min – Goblet + Push-up deficit + Swing", target:"Full body", peso:"KB 24 kg / 18 kg", note:"8 Goblet Squat · 6 Push-up a deficit · 4 KB Swing. Conta i round completi.", blk:{"1":"20min","2":"20min","3":"22min","4":"25min"}, vid:"https://www.youtube.com/watch?v=YaXPRqUwItQ"},
+              {id:"amrap_lun", name:"AMRAP – Goblet + Push-up deficit + Swing", target:"Full body", peso:"KB 24 kg / 18 kg", note:"8 Goblet Squat · 6 Push-up a deficit · 4 KB Swing. Durata nel BLK. Conta i round completi.", blk:{"1":"20min","2":"20min","3":"22min","4":"25min"}, vid:"https://www.youtube.com/results?search_query=goblet+squat+push+up+kettlebell+swing+amrap"},
             ] },
           { giorno:"LUNEDÌ – Pomeriggio", sessione:"cf_lun_pom", colore:"#0a1a2a",
             note:"🦵 GAMBE OK + 💪 UPPER — EMOM Thruster + Swing + Alzate Laterali",
             exs:[
-              {id:"emom_lun", name:"EMOM 12 min + 3×10 Rematore + Alzate Laterali", target:"Potenza + schiena + deltoide", peso:"KB 24 kg / DB 16 kg / DB 6 kg", note:"Odd: 12 KB Swing · Even: 8 Thruster DB · + 3×10 Rematore 30° dopo · 3×12 Alzate Laterali DB 6 kg.", blk:{"1":"EMOM 8min","2":"EMOM 12min","3":"EMOM 12min","4":"EMOM 15min"}, vid:"https://www.youtube.com/watch?v=cZnsLVArIt8"},
+              {id:"emom_lun", name:"EMOM + 3×10 Rematore + Alzate Laterali", target:"Potenza + schiena + deltoide", peso:"KB 24 kg / DB 16 kg / DB 6 kg", note:"Odd: 12 KB Swing · Even: 8 Thruster DB, per i minuti del BLK · + 3×10 Rematore 30° dopo · 3×12 Alzate Laterali DB 6 kg.", blk:{"1":"EMOM 8min","2":"EMOM 12min","3":"EMOM 12min","4":"EMOM 15min"}, vid:"https://www.youtube.com/results?search_query=kettlebell+swing+dumbbell+thruster+emom"},
             ] },
           { giorno:"MARTEDÌ – Mattina", sessione:"cf_mar_mat", colore:"#0a1a1a",
             note:"⚠️ GAMBE LEGGERE — NO Goblet oggi · Schiena + Upper: Push Press + Row + Burpees",
@@ -613,12 +634,12 @@ const SCHEDE = {
           { giorno:"MARTEDÌ – Pomeriggio", sessione:"cf_mar_pom", colore:"#0a1a1a",
             note:"⚠️ GAMBE LEGGERE — Stacchi Rumeni ok · NO Affondi · Squat CL + Curl + Alzate",
             exs:[
-              {id:"strength_mar", name:"Stacchi Rumeni + Squat CL + Curl DB + Alzate Laterali", target:"Femorali + bicipiti + deltoide", peso:"DB 16 kg (BLK1-3) / 25 kg (BLK4) · Curl DB 10 kg · Alzate DB 6 kg", note:"3×8 Stacchi Rumeni DB · 2×12 Squat a corpo libero · 3×10 Curl DB · 3×12 Alzate Laterali DB. Rec. 90'' stacchi, 60'' braccia.", blk:{"1":"3 serie","2":"4 serie","3":"4 serie","4":"4 serie"}, vid:"https://www.youtube.com/watch?v=hCDzSR6bW10"},
+              {id:"strength_mar", name:"Stacchi Rumeni + Squat CL + Curl DB + Alzate Laterali", target:"Femorali + bicipiti + deltoide", peso:"DB 16 kg (BLK1-3) / 25 kg (BLK4) · Curl DB 10 kg · Alzate DB 6 kg", note:"A serie: 8 Stacchi Rumeni DB · 12 Squat a corpo libero · 10 Curl DB · 12 Alzate Laterali DB. Quante serie: vedi BLK. Rec. 90'' stacchi, 60'' braccia.", blk:{"1":"3 serie","2":"4 serie","3":"4 serie","4":"4 serie"}, vid:"https://www.youtube.com/results?search_query=dumbbell+romanian+deadlift"},
             ] },
           { giorno:"GIOVEDÌ – Mattina", sessione:"cf_gio_mat", colore:"#1a0a2a",
             note:"🦵 GAMBE TORNANO — Tabata HIIT · Gambe fresche dopo mercoledì",
             exs:[
-              {id:"tabata", name:"Tabata triplo (8×20''/10'')", target:"HIIT – anaerobico + full body", peso:"KB 24 kg / CL", note:"Blocco 1: KB Swing · Riposo 1min · Blocco 2: Burpees · Riposo 1min · Blocco 3: Hollow Hold. Massima intensità nei 20''.", blk:{"1":"2 blocchi","2":"3 blocchi","3":"3 blocchi","4":"3 blocchi"}, vid:"https://www.youtube.com/watch?v=cZnsLVArIt8"},
+              {id:"tabata", name:"Tabata a blocchi (8×20''/10'')", target:"HIIT – anaerobico + full body", peso:"KB 24 kg / CL", note:"Blocco 1: KB Swing · Riposo 1min · Blocco 2: Burpees · Riposo 1min · Blocco 3: Hollow Hold. Al BLK1 solo i primi due. Massima intensità nei 20''.", blk:{"1":"2 blocchi","2":"3 blocchi","3":"3 blocchi","4":"3 blocchi"}, vid:"https://www.youtube.com/results?search_query=tabata+kettlebell+swing+burpees+hollow+hold"},
             ] },
           { giorno:"GIOVEDÌ – Pomeriggio", sessione:"cf_gio_pom", colore:"#1a0a2a",
             note:"🦵 GAMBE + 💪 BRACCIA — Complex KB + Squat Bulgaro + Alzate + Curl",
@@ -628,7 +649,7 @@ const SCHEDE = {
           { giorno:"VENERDÌ – Mattina", sessione:"cf_ven_mat", colore:"#2a1a0a",
             note:"🦵 GAMBE OK — For time · Swing + Push Press + Row · Alta intensità",
             exs:[
-              {id:"fortime", name:"3 Round for time", target:"Resistenza + upper body", peso:"KB 24 kg / DB 16 kg", note:"40 KB Swing · 15 Push Press DB · 10 Renegade Row. Rec. 90'' tra round. Registra il tempo.", blk:{"1":"2 round","2":"3 round","3":"3 round","4":"3 round+"}, vid:"https://www.youtube.com/results?search_query=kettlebell+swing+push+press+renegade+row+workout"},
+              {id:"fortime", name:"Round for time", target:"Resistenza + upper body", peso:"KB 24 kg / DB 16 kg", note:"40 KB Swing · 15 Push Press DB · 10 Renegade Row. Rec. 90'' tra round. Registra il tempo.", blk:{"1":"2 round","2":"3 round","3":"3 round","4":"3 round+"}, vid:"https://www.youtube.com/results?search_query=kettlebell+swing+push+press+renegade+row+workout"},
             ] },
           { giorno:"VENERDÌ – Pomeriggio", sessione:"cf_ven_pom", colore:"#2a1a0a",
             note:"💪 UPPER BODY + gambe leggere — Complex KB + Superset Spalle + Bicipiti",
@@ -639,7 +660,7 @@ const SCHEDE = {
           { giorno:"MERCOLEDÌ — Opzionale", sessione:"cf_bonus", colore:"#141414",
             note:"Recupero attivo · Solo se ti senti bene · Mai forzare",
             exs:[
-              {id:"cf_bonus", name:"30 min — Tabata leggero + Mobility", target:"Recupero attivo + mobilità", peso:"KB 18 kg", note:"10 min Tabata leggero: KB Swing 18 kg + Push-up. 20 min mobility: hip hinge · squat rot. · plank tap · inchworm. Se sei stanco: solo mobility.", blk:{"1":"Solo mobility","2":"Tabata 10min+mobility","3":"Tabata 15min+mobility","4":"Tabata 20min+mobility"}, vid:"https://www.youtube.com/watch?v=cZnsLVArIt8"},
+              {id:"cf_bonus", name:"Tabata leggero + Mobility", target:"Recupero attivo + mobilità", peso:"KB 18 kg", note:"Tabata leggero per i minuti del BLK (al BLK1 niente): KB Swing 18 kg + Push-up. Poi 20 min mobility: hip hinge · squat rot. · plank tap · inchworm. Se sei stanco: solo mobility.", blk:{"1":"Solo mobility","2":"Tabata 10min+mobility","3":"Tabata 15min+mobility","4":"Tabata 20min+mobility"}, vid:"https://www.youtube.com/results?search_query=20+minute+mobility+routine"},
             ] },
         ]
       },
@@ -650,30 +671,30 @@ const SCHEDE = {
           { giorno:"LUNEDÌ", sessione:"cfs_lun", colore:"#0a1520",
             note:"🦵 GAMBE OK — AMRAP full body · Goblet + Swing + Spalle",
             exs:[
-              {id:"cfs_wup_lun", name:"Warm-up 5 min", target:"Attivazione", peso:"—", note:"30'' ciascuno: squat corpo libero · push-up lenti · hip hinge · plank.", blk:{"1":"5 min","2":"5 min","3":"5 min","4":"5 min"}, vid:"https://www.youtube.com/watch?v=M0uO8X3_tEA"},
-              {id:"cfs_amrap_lun", name:"AMRAP 20 min — Swing + Goblet + Push Press", target:"Full body metabolico + spalle", peso:"KB 18-24 kg / DB 10 kg", note:"8 KB Swing · 6 Goblet Squat KB 24 kg · 5 Push Press DB. Conta i round completi.", blk:{"1":"AMRAP 16min","2":"AMRAP 18min","3":"AMRAP 20min","4":"AMRAP 20min"}, vid:"https://www.youtube.com/results?search_query=kettlebell+swing+goblet+squat+push+press+amrap"},
-              {id:"cfs_str_lun", name:"Alzate Laterali + Curl DB", target:"Deltoide medio + bicipiti", peso:"DB 6 kg (alzate) / DB 10 kg (curl)", note:"2×12 Alzate Laterali DB · 2×10 Curl DB. Rec. 60''.", blk:{"1":"2×12+2×10","2":"3×12+3×10","3":"3×12+3×10","4":"3×15+3×12"}, vid:"https://www.youtube.com/watch?v=3VcKaXpzqRo"},
-              {id:"cfs_fin_lun", name:"Finisher — Tabata Burpees 4 min", target:"Brucia grassi finale", peso:"—", note:"20'' burpees / 10'' riposo × 8 round.", blk:{"1":"4 round","2":"6 round","3":"8 round","4":"8 round"}, vid:"https://www.youtube.com/watch?v=cZnsLVArIt8"},
+              {id:"cfs_wup_lun", name:"Warm-up 5 min", target:"Attivazione", peso:"—", note:"30'' ciascuno: squat corpo libero · push-up lenti · hip hinge · plank.", blk:{"1":"5 min","2":"5 min","3":"5 min","4":"5 min"}, vid:"https://www.youtube.com/results?search_query=5+minute+full+body+warm+up"},
+              {id:"cfs_amrap_lun", name:"AMRAP — Swing + Goblet + Push Press", target:"Full body metabolico + spalle", peso:"KB 18-24 kg / DB 10 kg", note:"8 KB Swing · 6 Goblet Squat KB 24 kg · 5 Push Press DB. Durata nel BLK. Conta i round completi.", blk:{"1":"AMRAP 16min","2":"AMRAP 18min","3":"AMRAP 20min","4":"AMRAP 20min"}, vid:"https://www.youtube.com/results?search_query=kettlebell+swing+goblet+squat+push+press+amrap"},
+              {id:"cfs_str_lun", name:"Alzate Laterali + Curl DB", target:"Deltoide medio + bicipiti", peso:"DB 6 kg (alzate) / DB 10 kg (curl)", note:"Nel BLK prima le Alzate Laterali, poi il Curl. Rec. 60''.", blk:{"1":"2×12+2×10","2":"3×12+3×10","3":"3×12+3×10","4":"3×15+3×12"}, vid:"https://www.youtube.com/watch?v=3VcKaXpzqRo"},
+              {id:"cfs_fin_lun", name:"Finisher — Tabata Burpees", target:"Brucia grassi finale", peso:"—", note:"20'' burpees / 10'' riposo, per i round del BLK.", blk:{"1":"4 round","2":"6 round","3":"8 round","4":"8 round"}, vid:"https://www.youtube.com/results?search_query=tabata+burpees"},
             ]},
           { giorno:"MARTEDÌ", sessione:"cfs_mar", colore:"#0a1a1a",
             note:"⚠️ GAMBE LEGGERE — Chipper upper body + Stacchi Rumeni + Curl",
             exs:[
-              {id:"cfs_wup_mar", name:"Warm-up 5 min", target:"Attivazione", peso:"—", note:"30'' ciascuno: hip hinge · push-up lenti · inchworm · plank.", blk:{"1":"5 min","2":"5 min","3":"5 min","4":"5 min"}, vid:"https://www.youtube.com/watch?v=M0uO8X3_tEA"},
+              {id:"cfs_wup_mar", name:"Warm-up 5 min", target:"Attivazione", peso:"—", note:"30'' ciascuno: hip hinge · push-up lenti · inchworm · plank.", blk:{"1":"5 min","2":"5 min","3":"5 min","4":"5 min"}, vid:"https://www.youtube.com/results?search_query=5+minute+full+body+warm+up"},
               {id:"cfs_chipper_mar", name:"Chipper for time — Upper body", target:"Capacità aerobica + dorsali + spalle", peso:"KB 18-24 kg / DB 10 kg (push press) / DB 16 kg (row)", note:"25 KB Swing · 20 Push Press DB 10 kg · 15 DB Bent-over Row DB 16 kg · 10 Renegade Row · 8 Burpees. Niente Goblet Squat: quadricipiti affaticati.", blk:{"1":"Scala 30%","2":"Scala 15%","3":"Rx","4":"Rx+"}, vid:"https://www.youtube.com/results?search_query=kettlebell+swing+push+press+renegade+row+burpees+chipper"},
-              {id:"cfs_str_mar", name:"Stacchi Rumeni + Curl DB", target:"Femorali + bicipiti", peso:"DB 16 kg (BLK1-3) / 25 kg (BLK4) · Curl DB 10 kg", note:"2×8 Stacchi Rumeni DB · 2×10 Curl DB. Rec. 90'' stacchi, 60'' curl.", blk:{"1":"2×8 stacchi","2":"3×8 stacchi","3":"3×8 stacchi","4":"4×8 stacchi"}, vid:"https://www.youtube.com/watch?v=hCDzSR6bW10"},
-              {id:"cfs_cool_mar", name:"Cool-down 5 min", target:"Recupero", peso:"—", note:"Camminata lenta 2 min + stretching spalle e schiena.", blk:{"1":"5 min","2":"5 min","3":"5 min","4":"5 min"}, vid:"https://www.youtube.com/watch?v=M0uO8X3_tEA"},
+              {id:"cfs_str_mar", name:"Stacchi Rumeni + Curl DB", target:"Femorali + bicipiti", peso:"DB 16 kg (BLK1-3) / 25 kg (BLK4) · Curl DB 10 kg", note:"A serie: 8 Stacchi Rumeni DB e 10 Curl DB. Quante serie: vedi BLK. Rec. 90'' stacchi, 60'' curl.", blk:{"1":"2×8 stacchi","2":"3×8 stacchi","3":"3×8 stacchi","4":"4×8 stacchi"}, vid:"https://www.youtube.com/results?search_query=dumbbell+romanian+deadlift"},
+              {id:"cfs_cool_mar", name:"Cool-down 5 min", target:"Recupero", peso:"—", note:"Camminata lenta 2 min + stretching spalle e schiena.", blk:{"1":"5 min","2":"5 min","3":"5 min","4":"5 min"}, vid:"https://www.youtube.com/results?search_query=5+minute+cool+down+stretching"},
             ]},
           { giorno:"GIOVEDÌ", sessione:"cfs_gio", colore:"#0a1520",
             note:"🦵 GAMBE TORNANO — EMOM potenza · Goblet + Swing + Push Press + Row",
             exs:[
-              {id:"cfs_wup_gio", name:"Warm-up 5 min", target:"Attivazione", peso:"—", note:"30'' ciascuno: squat · push-up · hip hinge · plank.", blk:{"1":"5 min","2":"5 min","3":"5 min","4":"5 min"}, vid:"https://www.youtube.com/watch?v=M0uO8X3_tEA"},
-              {id:"cfs_emom_gio", name:"EMOM 20 min — 4 movimenti a rotazione", target:"Condizionamento metabolico + upper", peso:"KB 18-24 kg / DB 10 kg", note:"Min 1: 12 KB Swing · Min 2: 8 Goblet Squat KB 24 kg · Min 3: 8 Push Press DB · Min 4: 8 Renegade Row. Ripeti 5 volte.", blk:{"1":"3 giri (12min)","2":"4 giri (16min)","3":"5 giri (20min)","4":"5 giri (20min)"}, vid:"https://www.youtube.com/watch?v=cZnsLVArIt8"},
-              {id:"cfs_str_gio", name:"Squat Bulgaro + Alzate Laterali", target:"Quad unilat. + deltoide", peso:"DB 10-16 kg / DB 6 kg", note:"2×8xlato Squat Bulgaro DB · 2×12 Alzate Laterali DB. Rec. 90'' bulgaro, 60'' alzate.", blk:{"1":"2 serie bulgaro","2":"3 serie bulgaro","3":"3 serie bulgaro","4":"4 serie bulgaro"}, vid:"https://www.youtube.com/watch?v=2C-uNgKwPLE"},
+              {id:"cfs_wup_gio", name:"Warm-up 5 min", target:"Attivazione", peso:"—", note:"30'' ciascuno: squat · push-up · hip hinge · plank.", blk:{"1":"5 min","2":"5 min","3":"5 min","4":"5 min"}, vid:"https://www.youtube.com/results?search_query=5+minute+full+body+warm+up"},
+              {id:"cfs_emom_gio", name:"EMOM — 4 movimenti a rotazione", target:"Condizionamento metabolico + upper", peso:"KB 18-24 kg / DB 10 kg", note:"Min 1: 12 KB Swing · Min 2: 8 Goblet Squat KB 24 kg · Min 3: 8 Push Press DB · Min 4: 8 Renegade Row. Ripeti per i giri del BLK.", blk:{"1":"3 giri (12min)","2":"4 giri (16min)","3":"5 giri (20min)","4":"5 giri (20min)"}, vid:"https://www.youtube.com/results?search_query=kettlebell+swing+goblet+squat+push+press+emom"},
+              {id:"cfs_str_gio", name:"Squat Bulgaro + Alzate Laterali", target:"Quad unilat. + deltoide", peso:"DB 10-16 kg / DB 6 kg", note:"A serie: 8 per lato di Squat Bulgaro DB e 12 Alzate Laterali DB. Quante serie: vedi BLK. Rec. 90'' bulgaro, 60'' alzate.", blk:{"1":"2 serie bulgaro","2":"3 serie bulgaro","3":"3 serie bulgaro","4":"4 serie bulgaro"}, vid:"https://www.youtube.com/watch?v=2C-uNgKwPLE"},
             ]},
           { giorno:"VENERDÌ", sessione:"cfs_ven", colore:"#1a0a0a",
             note:"🦵 GAMBE + 💪 BRACCIA — WOD for time + Complex KB + Upper",
             exs:[
-              {id:"cfs_wup_ven", name:"Warm-up 5 min", target:"Attivazione", peso:"—", note:"30'' ciascuno: squat · push-up · hip hinge · plank.", blk:{"1":"5 min","2":"5 min","3":"5 min","4":"5 min"}, vid:"https://www.youtube.com/watch?v=M0uO8X3_tEA"},
+              {id:"cfs_wup_ven", name:"Warm-up 5 min", target:"Attivazione", peso:"—", note:"30'' ciascuno: squat · push-up · hip hinge · plank.", blk:{"1":"5 min","2":"5 min","3":"5 min","4":"5 min"}, vid:"https://www.youtube.com/results?search_query=5+minute+full+body+warm+up"},
               {id:"cfs_wod_ven", name:"WOD For Time — 10→1 Goblet + Push Press + Burpees", target:"Capacità aerobica + full body", peso:"KB 18-24 kg / DB 10 kg", note:"Scala discendente 10→1: Goblet Squat col KB del blocco · Push Press DB · Burpees. Registra il tempo.", blk:{"1":"10→1 KB 18kg","2":"10→1 KB 18kg · batti il tempo","3":"10→1 KB 24kg","4":"10→1+1→10 KB 24kg"}, vid:"https://www.youtube.com/results?search_query=goblet+squat+push+press+burpees+for+time"},
               {id:"cfs_complex_ven", name:"Complex KB", target:"Forza + condizionamento full body", peso:"KB 18-24 kg", note:"5 Swing → 3 Clean → 2 Push Press → 2 Squat. Rec. 90'' tra i round.", blk:{"1":"2 round KB 18kg","2":"3 round KB 18kg","3":"4 round KB 18kg","4":"3 round KB 24kg"}, vid:"https://www.youtube.com/results?search_query=kettlebell+complex+swing+clean+press+squat"},
               {id:"cfs_upper_ven", name:"Superset Spalle + Bicipiti", target:"Deltoide medio + bicipiti", peso:"DB 6 kg (alzate) / DB 10 kg (curl)", note:"Superset: 12 Alzate Laterali DB + 10 Curl DB. Rec. 60'' tra i superset.", blk:{"1":"2 superset","2":"3 superset","3":"3 superset","4":"3 superset+myo"}, vid:"https://www.youtube.com/watch?v=3VcKaXpzqRo"},
@@ -681,7 +702,7 @@ const SCHEDE = {
           { giorno:"MERCOLEDÌ — Opzionale", sessione:"cfs_bonus", colore:"#141414",
             note:"Recupero attivo · Solo se ti senti bene · Mai forzare",
             exs:[
-              {id:"cfs_bonus", name:"30 min — Tabata leggero + Mobility", target:"Recupero attivo + mobilità", peso:"KB 18 kg", note:"10 min Tabata leggero: KB Swing 18 kg + Push-up. 20 min mobility: hip hinge · squat rot. · plank tap · inchworm. Se sei stanco: solo mobility.", blk:{"1":"Solo mobility","2":"Tabata 10min+mobility","3":"Tabata 15min+mobility","4":"Tabata 20min+mobility"}, vid:"https://www.youtube.com/watch?v=cZnsLVArIt8"},
+              {id:"cfs_bonus", name:"Tabata leggero + Mobility", target:"Recupero attivo + mobilità", peso:"KB 18 kg", note:"Tabata leggero per i minuti del BLK (al BLK1 niente): KB Swing 18 kg + Push-up. Poi 20 min mobility: hip hinge · squat rot. · plank tap · inchworm. Se sei stanco: solo mobility.", blk:{"1":"Solo mobility","2":"Tabata 10min+mobility","3":"Tabata 15min+mobility","4":"Tabata 20min+mobility"}, vid:"https://www.youtube.com/results?search_query=20+minute+mobility+routine"},
             ]},
         ]
       },
@@ -718,8 +739,8 @@ const SCHEDE = {
           { giorno:"VENERDÌ – Pomeriggio", sessione:"tf_ven", colore:"#0a1a0a",
             note:"EMOM TacFit + WOD Ripetizioni",
             exs:[
-              {id:"tf_emom", name:"EMOM 28 min – Swing/Snatch/Affondi", target:"Resistenza + coord.", peso:"Una clava sola: Swing 12.5 kg a due mani · Snatch 7.5 kg a una mano · Affondi a corpo libero", note:"1' Swing · 1' Snatch alternando la mano a ogni ripetizione · 1' Affondi · 1' Riposo attivo.", blk:{"1":"EMOM 16min · una clava: swing 12.5, snatch 7.5","2":"EMOM 20min · una clava: swing 12.5, snatch 7.5","3":"EMOM 28min · una clava: swing 12.5, snatch 7.5","4":"EMOM 28min · una clava: swing 12.5, snatch 7.5"}, vid:"https://www.youtube.com/watch?v=cZnsLVArIt8"},
-              {id:"wod_rep", name:"50 Swipe · 50 Cast&Press · 50 Shoulder Park · 50 Barbarian", target:"Volume clave – benchmark", peso:"Leggeri (BLK1-3): Swipe una clava da 7.5 · Cast&Press due clave da 5 · Shoulder Park una clava da 12.5 · Barbarian una clava da 7.5 kg. Pesanti (BLK4): Swipe una clava da 12.5 · Cast&Press due clave da 7.5 · Shoulder Park una clava da 12.5 · Barbarian una clava da 12.5 kg", note:"Stesse impugnature degli esercizi del lunedi' e del martedi'. Blocchi da 10, riposa 30'' tra blocchi. Registra tempo totale.", blk:{"1":"25 rip. pesi leggeri","2":"35 rip. pesi leggeri","3":"50 rip. pesi leggeri","4":"50 rip. pesi pesanti"}, vid:"https://www.youtube.com/results?search_query=clubbell+swipe+cast+shoulder+park+barbarian"},
+              {id:"tf_emom", name:"EMOM – Swing/Snatch/Affondi", target:"Resistenza + coord.", peso:"Una clava sola: Swing 12.5 kg a due mani · Snatch 7.5 kg a una mano · Affondi a corpo libero", note:"1' Swing · 1' Snatch alternando la mano a ogni ripetizione · 1' Affondi · 1' Riposo attivo. Ripeti per i minuti del BLK.", blk:{"1":"EMOM 16min · una clava: swing 12.5, snatch 7.5","2":"EMOM 20min · una clava: swing 12.5, snatch 7.5","3":"EMOM 28min · una clava: swing 12.5, snatch 7.5","4":"EMOM 28min · una clava: swing 12.5, snatch 7.5"}, vid:"https://www.youtube.com/results?search_query=clubbell+swing+emom"},
+              {id:"wod_rep", name:"WOD ripetizioni: Swipe · Cast&Press · Shoulder Park · Barbarian", target:"Volume clave – benchmark", peso:"Leggeri (BLK1-3): Swipe una clava da 7.5 · Cast&Press due clave da 5 · Shoulder Park una clava da 12.5 · Barbarian una clava da 7.5 kg. Pesanti (BLK4): Swipe una clava da 12.5 · Cast&Press due clave da 7.5 · Shoulder Park una clava da 12.5 · Barbarian una clava da 12.5 kg", note:"Stesse impugnature degli esercizi del lunedi' e del martedi'. Le ripetizioni del BLK sono per ogni esercizio. Blocchi da 10, riposa 30'' tra blocchi. Registra tempo totale.", blk:{"1":"25 rip. pesi leggeri","2":"35 rip. pesi leggeri","3":"50 rip. pesi leggeri","4":"50 rip. pesi pesanti"}, vid:"https://www.youtube.com/results?search_query=clubbell+swipe+cast+shoulder+park+barbarian"},
             ] },
         ]
       }
@@ -742,13 +763,13 @@ const SESSION_TYPES = [
   {key:"bb_pom_gio", label:"💪 BB Doppio — Gio Pom",    desc:"Alzate lat. + Spinte inclinata + Pullover"},
   {key:"bb_mat_ven", label:"💪 BB Doppio — Ven Mat",    desc:"Avambracci + Tricipiti + Curl + Stacchi Rum."},
   {key:"bb_pom_ven", label:"💪 BB Doppio — Ven Pom",    desc:"Alzate lat. + Croci inv. + Croci petto + Stacco sumo + Bulgaro"},
-  {key:"cf_lun_mat",    label:"🔥 CrossFit — Lun Mat",     desc:"AMRAP 20 min"},
+  {key:"cf_lun_mat",    label:"🔥 CrossFit — Lun Mat",     desc:"AMRAP Goblet + Push-up + Swing"},
   {key:"cf_lun_pom",    label:"🔥 CrossFit — Lun Pom",     desc:"EMOM + Rematore"},
   {key:"cf_mar_mat",    label:"🔥 CrossFit — Mar Mat",     desc:"Chipper for time"},
   {key:"cf_mar_pom",    label:"🔥 CrossFit — Mar Pom",     desc:"Strength posteriore"},
-  {key:"cf_gio_mat",    label:"🔥 CrossFit — Gio Mat",     desc:"Tabata triplo"},
+  {key:"cf_gio_mat",    label:"🔥 CrossFit — Gio Mat",     desc:"Tabata a blocchi"},
   {key:"cf_gio_pom",    label:"🔥 CrossFit — Gio Pom",     desc:"Complex KB"},
-  {key:"cf_ven_mat",    label:"🔥 CrossFit — Ven Mat",     desc:"3 Round for time"},
+  {key:"cf_ven_mat",    label:"🔥 CrossFit — Ven Mat",     desc:"Round for time"},
   {key:"cf_ven_pom",    label:"🔥 CrossFit — Ven Pom",     desc:"Complex + upper body"},
   {key:"cf_bonus",      label:"🔥 CrossFit — Mercoledì",   desc:"Recupero attivo (opzionale)"},
   
@@ -760,7 +781,7 @@ const SESSION_TYPES = [
   {key:"tf_lun",        label:"🌿 TacFit — Lun Pom",       desc:"Swipe · Cast&Press · Gamacast"},
   {key:"tf_mar",        label:"🌿 TacFit — Mar Pom",       desc:"Shoulder Park · Barbarian · Dondolio"},
   {key:"tf_gio",        label:"🌿 TacFit — Gio Pom",       desc:"Protocollo 20/10 + Clean"},
-  {key:"tf_ven",        label:"🌿 TacFit — Ven Pom",       desc:"EMOM 28min + WOD Ripetizioni"},
+  {key:"tf_ven",        label:"🌿 TacFit — Ven Pom",       desc:"EMOM + WOD Ripetizioni"},
 ];
 
 // Mappa log key → esercizi preselezionati
@@ -805,8 +826,61 @@ const EX_SCHEDE = (()=>{
 // ══════════════════════════════════════════════════════════
 //  STATE
 // ══════════════════════════════════════════════════════════
-let S={block:1,week:1,target:4,inizio:'',sessions:[],exBLK:{},deleted:[],days:{}};
-let LS={type:null,label:'',exs:[],idx:0,data:{},notes:{},rating:2,saving:false};
+// mod: quando hai cambiato blocco, target, inizio, eccezioni. Fra telefono,
+// backup e PC vince il cambio piu' recente.
+let S={block:1,week:1,target:4,inizio:'',sessions:[],exBLK:{},deleted:[],days:{},mod:{},corpo:{}};
+const VERSIONE='2026-12-24.3';   // la aggiorna  node controlla.js --versione
+const IMPOSTAZIONI=['block','target','inizio','exBLK'];
+const LIM={block:[1,4],target:[1,8]};
+function valida(k,v){return LIM[k]?Number.isInteger(v)&&v>=LIM[k][0]&&v<=LIM[k][1]:k==='inizio'?dataValida(v):!!v&&typeof v==='object'&&!Array.isArray(v);}
+function segnaMod(k){S.mod[k]=Date.now();}
+// Altezza e peso: solo su questo telefono e nel backup, mai nell'app online.
+// corpo = {altezza, mod, pesi:{"2026-12-28":80.5}, modPesi:{"2026-12-28":ora}}.
+// Un peso tolto resta come null, se no un backup vecchio lo rimetterebbe.
+function numeroIn(v,a,b){const n=Math.round(parseFloat(String(v==null?'':v).replace(',','.'))*10)/10;return n>=a&&n<=b?n:null;}
+function pulisciCorpo(c){
+  const r={pesi:{},modPesi:{}}; if(!c||typeof c!=='object') return r;
+  const h=numeroIn(c.altezza,100,230); if(h) r.altezza=h;
+  if(Number(c.mod)) r.mod=Number(c.mod);
+  Object.entries(c.pesi&&typeof c.pesi==='object'?c.pesi:{}).forEach(([k,v])=>{if(dataValida(k)&&(v===null||numeroIn(v,30,250))){r.pesi[k]=v===null?null:numeroIn(v,30,250);const q=Number(c.modPesi&&c.modPesi[k]);if(q)r.modPesi[k]=q;}});
+  return r;
+}
+function unisciCorpo(qui,altro){
+  const a=pulisciCorpo(qui), b=pulisciCorpo(altro);
+  const nuovo=(b.mod||0)>(a.mod||0)||(b.altezza&&!a.altezza&&!a.mod)?b:a;
+  const r={pesi:Object.assign({},b.pesi,a.pesi),modPesi:Object.assign({},b.modPesi,a.modPesi)};
+  Object.keys(b.pesi).forEach(k=>{if(k in a.pesi&&(b.modPesi[k]||0)>(a.modPesi[k]||0)){r.pesi[k]=b.pesi[k];r.modPesi[k]=b.modPesi[k];}});
+  if(nuovo.altezza) r.altezza=nuovo.altezza;
+  if(nuovo.mod) r.mod=nuovo.mod;
+  return r;
+}
+function quandoMod(o,k){return Number(o&&o.mod&&o.mod[k])||0;}
+// Una sessione arrivata male (un backup tagliato o corretto a mano) bloccava
+// l'avvio dell'app. Qui si tiene quello che si legge e si scarta il resto.
+function pulisci(l){
+  const ok=[];
+  (Array.isArray(l)?l:[]).forEach(s=>{
+    if(!s||typeof s!=='object'||s.id==null||!Number.isFinite(Number(s.id))) return;
+    if(!Number.isFinite(s.ts)) s.ts=Number(s.ts)||Number(s.id);
+    if(!(s.ts>9e11&&s.ts<41e11)) return;   // dal 1998 al 2099
+    s.exercises=(Array.isArray(s.exercises)?s.exercises:[]).filter(e=>e&&typeof e==='object'&&e.id);
+    s.exercises.forEach(e=>{e.series=(Array.isArray(e.series)?e.series:[]).filter(x=>x&&typeof x==='object');});
+    ok.push(s);
+  });
+  return ok;
+}
+// La stessa sessione da due parti: vince quella modificata per ultima, e a
+// parita' il telefono. Le note che l'altra copia non ha proprio (online non
+// ci sono) restano.
+function piuNuova(qui,altra){
+  if(!((altra.mod||0)>(qui.mod||0))) return qui;
+  const r=JSON.parse(JSON.stringify(altra));
+  if(!('notes' in r)&&qui.notes) r.notes=qui.notes;
+  r.exercises.forEach(e=>{const v=qui.exercises.find(x=>x.id===e.id);if(v&&v.note&&!('note' in e))e.note=v.note;});
+  return r;
+}
+function nuovoLS(){return {type:null,label:'',exs:[],idx:0,data:{},notes:{},blk:{},rating:2,saving:false,id:0,inizio:0,giorno:'',scelto:false,scritto:false,nota:''};}
+let LS=nuovoLS();
 let STORE_OK=true;
 
 // Tutto cio' che finisce in un template va da qui: una virgoletta in una
@@ -833,7 +907,11 @@ let SEED_N=0, LOCAL_N=0, SEED_IDS=new Set(), SEED={sessions:[],days:{}};
 function load(){
   let seed={},local={};
   try{const el=document.getElementById('seed');if(el)seed=JSON.parse(el.textContent)||{};}catch(e){}
-  try{const d=localStorage.getItem('tls3');if(d)local=JSON.parse(d)||{};}catch(e){STORE_OK=false;}
+  let grezzo=null;
+  try{grezzo=localStorage.getItem('tls3');}catch(e){STORE_OK=false;}
+  // Se quello che c'e' non si legge, prima di riscriverci sopra se ne tiene
+  // una copia: dentro ci possono essere sessioni mai copiate.
+  try{if(grezzo)local=JSON.parse(grezzo)||{};}catch(e){tieniRotto(grezzo);}
   // Leggere puo' riuscire e scrivere no (quota piena, o navigazione privata):
   // provalo davvero, adesso, invece di scoprirlo dopo la prima sessione.
   try{localStorage.setItem('tls3_probe','1');localStorage.removeItem('tls3_probe');}catch(e){STORE_OK=false;}
@@ -841,8 +919,10 @@ function load(){
   // Le sessioni eliminate restano come elenco di id: senza, una sessione
   // incisa nel file tornerebbe a ogni apertura.
   // Un elenco sessioni che non e' un elenco bloccava l'avvio.
-  if(!Array.isArray(seed.sessions)) seed.sessions=[];
-  if(!Array.isArray(local.sessions)) local.sessions=[];
+  seed.sessions=pulisci(seed.sessions);
+  const quante=Array.isArray(local.sessions)?local.sessions.length:0;
+  local.sessions=pulisci(local.sessions);
+  if(local.sessions.length<quante) tieniRotto(grezzo);
   // Copia intatta di quello che e' inciso: serve a Importa per capire cosa
   // su questo telefono non e' mai stato toccato.
   SEED=JSON.parse(JSON.stringify(Object.assign({},seed,{days:giorniValidi(seed.days)})));
@@ -850,36 +930,57 @@ function load(){
   S.deleted=[...del];
   const m=new Map();
   (seed.sessions||[]).forEach(s=>{if(s&&s.id!=null&&!del.has(s.id))m.set(s.id,s)});
-  (local.sessions||[]).forEach(s=>{if(s&&s.id!=null&&!del.has(s.id))m.set(s.id,s)});
+  local.sessions.forEach(s=>{if(!del.has(s.id))m.set(s.id,m.has(s.id)?piuNuova(s,m.get(s.id)):s)});
   SEED_IDS=new Set((seed.sessions||[]).filter(s=>s&&s.id!=null&&!del.has(s.id)).map(s=>s.id));
   SEED_N=SEED_IDS.size; LOCAL_N=(local.sessions||[]).length;
 
+  // Blocco, target, inizio del mesociclo ed eccezioni BLK le decide il
+  // telefono, a meno che dal PC non arrivi un cambio piu' recente.
   // Un blocco 0 o 7 (backup rovinato) dava il badge "undefined" in Home.
-  const LIM={block:[1,4],week:[1,9],target:[1,8]};
-  const valido=(k,v)=>Number.isInteger(v)&&v>=LIM[k][0]&&v<=LIM[k][1];
-  ['block','week','target'].forEach(k=>{
-    if(valido(k,seed[k]))S[k]=seed[k];
-    if(valido(k,local[k]))S[k]=local[k];
+  const inizioPrima=dataValida(local.inizio)?local.inizio:'';
+  S.mod={};
+  IMPOSTAZIONI.forEach(k=>{
+    const a=quandoMod(seed,k), b=quandoMod(local,k), okS=valida(k,seed[k]), okL=valida(k,local[k]);
+    if(okS&&(a>b||!okL)) S[k]=seed[k]; else if(okL) S[k]=local[k];
+    if(Math.max(a,b)) S.mod[k]=Math.max(a,b);
   });
-  // Le eccezioni BLK per singolo esercizio: le decide il dispositivo.
-  if(seed.exBLK&&typeof seed.exBLK==='object')S.exBLK=seed.exBLK;
-  if(local.exBLK&&typeof local.exBLK==='object')S.exBLK=local.exBLK;
+  // Rimasta incisa per sbaglio il 22 ottobre: un solo calf raise al BLK2 con
+  // tutto il resto al BLK1. Se la rimetti tu, resta.
+  const dop=S.exBLK['Bodybuilding | BB Doppio'];
+  if(!S.mod.exBLK&&dop&&dop.wup_calf_pom_gio===2) delete dop.wup_calf_pom_gio;
   normalizzaExBLK();
   // I giorni segnati a mano (riposo, corsa, calcio...) si fondono per data,
   // come le sessioni per id: vince il dispositivo.
-  S.days=Object.assign({},giorniValidi(seed.days),giorniValidi(local.days));
+  S.days=unisciGiorni(giorniValidi(local.days),giorniValidi(seed.days));
   S.sessions=[...m.values()].sort((a,b)=>a.ts-b.ts);
-  // Il lunedi' d'inizio del mesociclo: vince il dispositivo, come il resto.
-  if(dataValida(seed.inizio))S.inizio=seed.inizio;
-  if(dataValida(local.inizio))S.inizio=local.inizio;
-  const sistemate=sistemaSessioni();
+  S.corpo=pulisciCorpo(local.corpo);
+  // Se dal PC arriva un inizio nuovo, prima si mettono a posto le sessioni
+  // del mesociclo che avevi: da li' in poi non si rinumerano piu'.
+  let sistemate=false;
+  if(inizioPrima&&inizioPrima!==S.inizio){const n=S.inizio;S.inizio=inizioPrima;sistemate=sistemaSessioni();S.inizio=n;}
+  sistemate=sistemaSessioni()||sistemate;
   settimanaOra();
 
   // Il dispositivo riparte con tutto: cosi' un Esporta contiene sempre
   // l'intero storico, non solo la parte segnata su questo telefono.
   if(S.sessions.length!==LOCAL_N||sistemate)save(false);
 }
+function segnaGiorno(k,g){if(!S.days)S.days={};S.days[k]=Object.assign(g,{mod:Date.now()});}
+// Per ogni giorno vince la modifica piu' recente, a parita' il telefono.
+function unisciGiorni(qui,altri){
+  const r=Object.assign({},altri,qui);
+  Object.keys(altri).forEach(k=>{const a=qui[k],b=altri[k];if(a&&b&&(b.mod||0)>(a.mod||0)){r[k]=Object.assign({},b);if(a.nota&&!('nota' in b)&&a.cosa===b.cosa)r[k].nota=a.nota;}});
+  return r;
+}
 function giorniValidi(d){return d&&typeof d==='object'&&!Array.isArray(d)?d:{};}
+const ROTTO='tls3_rotto';
+let ROTTO_ORA=false;
+function tieniRotto(t){
+  ROTTO_ORA=true;
+  try{const c=localStorage.getItem(ROTTO)||'';if(!c.includes(t))localStorage.setItem(ROTTO,c?c+'\n'+t:t);}catch(e){}
+}
+function copiaRotto(){let t='';try{t=localStorage.getItem(ROTTO)||'';}catch(e){}copiaTesto(t,'Dati illeggibili copiati: incollali a Claude',()=>{});}
+function buttaRotto(){chiedi('Buttare la copia dei dati illeggibili? Fallo solo dopo averla copiata.',[{k:'si',t:'🗑 Butta',cls:'btn-danger'},{k:'',t:'Annulla'}]).then(r=>{if(r==='si'){try{localStorage.removeItem(ROTTO);}catch(e){}renderSettings();}});}
 // "Nessuna nuova su questo dispositivo" contava solo le sessioni: un
 // blocco cambiato, un giorno segnato o una sessione eliminata non
 // risultavano, e riscaricando il file senza Copia andavano persi.
@@ -888,6 +989,7 @@ function save(daCopiare){
   try{
     localStorage.setItem('tls3',JSON.stringify(S));
     if(daCopiare!==false) localStorage.setItem('tls3_dacopiare','1');
+    const b=leggiBozza(); if(b&&S.sessions.some(s=>s.id===b.id)) localStorage.removeItem(BOZZA);
     STORE_OK=true; aggiornaOrigine(); return true;
   }catch(e){
     STORE_OK=false;
@@ -907,6 +1009,8 @@ function init(){
   buildProgSelect();
   renderDashboard();
   renderSettings();
+  renderCorpo();
+  if(ROTTO_ORA) showWarn("⚠️ Una parte dei dati salvati su questo telefono non si legge. Ne ho tenuto una copia: vai in Setup → Copia i dati illeggibili e incollali a Claude.");
   if(!STORE_OK) showWarn('⚠️ Questo dispositivo non salva niente (localStorage bloccato). Le schede si consultano lo stesso, ma le sessioni che registri spariscono alla chiusura: dopo ogni allenamento vai in Setup → Esporta e conserva il testo.');
 }
 
@@ -919,7 +1023,10 @@ function goPage(id){
   document.getElementById('page-'+id).classList.add('active');
   document.querySelector(`[data-p="${id}"]`)?.classList.add('active');
   if(id==='dashboard') renderDashboard();
-  if(id==='log') aggiornaLogBLK();
+  // Setup restava quello di quando avevi aperto l'app: cambiando solo il
+  // target, una settimana vecchia nel campo spostava l'inizio del mesociclo.
+  if(id==='settings'){renderSettings();renderCorpo();}
+  if(id==='log'){aggiornaLogBLK();mostraBozza();}
   // Il grafico restava quello di prima: una sessione nuova, un import o
   // Cancella log non si vedevano finche' non riscegli l'esercizio.
   if(id==='progress'){buildProgSelect();loadChart();renderRecent();}
@@ -931,14 +1038,21 @@ function goPage(id){
 function renderDashboard(){
   const bLbl={1:"Blocco 1 · 2 serie",2:"Blocco 2 · 3 serie",3:"Blocco 3 · 3 serie",4:"Blocco 4 · 4 serie + myo"};
   const bCls={1:"b1",2:"b2",3:"b3",4:"b4"};
-  const finito=settimanaDi(Date.now())>9; settimanaOra();
-  document.getElementById('wBig').innerHTML=`Settimana ${S.week} <span class="badge ${bCls[S.block]}">${bLbl[S.block]}</span>`;
+  const n=numeroSettimana(Date.now()), finito=n>9; settimanaOra();
+  GIORNO_VISTO=chiaveGiorno(new Date());
+  document.getElementById('wLabel').textContent=n<1?'Prossimo mesociclo':finito?'Mesociclo finito':'Mesociclo in corso';
+  const titolo=n<1?'Si parte '+inizioMeso().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}):
+    finito?'Pronto a ripartire':n===9?'Settimana 9 · Scarico':'Settimana '+n;
+  document.getElementById('wBig').innerHTML=`${titolo} <span class="badge ${bCls[S.block]}">${bLbl[S.block]}</span>`;
   // Il blocco si cambia a mano: "Settimana 7 · Blocco 1" passava senza
-  // che niente lo facesse notare. La settimana 9 e' lo scarico: nessun avviso.
-  const atteso=S.week<=8?Math.ceil(S.week/2):null;
-  document.getElementById('wSub').textContent=`Target: ${S.target} sessioni/settimana · Mesociclo 8 settimane`+
-    (finito?' · mesociclo finito: per ripartire metti Settimana 1 in Setup':atteso&&atteso!==S.block?` · ⚠️ la settimana ${S.week} di solito è Blocco ${atteso}: cambialo in Setup se sei andato avanti`:'');
-  document.getElementById('wPbar').style.width=Math.min(100,Math.round(S.week/8*100))+'%';
+  // che niente lo facesse notare. La settimana 9 e' lo scarico: Blocco 1.
+  const atteso=n===9?1:Math.ceil(n/2), manca=giorniA(inizioMeso());
+  const target=`Target: ${S.target} sessioni/settimana`;
+  document.getElementById('wSub').textContent=
+    n<1?`${manca===1?'Manca 1 giorno':'Mancano '+manca+' giorni'} · Quello che registri prima resta fuori dal mesociclo`+(S.block!==1?' · ⚠️ si riparte dal Blocco 1: cambialo in Setup':''):
+    finito?'Per ripartire scegli la data di inizio in Setup · '+target:
+    target+' · 8 settimane + scarico'+(atteso!==S.block?n===9?' · ⚠️ nello scarico si fa il Blocco 1: cambialo in Setup':` · ⚠️ la settimana ${n} di solito è Blocco ${atteso}: cambialo in Setup se sei andato avanti`:'');
+  document.getElementById('wPbar').style.width=(n<1?0:Math.min(100,Math.round(n/9*100)))+'%';
   // "Questa settimana" e' la settimana di calendario, da lunedi': una
   // finestra mobile di 7 giorni farebbe sparire il lunedi' ogni martedi'.
   const lun=lunediDi(new Date());
@@ -946,18 +1060,21 @@ function renderDashboard(){
   document.getElementById('sSess').textContent=wkNow.length;
   document.getElementById('sTotal').textContent=S.sessions.length;
   // Lo streak conta i giorni attivi di fila: una sessione o un'attivita'
-  // segnata (corsa, calcio...). Il riposo no. Non si azzera perche' oggi
-  // non ti sei ancora allenato.
+  // segnata (corsa, calcio...). Un riposo segnato non conta e non la spezza:
+  // con quattro sedute a settimana non superava mai 2. Non si azzera perche'
+  // oggi non ti sei ancora allenato.
   let streak=0,d=new Date();
   const attivo=x=>sessioniDel(x).length>0||(giornoSegnato(x)||{}).tipo==='attivita';
+  const riposo=x=>(giornoSegnato(x)||{}).tipo==='riposo';
   if(!attivo(d)) d.setDate(d.getDate()-1);
-  while(attivo(d)){streak++;d.setDate(d.getDate()-1);}
+  while(attivo(d)||riposo(d)){if(attivo(d))streak++;d.setDate(d.getDate()-1);}
   document.getElementById('sStreak').textContent=streak;
   renderSettimana();
+  document.getElementById('homeLog').textContent=leggiBozza()?'Riprendi la sessione in corso':'+ Registra sessione';
   const last=S.sessions[S.sessions.length-1];
   const lc=document.getElementById('lastCard');
   if(last){
-    const dt=new Date(last.ts).toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short'});
+    const dt=dataBreve(last.ts);
     const exs=Array.isArray(last.exercises)?last.exercises:[];
     const exl=esc(exs.map(e=>e.name).slice(0,3).join(', '))+(exs.length>3?'…':'');
     lc.style.cursor='pointer';
@@ -977,9 +1094,11 @@ function renderDashboard(){
 // in settimana, e toccando un giorno si apre: le sessioni, oppure il riposo
 // o un'attivita' fuori scheda da segnare. Anche in anticipo: il sabato di
 // riposo si segna il mercoledi', e si arriva fino alla settimana prossima.
-let HOME_WK=0, DAY_SEL=null, ACT_SCELTA=null;
+let HOME_WK=0, DAY_SEL=null, ACT_SCELTA=null, GIORNO_VISTO='';
 const ATTIVITA=[['🚶','Camminata'],['🏃','Corsa'],['⚽','Calcio'],['🚴','Bici'],['🏊','Nuoto'],['🏅','Altro']];
 
+// L'anno solo quando non e' quello di adesso: da gennaio "22 ott" era ambiguo.
+function dataBreve(x,extra){const d=new Date(x);return d.toLocaleDateString('it-IT',Object.assign({weekday:'short',day:'numeric',month:'short'},d.getFullYear()!==new Date().getFullYear()?{year:'numeric'}:{},extra||{}));}
 function lunediDi(x){const l=new Date(x);l.setHours(0,0,0,0);l.setDate(l.getDate()-((l.getDay()+6)%7));return l;}
 function chiaveGiorno(x){const p=n=>String(n).padStart(2,'0');return x.getFullYear()+'-'+p(x.getMonth()+1)+'-'+p(x.getDate());}
 function sessioniDel(x){const k=new Date(x).toDateString();return S.sessions.filter(s=>new Date(s.ts).toDateString()===k);}
@@ -987,25 +1106,32 @@ function sessioniDel(x){const k=new Date(x).toDateString();return S.sessions.fil
 function giornoSegnato(x){const g=S.days&&S.days[chiaveGiorno(x)];return g&&g.tipo?g:null;}
 
 // La settimana del mesociclo si conta dal lunedi' in cui e' cominciato.
-// Prima era un numero da cambiare a mano in Setup, e restava ferma alla 1
-// anche a settimane di distanza. Cambiarla in Setup sposta quel lunedi'.
-function dataValida(v){return typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v);}
+// Quel lunedi' si sceglie in Setup, anche nel futuro.
+function dataValida(v){
+  if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
+  const [a,m,g]=v.split('-').map(Number), d=new Date(a,m-1,g);
+  return a>2000&&d.getMonth()===m-1&&d.getDate()===g;
+}
+function giorniA(x){const o=new Date();o.setHours(0,0,0,0);return Math.round((x-o)/864e5);}
 function inizioMeso(){
   if(!dataValida(S.inizio)){
     // Primo avvio con questa versione: il lunedi' si ricava dalla prima
     // sessione e dalla settimana con cui era stata salvata.
     const prima=S.sessions.filter(s=>Number.isInteger(s.week)&&s.week>=1&&s.week<=9).sort((a,b)=>a.ts-b.ts)[0];
     const l=lunediDi(prima?prima.ts:Date.now());
-    l.setDate(l.getDate()-7*((prima?prima.week:S.week)-1));
+    l.setDate(l.getDate()-7*((prima?prima.week:S.week||1)-1));
     S.inizio=chiaveGiorno(l);
   }
   const [a,m,g]=S.inizio.split('-').map(Number);
   return new Date(a,m-1,g);
 }
 // Arrotondata: col cambio dell'ora due lunedi' distano 7 giorni meno un'ora.
-// Oltre la 9 il mesociclo e' finito: la Home lo dice.
-function settimanaDi(ts){return Math.max(1,Math.round((lunediDi(ts)-inizioMeso())/(7*864e5))+1);}
-function settimanaOra(){S.week=Math.min(9,settimanaDi(Date.now()));return S.week;}
+// 0 o meno: il mesociclo deve ancora cominciare. Oltre la 9 (lo scarico) e' finito.
+function numeroSettimana(ts){return Math.round((lunediDi(ts)-lunediDi(inizioMeso()))/(7*864e5))+1;}
+// Fuori dal mesociclo la settimana non c'e': null. Prima una seduta fatta
+// prima dell'inizio risultava "settimana 1", e una fatta dopo la fine "9".
+function settimanaDi(ts){const n=numeroSettimana(ts);return n>=1&&n<=9?n:null;}
+function settimanaOra(){S.week=settimanaDi(Date.now());return S.week;}
 // Gira a ogni apertura e sistema anche lo storico gia' salvato: la
 // settimana di ogni sessione si ricalcola dal lunedi' d'inizio, e un
 // esercizio o una seduta rinominati prendono il nome nuovo anche nelle
@@ -1016,7 +1142,7 @@ function sistemaSessioni(){
   const da=inizioMeso().getTime(), nomi=getAllEx();
   let n=0;
   S.sessions.forEach(s=>{
-    if(s.ts>=da){const w=Math.min(9,settimanaDi(s.ts));if(s.week!==w){s.week=w;n++;}}
+    if(s.ts>=da){const w=settimanaDi(s.ts);if(s.week!==w){s.week=w;n++;}}
     const t=SESSION_TYPES.find(x=>x.key===s.type);
     if(t&&s.label!==t.label){s.label=t.label;n++;}
     (s.exercises||[]).forEach(e=>{if(e&&nomi[e.id]&&e.name!==nomi[e.id].name){e.name=nomi[e.id].name;n++;}});
@@ -1038,7 +1164,7 @@ function renderSettimana(){
   const oggi=new Date(); oggi.setHours(0,0,0,0);
   const lun=lunediDi(oggi); lun.setDate(lun.getDate()+HOME_WK*7);
   document.getElementById('wkTitle').textContent=HOME_WK===0?'Settimana corrente':HOME_WK===-1?'Settimana scorsa':HOME_WK===1?'Settimana prossima':
-    'Settimana del '+lun.toLocaleDateString('it-IT',{day:'numeric',month:'short'});
+    'Settimana del '+dataBreve(lun,{weekday:undefined});
   document.getElementById('wkNext').disabled=HOME_WK>=1;
   const nomi=['Lun','Mar','Mer','Gio','Ven','Sab','Dom'];
   const g=document.getElementById('dayGrid'); g.innerHTML='';
@@ -1103,18 +1229,21 @@ function salvaGiorno(){
   if(sc==='Riposo') g={tipo:'riposo'};
   else{
     const cosa=sc==='Altro'?((document.getElementById('actCosa')||{}).value||'').trim()||'Altro':sc;
-    g={tipo:'attivita',cosa,nota:((document.getElementById('actNota')||{}).value||'').trim()};
+    g={tipo:'attivita',cosa};
+    const nota=((document.getElementById('actNota')||{}).value||'').trim(), v=(S.days||{})[DAY_SEL];
+    if(nota||(v&&'nota' in v)) g.nota=nota;
   }
   if(!S.days)S.days={};
-  S.days[DAY_SEL]=g; ACT_SCELTA=null;
+  segnaGiorno(DAY_SEL,g); ACT_SCELTA=null;
   toast(save()?'Giorno segnato ✓':'⚠️ NON salvato: vai in Setup → Esporta');
   renderDashboard();
 }
 function togliGiorno(){
   if(!DAY_SEL) return;
   if(!S.days)S.days={};
-  S.days[DAY_SEL]={tipo:''}; ACT_SCELTA=null;
-  save(); renderDashboard();
+  segnaGiorno(DAY_SEL,{tipo:''}); ACT_SCELTA=null;
+  if(!save()) toast('⚠️ NON salvato: vai in Setup → Esporta');
+  renderDashboard();
 }
 
 // ══════════════════════════════════════════════════════════
@@ -1166,7 +1295,7 @@ function setExBLK(exId,n){
   if(Number(n)===S.block) delete S.exBLK[k][exId];
   else S.exBLK[k][exId]=Number(n);
   if(!Object.keys(S.exBLK[k]).length) delete S.exBLK[k];
-  save();
+  segnaMod('exBLK'); save();
   aggiornaEccezioni();
   aggiornaLogBLK();
   // update only the BLK buttons and meta for this exercise, no full re-render
@@ -1223,7 +1352,7 @@ function aggiornaEccezioni(){
 }
 function riallineaBLK(){
   if(S.exBLK) delete S.exBLK[exKey()];
-  save(); renderSchedaContent(); aggiornaLogBLK();
+  segnaMod('exBLK'); save(); renderSchedaContent(); aggiornaLogBLK();
   toast('Tutti gli esercizi al Blocco '+S.block+' ✓');
 }
 
@@ -1322,15 +1451,87 @@ function buildSessionTypeList(){
   });
 }
 
-function startLog(t){
-  LS={type:t.key,label:t.label,exs:[],idx:0,data:{},notes:{},rating:2,saving:false};
-  document.getElementById('lsName').textContent=t.label;
+async function startLog(t){
+  // Tornare alla lista e toccare una seduta buttava via quello che era
+  // gia' scritto, anche se era la stessa seduta.
+  const b=leggiBozza();
+  if(b){
+    const r=await chiedi('Hai una sessione non salvata: '+b.label+', '+quantiScritti(b)+'.\n\nVuoi riprenderla?',
+      [{k:'riprendi',t:'Riprendi',cls:'btn-accent'},{k:'nuova',t:'Buttala e comincia '+t.label,cls:'btn-danger'},{k:'',t:'Annulla'}]);
+    if(r==='riprendi'){riprendiBozza();return;}
+    if(r!=='nuova') return;
+    buttaBozza();
+  }
+  const all=getAllEx();
+  LS=Object.assign(nuovoLS(),{type:t.key,label:t.label,id:Date.now(),inizio:Date.now(),giorno:chiaveGiorno(new Date()),
+    exs:(LOG_PRESETS[t.key]||[]).map(id=>all[id]).filter(Boolean)});
+  apriLog();
+  lsGo(2);
+}
+// Porta LS sui campi: la usano una seduta nuova e una ripresa.
+function apriLog(){
+  document.getElementById('lsName').textContent=LS.label;
   // Prima il rating restava evidenziato sulla sessione precedente mentre
   // valeva 2, e la nota di una sessione abbandonata passava alla successiva.
-  setRating(2);
-  document.getElementById('lsNotes').value='';
-  buildLogExList(t.key);
-  lsGo(2);
+  document.getElementById('lsNotes').value=LS.nota;
+  setRating(LS.rating);
+  document.getElementById('lsData').value=LS.giorno;
+  document.getElementById('lsData').max=chiaveGiorno(new Date());
+  buildLogExList(LS.type);
+}
+
+// ── La sessione in corso resta sul telefono ─────────────────────────────
+// Viveva solo in memoria: se l'app si chiudeva a meta' allenamento, tutto
+// quello che era scritto spariva. Ora si salva a ogni tasto, e si toglie
+// solo con Salva o Scarta.
+const BOZZA='tls3_bozza';
+function scritta(x){return !!x&&(String(x.peso==null?'':x.peso).trim()!==''||String(x.reps==null?'':x.reps).trim()!=='');}
+function salvaBozza(){
+  if(!LS.type||LS.saving) return;
+  if(document.getElementById('ls3').classList.contains('active')) leggiCampi();
+  LS.nota=document.getElementById('lsNotes').value;
+  const vuota=!Object.values(LS.data).some(a=>a.some(scritta))&&!Object.values(LS.notes).some(Boolean)&&!LS.nota;
+  // La seduta comincia quando scrivi la prima cosa: aperta il lunedi' sera
+  // per guardarla e fatta il martedi', finiva sul lunedi'.
+  if(!LS.scritto&&!LS.scelto){
+    LS.inizio=Date.now(); LS.giorno=chiaveGiorno(new Date());
+    document.getElementById('lsData').value=LS.giorno; document.getElementById('lsData').max=LS.giorno;
+  }
+  LS.scritto=!vuota;
+  try{
+    if(vuota) localStorage.removeItem(BOZZA);
+    else localStorage.setItem(BOZZA,JSON.stringify(Object.assign({},LS,{exs:LS.exs.map(e=>e.id),
+      passo:document.getElementById('ls4').classList.contains('active')?4:3})));
+  }catch(e){}
+}
+function leggiBozza(){
+  try{
+    const b=JSON.parse(localStorage.getItem(BOZZA)||'null');
+    return b&&SESSION_TYPES.some(t=>t.key===b.type)&&Array.isArray(b.exs)&&b.exs.length&&b.data&&typeof b.data==='object'?b:null;
+  }catch(e){return null;}
+}
+function buttaBozza(){try{localStorage.removeItem(BOZZA);}catch(e){} LS=nuovoLS();}
+function quantiScritti(b){const n=Object.values(b.data).filter(a=>Array.isArray(a)&&a.some(scritta)).length;return n+(n===1?' esercizio scritto':' esercizi scritti');}
+function riprendiBozza(){
+  const b=leggiBozza(); if(!b) return;
+  const all=getAllEx();
+  LS=Object.assign(nuovoLS(),b,{exs:b.exs.map(id=>all[id]).filter(Boolean),saving:false});
+  if(!LS.exs.length){buttaBozza();mostraBozza();return;}
+  LS.idx=Math.min(LS.idx||0,LS.exs.length-1);
+  apriLog();
+  lsGo(3);
+  if(b.passo===4) lsGo(4);
+}
+async function scartaBozza(){
+  const r=await chiedi('Scartare la sessione non salvata? Quello che hai scritto si perde.',[{k:'si',t:'🗑 Scarta',cls:'btn-danger'},{k:'',t:'Annulla'}]);
+  if(r==='si'){buttaBozza();mostraBozza();renderDashboard();}
+}
+function mostraBozza(){
+  const el=document.getElementById('lsBozza'), b=leggiBozza();
+  el.innerHTML=b?`<div class="card" style="border-color:var(--accent)"><div style="font-size:14px;font-weight:700">Sessione in corso</div>
+    <div style="font-size:12px;color:var(--muted);margin:4px 0 10px">${esc(b.label)} · ${esc(dataBreve(b.inizio))} · ${quantiScritti(b)}</div>
+    <div style="display:flex;gap:8px"><button class="btn btn-accent btn-sm" style="flex:2;justify-content:center" onclick="riprendiBozza()">Riprendi</button>
+    <button class="btn btn-ghost btn-sm" style="flex:1;justify-content:center" onclick="scartaBozza()">Scarta</button></div></div>`:'';
 }
 
 // Build a flat map of ALL exercises including inline ones in CF schede
@@ -1349,6 +1550,8 @@ function getAllEx(){
 function buildLogExList(key){
   const preset=LOG_PRESETS[key]||[];
   const el=document.getElementById('lsExList'); el.innerHTML='';
+  const scelto=id=>LS.exs.some(e=>e.id===id);
+  const spunta='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>';
 
   // Per i preset BB, mostra gli esercizi preselezionati
   if(preset.length){
@@ -1356,11 +1559,10 @@ function buildLogExList(key){
     const allEx=getAllEx();
     preset.forEach(id=>{
       const ex=allEx[id]; if(!ex) return;
-      const item=document.createElement('div'); item.className='ex-sel selected'; item.dataset.id=id;
-      item.innerHTML=`<div><div style="font-size:14px;font-weight:600">${ex.name}</div><div class="ex-sel-meta" style="font-size:11px;color:var(--muted);margin-top:2px">${metaLog(ex)}</div></div><div class="chkbox" id="chk_${id}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>`;
+      const item=document.createElement('div'); item.className='ex-sel'+(scelto(id)?' selected':''); item.dataset.id=id;
+      item.innerHTML=`<div><div style="font-size:14px;font-weight:600">${ex.name}</div><div class="ex-sel-meta" style="font-size:11px;color:var(--muted);margin-top:2px">${metaLog(ex)}</div></div><div class="chkbox" id="chk_${id}">${scelto(id)?spunta:''}</div>`;
       item.onclick=()=>toggleExSel(ex,item);
       el.appendChild(item);
-      LS.exs.push(ex);
     });
   }
 
@@ -1373,11 +1575,12 @@ function buildLogExList(key){
     t.textContent='+ Aggiungi altri esercizi ('+altri.length+')';
     t.onclick=()=>{const chiuso=box.style.display==='none';box.style.display=chiuso?'block':'none';t.textContent=(chiuso?'− Nascondi':'+ Aggiungi')+' altri esercizi ('+altri.length+')';};
     el.appendChild(t);
-    box.style.display='none'; box.style.marginTop='8px';
+    if(!altri.some(ex=>scelto(ex.id))) box.style.display='none';
+    box.style.marginTop='8px';
   }
   altri.forEach(ex=>{
-    const item=document.createElement('div'); item.className='ex-sel'; item.dataset.id=ex.id;
-    item.innerHTML=`<div><div style="font-size:14px;font-weight:600">${ex.name}</div><div class="ex-sel-meta" style="font-size:11px;color:var(--muted);margin-top:2px">${metaLog(ex)}</div></div><div class="chkbox" id="chk_${ex.id}"></div>`;
+    const item=document.createElement('div'); item.className='ex-sel'+(scelto(ex.id)?' selected':''); item.dataset.id=ex.id;
+    item.innerHTML=`<div><div style="font-size:14px;font-weight:600">${ex.name}</div><div class="ex-sel-meta" style="font-size:11px;color:var(--muted);margin-top:2px">${metaLog(ex)}</div></div><div class="chkbox" id="chk_${ex.id}">${scelto(ex.id)?spunta:''}</div>`;
     item.onclick=()=>toggleExSel(ex,item);
     box.appendChild(item);
   });
@@ -1398,7 +1601,13 @@ function blkLog(exId){
   const b=k && S.exBLK && S.exBLK[k];
   return String((b && b[exId]) || S.block || 1);
 }
-function metaLog(ex){return (ex.blk?.[blkLog(ex.id)]||'—')+' · '+ex.peso;}
+// Un esercizio gia' compilato tiene il BLK con cui l'hai fatto. Prima,
+// passando dal BLK2 al BLK1 a meta' seduta, la terza serie gia' fatta non
+// si salvava, e due serie fatte al BLK1 finivano nello storico come BLK2.
+function blkEx(ex){return LS.blk[ex.id]||blkLog(ex.id);}
+// Se lo vuoi fare al BLK nuovo, lo dici tu dall'esercizio.
+function usaBlkNuovo(){const ex=LS.exs[LS.idx];leggiCampi();LS.blk[ex.id]=blkLog(ex.id);renderInputs();salvaBozza();}
+function metaLog(ex){const b=blkEx(ex);return (ex.blk?.[b]||'—')+' · '+ex.peso;}
 // Il Log calcolava serie e prescrizioni una volta sola, all'apertura della
 // sessione: cambiando BLK nella scheda (o il blocco globale) e tornando qui
 // restavano i numeri vecchi. Ora si ricalcola a ogni cambio e a ogni ritorno.
@@ -1409,21 +1618,17 @@ function aggiornaLogBLK(){
     const ex=all[it.dataset.id], m=it.querySelector('.ex-sel-meta');
     if(ex&&m) m.textContent=metaLog(ex);
   });
-  if(document.getElementById('ls3').classList.contains('active')){saveExData();renderInputs();}
+  if(document.getElementById('ls3').classList.contains('active')){leggiCampi();renderInputs();}
   if(document.getElementById('ls4').classList.contains('active')) renderSummary();
 }
-// Le serie che contano sono quelle del BLK di adesso: se ne avevi scritte
-// cinque al BLK4 e poi torni al BLK1, nel salvataggio ne vanno due.
-// Le serie lasciate vuote non si salvano: prima finivano nello storico come
+// Contano tutte le serie scritte. Le serie lasciate vuote non si salvano: prima finivano nello storico come
 // {peso:'',reps:'',rir:2}, un RIR dichiarato su una serie mai fatta.
-function serieLog(ex){return (LS.data[ex.id]||[]).slice(0,serieEx(ex,blkLog(ex.id))).filter(x=>x&&(String(x.peso).trim()||String(x.reps).trim()));}
-function serieDiBlocco(b){return {1:2,2:3,3:3,4:4}[Number(b)]||3;}
-// Le serie le decide la prescrizione dell'esercizio ("3×15 corpo libero", "3×10 16kg"),
-// non una tabella per blocco: i calf raise sono 3 serie anche al BLK1, le
-// croci 3 anche al BLK4. La tabella resta solo se la prescrizione non dice.
-// Le schede CrossFit scrivono "4 serie", "3 round", "2 superset": prima
-// valeva solo "N×" e quelle righe prendevano la tabella, cioe' il numero sbagliato.
-function serieEx(ex,b){const m=String((ex.blk&&ex.blk[b])||'').match(/^(\d+)\s*(?:×|serie\b|round\b|superset\b|blocchi\b|giri\b)/i);return m?Number(m[1]):serieDiBlocco(b);}
+function serieLog(ex){return (LS.data[ex.id]||[]).filter(scritta);}
+// Le serie le decide la prescrizione dell'esercizio ("3×15 corpo libero",
+// "4 serie", "3 round"), non una tabella per blocco: i calf raise sono 3
+// serie anche al BLK1. Quello che si fa una volta sola (AMRAP, EMOM, for
+// time, warm-up a minuti) e' una riga sola, non due, tre o quattro.
+function serieEx(ex,b){const m=String((ex.blk&&ex.blk[b])||'').match(/^(\d+)\s*(?:×|serie\b|round\b|superset\b|blocchi\b|giri\b|esercizi)/i);return m?Number(m[1]):1;}
 
 // L'ultima volta che hai fatto questo esercizio: e' il numero da battere.
 function ultimaVolta(id){
@@ -1448,19 +1653,21 @@ function toggleExSel(ex,item){
     LS.exs.splice(i,1); item.classList.remove('selected');
     document.getElementById('chk_'+ex.id).innerHTML='';
   }
-  contaSel();
+  contaSel(); salvaBozza();
 }
 
 function lsGo(n){
   if(n===3&&LS.exs.length===0){toast('Seleziona almeno 1 esercizio');return;}
   // Tornare indietro dagli input non deve buttare via quello che hai scritto.
-  if(document.getElementById('ls3').classList.contains('active')&&n!==3) saveExData();
+  if(document.getElementById('ls3').classList.contains('active')) saveExData();
   // Indietro dal Riepilogo torna all'ultimo esercizio, non al primo.
   const dalRiepilogo=document.getElementById('ls4').classList.contains('active');
   document.querySelectorAll('.log-step').forEach(s=>s.classList.remove('active'));
   document.getElementById('ls'+n).classList.add('active');
-  if(n===3){LS.idx=dalRiepilogo?LS.exs.length-1:0;renderInputs();}
+  if(n===3){LS.idx=dalRiepilogo?LS.exs.length-1:Math.min(LS.idx,LS.exs.length-1);renderInputs();}
   if(n===4)renderSummary();
+  salvaBozza();
+  if(n===1)mostraBozza();
   inCima();
 }
 // Cambiando passo o esercizio la pagina restava scrollata in fondo, dove
@@ -1479,35 +1686,49 @@ if(window.visualViewport)visualViewport.addEventListener('resize',rimettiPagina)
 
 // Cosa chiede la scheda per questo esercizio, serie per serie: "2×12 6kg"
 // da' 12 reps e 6 kg, "2×8 KB24" 24 kg, "3×15 corpo libero" solo le reps. Un range
-// ("2×12-15") o una durata ("2×30''") lasciano le reps da scrivere.
+// ("2×12-15") lascia le reps da scrivere, una durata ("2×30''") no.
+// Se la prescrizione non dice il peso vale quello dell'esercizio, ma solo
+// quando e' uno: "DB 6 kg / DB 10 kg" sono due movimenti diversi.
 function prescrizione(ex,b){
   const s=String((ex.blk&&ex.blk[b])||'');
-  const r=s.match(/^\d+\s*×\s*(\d+)(?![\d'"\-–])/);
-  const k=s.match(/(\d+(?:[.,]\d+)?)\s*kg/i)||s.match(/KB\s*(\d+)/i);
-  return {reps:r?r[1]:'',peso:k?k[1].replace(',','.'):''};
+  const r=s.match(/^\d+\s*×\s*(\d+(?:'+)?)(?![\d'"\-–])/);
+  let k=s.match(/(\d+(?:[.,]\d+)?)\s*kg/i)||s.match(/KB\s*(\d+)/i);
+  if(!k&&/^\d+\s*×[^+]*(?:\+myo)?$/i.test(s)&&!/corpo libero/i.test(s)){
+    const tutti=[...String(ex.peso||'').matchAll(/(\d+(?:[.,]\d+)?)\s*kg/gi)];
+    if(tutti.length===1) k=tutti[0];
+  }
+  // "2×12+2×10": due esercizi di fila, 12+10 ripetizioni a serie.
+  const due=s.match(/^(\d+)×(\d+)\+\1×(\d+)$/);
+  return {reps:due?due[2]+'+'+due[3]:r?r[1]:'',peso:k?k[1].replace(',','.'):''};
 }
 function comeDaScheda(){
   const ex=LS.exs[LS.idx]; if(!ex) return;
-  const p=prescrizione(ex,blkLog(ex.id));
-  for(let i=0;i<serieEx(ex,blkLog(ex.id));i++){
+  const b=blkEx(ex), p=prescrizione(ex,b), s=String(ex.blk[b]);
+  for(let i=0;i<serieEx(ex,b);i++){
     const kg=document.getElementById('lp'+i), rp=document.getElementById('lr'+i);
     if(kg&&!kg.value&&p.peso) kg.value=p.peso;
     if(rp&&!rp.value&&p.reps) rp.value=p.reps;
   }
-  toast(p.reps?'Compilato come da scheda ✓':'Peso compilato: scrivi reps o durata');
+  salvaBozza();
+  toast(!p.reps?'Peso compilato: scrivi reps o durata':
+    /myo/i.test(s)?'Compilato: aggiungi le myo, es. '+p.reps+'+3+3':
+    !p.peso&&/\d\s*kg/i.test(ex.peso||'')?'Reps compilate: scrivi il peso':'Compilato come da scheda ✓');
 }
 
 function renderInputs(){
   const ex=LS.exs[LS.idx];
-  const curB=blkLog(ex.id);
-  const eccezione=curB!==String(S.block);
+  const curB=blkEx(ex), adesso=blkLog(ex.id);
+  const eccezione=curB===adesso&&curB!==String(S.block);
+  LS.disegno={id:ex.id,blk:curB};
   document.getElementById('lsExN').textContent=ex.name;
   document.getElementById('lsExP').innerHTML=esc((ex.blk?.[curB]||'—')+' · '+ex.peso)+
-    (eccezione?' · <span style="color:var(--orange)">eccezione BLK'+esc(curB)+'</span>':'');
+    (eccezione?' · <span style="color:var(--orange)">eccezione BLK'+esc(curB)+'</span>':'')+
+    (curB!==adesso?' · <span style="color:var(--orange)">compilato al BLK'+esc(curB)+' · <a href="#" onclick="usaBlkNuovo();return false" style="color:var(--accent)">passa al BLK'+esc(adesso)+'</a></span>':'');
   document.getElementById('lsPrevBtn').style.opacity=LS.idx===0?.3:1;
   document.getElementById('lsNextBtn').textContent=LS.idx<LS.exs.length-1?`Avanti (${LS.idx+2}/${LS.exs.length}) →`:'Riepilogo →';
-  const sc=serieEx(ex,curB);
   const prev=LS.data[ex.id]||[];
+  // Le serie gia' scritte si vedono tutte, anche se il BLK ne chiede meno.
+  const sc=Math.max(serieEx(ex,curB),prev.reduce((n,x,i)=>scritta(x)?i+1:n,0));
   const prevNote=LS.notes[ex.id]||'';
   const uv=ultimaVolta(ex.id);
   const uvSer=uv?(uv.ex.series||[]):[];
@@ -1519,7 +1740,8 @@ function renderInputs(){
   // Il tastierino numerico dell'iPhone ha solo cifre: niente "+" per i
   // myo-rep ("12+3+3") ne' apici per le durate ("30''"). Su quegli
   // esercizi serve la tastiera normale.
-  const tastiera=/myo|''|'|\+|min\b|round|superset/i.test(String((ex.blk&&ex.blk[curB])||''))?'text':'numeric';
+  // Lo stesso per chi si fa a tempo ("Registra il tempo", "for time").
+  const tastiera=/myo|''|'|\+|min\b|round|superset/i.test(String((ex.blk&&ex.blk[curB])||''))||/for time|registra (?:il )?tempo/i.test(ex.name+' '+ex.note)?'text':'numeric';
   let html=`<div style="display:flex;align-items:baseline;gap:12px;margin-bottom:10px;flex-wrap:wrap">
     <div style="font-size:12px;color:var(--muted);font-style:italic;flex:1;min-width:180px">${ex.note||''}</div>
     ${linkVid(ex)}
@@ -1529,7 +1751,7 @@ function renderInputs(){
   // sono valori: lasciati vuoti, la serie non si salvava.
   if(pr.peso||pr.reps) html+=`<button class="btn btn-ghost btn-full" style="margin-bottom:10px" onclick="comeDaScheda()">✓ Fatto come da scheda · ${esc(ex.blk[curB])}</button>`;
   if(uv){
-    const dt=new Date(uv.sess.ts).toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short'});
+    const dt=dataBreve(uv.sess.ts);
     html+=`<div class="card" style="background:var(--bg3);padding:10px 12px;margin-bottom:10px">
       <div style="font-size:11px;color:var(--muted)">Ultima volta · ${esc(dt)}</div>
       <div style="font-size:13px;margin-top:2px">${esc(serieConRir(uvSer))||'—'}</div>
@@ -1537,17 +1759,18 @@ function renderInputs(){
     </div>`;
   }
   for(let i=0;i<sc;i++){
-    const p=prev[i]||{peso:'',reps:'',rir:2};
+    const p=prev[i]||{peso:'',reps:'',rir:''};
     const u=uvSer[i]||{};
+    const grigio=phPeso(u)||pr.peso||ex.peso, nr=p.rir===''||p.rir==null;
     html+=`<div class="series-block">
       <div class="series-num">Serie ${i+1} di ${sc}</div>
       <div class="row">
-        <div><label>Peso (kg)</label><input type="text" inputmode="decimal" value="${esc(p.peso)}" id="lp${i}" placeholder="${esc(phPeso(u)||pr.peso||ex.peso)}"></div>
+        <div><label>Peso (kg)</label><input type="text" inputmode="decimal" value="${esc(p.peso)}" id="lp${i}" placeholder="${esc(grigio)}"></div>
         <div><label>Reps / Durata</label><input type="text" inputmode="${tastiera}" value="${esc(p.reps)}" id="lr${i}" placeholder="${esc((stessoBlk&&u.reps)||pr.reps||'es. 12')}"></div>
       </div>
       <div style="margin-top:10px">
         <label>RIR — <span id="rl${i}">${rirLbl(p.rir)}</span></label>
-        <input type="range" class="rir-slider" min="0" max="5" value="${p.rir}" id="lrir${i}" oninput="document.getElementById('rl${i}').textContent=rirLbl(this.value)" style="margin-top:6px">
+        <input type="range" class="rir-slider${nr?' vuoto':''}" min="0" max="5" value="${nr?2:esc(p.rir)}" id="lrir${i}" oninput="segnaRir(${i})" onclick="segnaRir(${i})" style="margin-top:6px">
       </div>
     </div>`;
   }
@@ -1555,26 +1778,42 @@ function renderInputs(){
   document.getElementById('lsInputs').innerHTML=html;
 }
 
-function rirLbl(v){return['0 – Cedimento 🔴','1 – Quasi cedimento 🟠','2 – Difficile 🟡','3 – Buono 🟢','4 – Facile','5 – Troppo facile'][parseInt(v)]||'—';}
+// Il RIR si salva solo se tocchi il cursore: fermo a 2 sembrava una scelta.
+function segnaRir(i){const e=document.getElementById('lrir'+i);e.classList.remove('vuoto');document.getElementById('rl'+i).textContent=rirLbl(e.value);salvaBozza();}
+function rirLbl(v){return['0 – Cedimento 🔴','1 – Quasi cedimento 🟠','2 – Difficile 🟡','3 – Buono 🟢','4 – Facile','5 – Troppo facile'][parseInt(v)]||'non segnato, tocca il cursore';}
 
-function saveExData(){
-  const ex=LS.exs[LS.idx]; if(!ex) return;
+// La tastiera dell'iPhone puo' scrivere gli apici curvi: 1’30’’.
+function apici(t){return String(t).replace(/[’‘′]/g,"'").replace(/[”“″]/g,"''");}
+function leggiCampi(){
+  const ex=LS.exs[LS.idx]; if(!ex||!LS.disegno||LS.disegno.id!==ex.id) return;
   // Le serie a schermo, non quelle del BLK di adesso: se il BLK e' appena
   // cambiato, i campi sono ancora quelli disegnati col vecchio.
   let sc=0; while(document.getElementById('lp'+sc)) sc++;
   const arr=[];
   // Il tastierino italiano dell'iPhone scrive "7,5": parseFloat leggeva 7.
-  for(let i=0;i<sc;i++) arr.push({peso:(document.getElementById('lp'+i)?.value||'').trim().replace(',','.'),reps:document.getElementById('lr'+i)?.value||'',rir:document.getElementById('lrir'+i)?.value||2});
+  for(let i=0;i<sc;i++) arr.push({peso:(document.getElementById('lp'+i)?.value||'').trim().replace(',','.'),reps:apici(document.getElementById('lr'+i)?.value||'').trim(),rir:document.getElementById('lrir'+i)?.classList.contains('vuoto')?'':document.getElementById('lrir'+i)?.value||''});
   // La nota va tenuta a parte: JSON.stringify di un array butta via le
   // proprieta' non numeriche, e la nota spariva nel salvataggio.
   LS.notes[ex.id]=document.getElementById('lexn')?.value||'';
   // Le serie oltre quelle a schermo restano: passando da BLK4 a BLK1 e
   // ritorno, la terza e la quarta serie gia' scritte non devono sparire.
   LS.data[ex.id]=arr.concat((LS.data[ex.id]||[]).slice(sc));
+  if(LS.data[ex.id].some(scritta)) LS.blk[ex.id]=LS.disegno.blk; else delete LS.blk[ex.id];
+}
+// Uscendo dall'esercizio, una serie con le reps e senza peso prende il peso
+// grigio che avevi davanti: prima si salvava senza, e la seduta spariva dal
+// grafico. Se l'hai fatta a corpo libero, scrivi 0.
+function saveExData(){
+  leggiCampi();
+  const ex=LS.exs[LS.idx]; if(!ex) return;
+  (LS.data[ex.id]||[]).forEach((x,i)=>{
+    const g=document.getElementById('lp'+i)?.placeholder||'';
+    if(x.reps&&!x.peso&&/^\d+(?:[.,]\d+)?$/.test(g)) x.peso=g.replace(',','.');
+  });
 }
 
-function lsNext(){saveExData();if(LS.idx<LS.exs.length-1){LS.idx++;renderInputs();inCima();}else{lsGo(4);}}
-function lsPrev(){if(LS.idx>0){saveExData();LS.idx--;renderInputs();inCima();}}
+function lsNext(){saveExData();if(LS.idx<LS.exs.length-1){LS.idx++;renderInputs();salvaBozza();inCima();}else{lsGo(4);}}
+function lsPrev(){if(LS.idx>0){saveExData();LS.idx--;renderInputs();salvaBozza();inCima();}}
 
 function renderSummary(){
   let html='';
@@ -1591,19 +1830,20 @@ function renderSummary(){
 function setRating(v){
   LS.rating=v;
   [1,2,3].forEach(i=>document.getElementById('r'+i).classList.toggle('on',i===v));
+  salvaBozza();
 }
 
 // Gli esercizi lasciati vuoti prendono quello che chiede la scheda: i numeri
 // grigi nei campi sono suggerimenti, non valori, e una sessione fatta "come
 // da scheda" senza toccare i campi arrivava al Salva senza nemmeno una serie.
 // Un range ("2×12-15") vale il minimo, una durata ("2×30''") resta com'e'.
+function repsScheda(ex,b){return prescrizione(ex,b).reps||(String((ex.blk&&ex.blk[b])||'').match(/^\d+\s*×\s*(\d+(?:'+)?)/)||[])[1]||'';}
+function vuotiCompilabili(){return LS.exs.filter(ex=>!serieLog(ex).length&&repsScheda(ex,blkEx(ex)));}
 function compilaVuotiDaScheda(){
   let n=0;
-  LS.exs.forEach(ex=>{
-    if(serieLog(ex).length) return;
-    const b=blkLog(ex.id), p=prescrizione(ex,b);
-    const reps=p.reps||(String((ex.blk&&ex.blk[b])||'').match(/^\d+\s*×\s*(\d+(?:'+)?)/)||[])[1]||'';
-    if(!p.peso&&!reps) return;
+  vuotiCompilabili().forEach(ex=>{
+    const b=blkEx(ex), p=prescrizione(ex,b), reps=repsScheda(ex,b);
+    LS.blk[ex.id]=b;
     LS.data[ex.id]=Array.from({length:serieEx(ex,b)},()=>({peso:p.peso,reps,rir:''}));
     n++;
   });
@@ -1613,7 +1853,8 @@ function compilaVuotiDaScheda(){
 async function saveSession(){
   // Due tocchi su Salva nei 800 ms prima del cambio pagina salvavano la
   // sessione due volte.
-  if(LS.saving) return;
+  if(LS.saving||!LS.type) return;
+  salvaBozza();
   LS.saving=true;
   try{
     // Una sessione senza nemmeno una serie scritta contava lo stesso nella
@@ -1625,11 +1866,27 @@ async function saveSession(){
         [{k:'scheda',t:'✓ Sì, compila come da scheda',cls:'btn-accent'},{k:'vuota',t:'Salva senza serie'},{k:'',t:'Annulla'}]);
       if(r==='scheda'){
         const n=compilaVuotiDaScheda(); renderSummary();
-        LS.saving=false;
+        LS.saving=false; salvaBozza();
         toast(n?'Compilato come da scheda: controlla e premi Salva':'La scheda non dice i numeri: scrivili tu');
         return;
       }
       if(r!=='vuota'){LS.saving=false;return;}
+    } else {
+      // Un esercizio saltato con Avanti finiva nello storico senza serie, e
+      // nessuno lo diceva.
+      const v=vuotiCompilabili();
+      if(v.length){
+        const r=await chiedi((v.length===1?'1 esercizio e\' senza serie':v.length+' esercizi sono senza serie')+':\n'+v.map(e=>'• '+e.name).join('\n')+'\n\nLi hai fatti come da scheda?',
+          [{k:'scheda',t:'✓ Sì, compila come da scheda',cls:'btn-accent'},{k:'togli',t:'Non li ho fatti: salva senza'},{k:'',t:'Annulla'}]);
+        if(r==='scheda'){
+          compilaVuotiDaScheda(); renderSummary();
+          LS.saving=false; salvaBozza();
+          toast('Compilato come da scheda: controlla e premi Salva');
+          return;
+        }
+        if(r!=='togli'){LS.saving=false;return;}
+        LS.exs=LS.exs.filter(e=>!v.includes(e)||LS.notes[e.id]);
+      }
     }
     registraSessione();
   }catch(e){
@@ -1639,18 +1896,32 @@ async function saveSession(){
   }
 }
 function registraSessione(){
-  const dowLabel=["Dom","Lun","Mar","Mer","Gio","Ven","Sab"];
-  const sess={id:Date.now(),ts:Date.now(),type:LS.type,label:LS.label,block:S.block,week:settimanaOra(),
-    dayLabel:dowLabel[new Date().getDay()],
-    exercises:LS.exs.map(ex=>({id:ex.id,name:ex.name,blk:Number(blkLog(ex.id)),series:serieLog(ex),note:LS.notes[ex.id]||''})),
+  // Il giorno e' quello in cui hai cominciato, non quello del Salva: finita
+  // dopo mezzanotte, la seduta finiva sul giorno dopo. Si cambia dal Riepilogo.
+  const ts=tsDelGiorno(document.getElementById('lsData').value||LS.giorno,LS.inizio);
+  const sess={id:LS.id||Date.now(),ts,type:LS.type,label:LS.label,block:S.block,week:settimanaDi(ts),
+    dayLabel:GIORNI[new Date(ts).getDay()],
+    exercises:LS.exs.map(ex=>({id:ex.id,name:ex.name,blk:Number(blkEx(ex)),series:serieLog(ex),note:LS.notes[ex.id]||''})),
     notes:document.getElementById('lsNotes').value,rating:LS.rating};
-  S.sessions.push(sess);
-  // Se oggi era segnato come riposo, allenarsi lo smentisce.
-  const oggiSeg=giornoSegnato(new Date());
-  if(oggiSeg&&oggiSeg.tipo==='riposo') S.days[chiaveGiorno(new Date())]={tipo:''};
+  // Stesso id se il telefono non aveva salvato e hai ripreso la bozza: la
+  // sessione si sostituisce, non si raddoppia.
+  S.sessions=S.sessions.filter(s=>s.id!==sess.id);
+  S.sessions.push(sess); S.sessions.sort((a,b)=>a.ts-b.ts);
+  // Se quel giorno era segnato come riposo, allenarsi lo smentisce.
+  const seg=giornoSegnato(new Date(ts));
+  if(seg&&seg.tipo==='riposo') segnaGiorno(chiaveGiorno(new Date(ts)),{tipo:''});
   const ok=save();
+  // Se il telefono non salva, la bozza resta: magari la prossima volta si'.
+  if(ok) try{localStorage.removeItem(BOZZA);}catch(e){}
   toast(ok?'Sessione salvata ✓':'⚠️ NON salvata: vai in Setup → Esporta');
-  setTimeout(()=>{lsGo(1);document.getElementById('lsNotes').value='';goPage('dashboard');},800);
+  setTimeout(()=>{LS=nuovoLS();lsGo(1);document.getElementById('lsNotes').value='';goPage('dashboard');},800);
+}
+const GIORNI=["Dom","Lun","Mar","Mer","Gio","Ven","Sab"];
+// Il giorno scelto con l'ora di riferimento, mai nel futuro.
+function tsDelGiorno(k,ora){
+  if(!dataValida(k)) return Math.min(ora||Date.now(),Date.now());
+  const [y,m,d]=k.split('-').map(Number), o=new Date(ora||Date.now());
+  return Math.min(new Date(y,m-1,d,o.getHours(),o.getMinutes(),o.getSeconds()).getTime(),Date.now());
 }
 
 // ══════════════════════════════════════════════════════════
@@ -1683,7 +1954,7 @@ function nomeRegistrato(id){
 // "1'30''" sono 90 secondi: prima valeva 1.
 function repsNum(r){
   return String(r==null?'':r).split('+').reduce((t,x)=>{
-    const mm=x.trim().match(/^(\d+(?:[.,]\d+)?)\s*'(?!')\s*(\d+)?/);
+    const mm=apici(x).trim().match(/^(\d+(?:[.,]\d+)?)\s*(?:'(?!')|:)\s*(\d+)?/);
     const n=mm?Number(mm[1].replace(',','.'))*60+(Number(mm[2])||0):parseFloat(x.replace(',','.'));
     return t+(n>0?n:0);
   },0);
@@ -1726,18 +1997,23 @@ function loadChart(){
     const f=(sess.exercises||[]).find(e=>e.id===id);
     if(f) trovate.push({sess,f});
   });
-  // Un'unita' per grafico: se almeno una volta c'era un peso, si misura in
-  // kg × reps; altrimenti in ripetizioni (o secondi) totali.
-  const conPeso=trovate.some(t=>(t.f.series||[]).some(s=>s&&kgNum(s.peso)>0&&repsNum(s.reps)>0));
+  // Un'unita' per grafico: kg × reps se c'e' sempre un peso, se no le
+  // ripetizioni (o i secondi). Con i calf raise prima a corpo libero e poi
+  // con 16 kg le sedute senza peso sparivano: li' si contano le ripetizioni.
+  const fatte=trovate.filter(t=>t.f.series.some(s=>repsNum(s.reps)>0));
+  const pesate=fatte.filter(t=>t.f.series.some(s=>kgNum(s.peso)>0&&repsNum(s.reps)>0));
+  const conPeso=pesate.length>0&&pesate.length===fatte.length, misto=pesate.length>0&&!conPeso;
   const unita=conPeso?'kg × reps':'reps totali';
   document.getElementById('chartSub').textContent=conPeso
     ? "Ogni punto e' una sessione: kg × ripetizioni, sommati su tutte le serie. Se a parita' di peso fai piu' ripetizioni, la linea sale."
+    : misto?"Alcune sedute sono a corpo libero e altre col peso: per confrontarle ogni punto e' la somma delle ripetizioni. I kg sono qui sotto, seduta per seduta."
     : "Esercizio senza peso: ogni punto e' la somma delle ripetizioni (o dei secondi) di tutte le serie.";
-  const pts=[];
+  const pts=[], anni=new Set(trovate.map(t=>new Date(t.sess.ts).getFullYear()));
+  const anno=anni.size>1||(anni.size&&!anni.has(new Date().getFullYear()))?{year:'2-digit'}:{};
   trovate.forEach(({sess,f})=>{
     const v=volumeSerie(f.series,conPeso);
     if(v>0) pts.push({
-      l:new Date(sess.ts).toLocaleDateString('it-IT',{day:'numeric',month:'short'}),
+      l:new Date(sess.ts).toLocaleDateString('it-IT',Object.assign({day:'numeric',month:'short'},anno)),
       v:v, d:serieConRir(f.series), n:f.note||''
     });
   });
@@ -1774,9 +2050,11 @@ function drawChart(pts,unita){
   const linea=pts.map((p,i)=>`${i?'L':'M'}${r(X(i))},${r(Y(p.v))}`).join(' ');
   const area=`M${r(X(0))},${H-pb} `+pts.map((p,i)=>`L${r(X(i))},${r(Y(p.v))}`).join(' ')+` L${r(X(pts.length-1))},${H-pb} Z`;
   const punti=pts.map((p,i)=>`<circle cx="${r(X(i))}" cy="${r(Y(p.v))}" r="4.5" fill="#d4ff00"/>`).join('');
-  const passo=Math.ceil(pts.length/6);
-  const etich=pts.map((p,i)=>(i%passo===0||i===pts.length-1)
-    ?`<text x="${r(X(i))}" y="${H-10}" fill="#666" font-size="14" text-anchor="middle">${esc(p.l)}</text>`:'').join('');
+  // Quante date ci stanno senza toccarsi, contando a ritroso dall'ultima.
+  const largo=Math.max(...pts.map(p=>p.l.length))*8+12;
+  const passo=Math.max(1,Math.ceil(largo*(pts.length-1)/(W-pl-pr)));
+  const etich=pts.map((p,i)=>((pts.length-1-i)%passo===0)
+    ?`<text x="${r(X(i))}" y="${H-10}" fill="#666" font-size="14" text-anchor="middle" data-asse="x">${esc(p.l)}</text>`:'').join('');
 
   box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(unita||'volume')} per sessione">${griglia}<path d="${area}" fill="#d4ff0016"/><path d="${linea}" fill="none" stroke="#d4ff00" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${punti}${etich}</svg>`;
 }
@@ -1786,6 +2064,9 @@ function drawChart(pts,unita){
 // solo nome e primi tre esercizi. Ora si apre con tutte le serie e le note,
 // la nota e il rating si possono aggiungere dopo, e la si puo' eliminare.
 let HIST_ALL=false, HIST_OPEN=null;
+// Nota e giorno scritti e non ancora salvati: aprendo un'altra sessione si perdevano.
+const HIST_BOZZA={};
+function bozzaSess(id,k,v){(HIST_BOZZA[id]=HIST_BOZZA[id]||{})[k]=v;}
 // Lo storico e' tutto: anche i riposi e le attivita' fuori scheda segnati
 // sulla Home, non solo le sessioni. Un giorno segnato si mette in fila a
 // fine giornata, sopra le sessioni dello stesso giorno; quelli segnati in
@@ -1807,7 +2088,7 @@ function renderRecent(){
   if(!r.length){el.innerHTML='<div style="color:var(--muted);font-size:13px">Niente ancora: le sessioni del Log e i giorni segnati sulla Home finiscono qui.</div>';return;}
   const oggi=new Date(); oggi.setHours(23,59,59,999);
   el.innerHTML=r.map(x=>{
-    const dt=new Date(x.ts).toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short'});
+    const dt=dataBreve(x.ts);
     if(x.g){
       const g=x.g, rip=g.tipo==='riposo';
       const nome=rip?'😴 Riposo':iconaAttivita(g.cosa)+' '+(g.cosa||'Attività');
@@ -1844,30 +2125,52 @@ function dettaglioSessione(s){
     </div>`).join('');
   const id=Number(s.id);
   const voti=[[1,'😴 Scarsa'],[2,'👍 Ok'],[3,'🔥 Ottima']];
-  return `<div style="margin-top:8px">${righe}
+  const bz=HIST_BOZZA[id]||{};
+  return `<div style="margin-top:8px"><div style="font-size:12px;color:var(--muted);margin-bottom:6px">${s.week?'Settimana '+esc(s.week):'Fuori mesociclo'}${s.block?' · Blocco '+esc(s.block):''}</div>${righe}
+    <div style="margin-top:10px"><label>Giorno dell'allenamento</label>
+      <input type="date" id="sd_${id}" max="${chiaveGiorno(new Date())}" value="${esc(bz.giorno||chiaveGiorno(new Date(s.ts)))}" oninput="bozzaSess(${id},'giorno',this.value)"></div>
     <div style="margin-top:10px"><label>Note sessione</label>
-      <textarea id="sn_${id}" rows="3" placeholder="Com'e' andata, cosa cambiare la prossima volta…">${esc(s.notes||'')}</textarea></div>
+      <textarea id="sn_${id}" rows="3" oninput="bozzaSess(${id},'nota',this.value)" placeholder="Com'e' andata, cosa cambiare la prossima volta…">${esc(bz.nota!=null?bz.nota:s.notes||'')}</textarea></div>
     <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
       ${voti.map(([v,l])=>`<button class="btn btn-sm ${s.rating===v?'btn-accent':'btn-ghost'}" onclick="rateSess(${id},${v})">${l}</button>`).join('')}
     </div>
     <div style="display:flex;gap:8px;margin-top:10px">
-      <button class="btn btn-accent btn-sm" style="flex:2;justify-content:center" onclick="saveSessNote(${id})">💾 Salva nota</button>
+      <button class="btn btn-accent btn-sm" style="flex:2;justify-content:center" onclick="saveSessNote(${id})">💾 Salva</button>
       <button class="btn btn-danger btn-sm" style="flex:1;justify-content:center" onclick="deleteSess(${id})">🗑 Elimina</button>
     </div></div>`;
 }
 
 function trovaSess(id){return S.sessions.find(s=>Number(s.id)===id);}
 function toggleSess(id){HIST_OPEN=HIST_OPEN===id?null:id;renderRecent();}
+// La versione online non ha le note personali: scriverla vuota solo perche'
+// hai toccato il voto cancellava quella vera sul PC e nel backup.
+function scriviNota(s,t){if(t!==(s.notes||''))s.notes=t;}
 function saveSessNote(id){
   const s=trovaSess(id); if(!s) return;
-  s.notes=document.getElementById('sn_'+id).value;
-  toast(save()?'Nota salvata ✓':'⚠️ NON salvata: vai in Setup → Esporta');
+  scriviNota(s,document.getElementById('sn_'+id).value);
+  const g=document.getElementById('sd_'+id).value;
+  if(dataValida(g)&&g!==chiaveGiorno(new Date(s.ts))) spostaSess(s,g);
+  s.mod=Date.now(); delete HIST_BOZZA[id];
+  toast(save()?'Salvato ✓':'⚠️ NON salvata: vai in Setup → Esporta');
   renderRecent(); renderDashboard();
+}
+// Dentro il mesociclo la settimana si ricalcola; una sessione piu' vecchia
+// slitta delle settimane di cui l'hai spostata.
+function spostaSess(s,g){
+  const prima=s.ts, da=inizioMeso().getTime();
+  s.ts=tsDelGiorno(g,s.ts); s.dayLabel=GIORNI[new Date(s.ts).getDay()];
+  if(s.ts>=da) s.week=settimanaDi(s.ts);
+  else if(prima>=da||!s.week) s.week=null;
+  else{const w=s.week+Math.round((lunediDi(s.ts)-lunediDi(prima))/(7*864e5));s.week=w>=1&&w<=9?w:null;}
+  const seg=giornoSegnato(new Date(s.ts));
+  if(seg&&seg.tipo==='riposo') segnaGiorno(chiaveGiorno(new Date(s.ts)),{tipo:''});
+  S.sessions.sort((a,b)=>a.ts-b.ts);
 }
 function rateSess(id,v){
   const s=trovaSess(id); if(!s) return;
-  const t=document.getElementById('sn_'+id); if(t) s.notes=t.value;   // non perdere la nota in corso
-  s.rating=v; save(); renderRecent(); renderDashboard();
+  const t=document.getElementById('sn_'+id); if(t) scriviNota(s,t.value);   // non perdere la nota in corso
+  if(HIST_BOZZA[id]) delete HIST_BOZZA[id].nota;
+  s.rating=v; s.mod=Date.now(); if(!save()) toast('⚠️ NON salvato: vai in Setup → Esporta'); renderRecent(); renderDashboard();
 }
 function deleteSess(id){
   const s=trovaSess(id); if(!s) return;
@@ -1880,9 +2183,9 @@ function eliminaSess(id,s){
   if(!S.deleted)S.deleted=[];
   if(!S.deleted.includes(s.id))S.deleted.push(s.id);
   if(eraNelFile){SEED_IDS.delete(s.id);SEED_N--;}
-  HIST_OPEN=null; save();
+  HIST_OPEN=null; const ok=save();
   renderRecent(); renderDashboard(); buildProgSelect(); loadChart(); renderSettings();
-  toast('Sessione eliminata');
+  toast(ok?'Sessione eliminata':'⚠️ Eliminata solo a schermo: il telefono non salva');
 }
 // Dalla Home: tocchi l'ultima sessione e si apre nello storico.
 // Una sessione piu' vecchia delle ultime 10 non c'era nell'elenco.
@@ -1892,33 +2195,121 @@ function apriSessione(id){HIST_OPEN=id;if(vociStorico().findIndex(x=>x.sess&&Num
 //  SETTINGS
 // ══════════════════════════════════════════════════════════
 function renderSettings(){
-  document.getElementById('cfgWeek').value=settimanaOra();
+  inizioMeso(); settimanaOra();
+  document.getElementById('cfgInizio').value=S.inizio;
+  mostraInizio();
   document.getElementById('cfgTarget').value=S.target;
   document.querySelectorAll('.blk-opt').forEach(o=>o.classList.toggle('sel',parseInt(o.dataset.b)===S.block));
-  const n={1:"Fase di rientro: 2 serie, RIR 4-5. Non cercare il cedimento.",2:"MAV reale: 3 serie, RIR 2-3. Se DOMS oltre 48h, resta al blocco 1.",3:"Intensità: 3 serie, RIR 1-2. Dove cambia il manubrio si riparte con meno ripetizioni.",4:"Volume pieno: 4 serie, myo-rep sugli isolamenti dove la scheda li scrive. Fine blocco = 1 settimana deload (torna a 2 serie)."};
+  const n={1:"Fase di rientro: 2 serie, RIR 4-5. Non cercare il cedimento.",2:"MAV reale: 3 serie, RIR 2-3. Se DOMS oltre 48h, resta al blocco 1.",3:"Intensità: 3 serie, RIR 1-2. Dove cambia il manubrio si riparte con meno ripetizioni.",4:"Volume pieno: 4 serie, myo-rep sugli isolamenti dove la scheda li scrive. Poi la settimana 9 è lo scarico: torna al Blocco 1."};
   document.getElementById('blkNote').textContent=n[S.block];
+  let rotto=false; try{rotto=!!localStorage.getItem(ROTTO);}catch(e){}
+  document.getElementById('ioRotto').innerHTML=rotto?'<div style="display:flex;gap:8px;margin-top:8px"><button class="btn btn-danger btn-sm" onclick="copiaRotto()">Copia i dati illeggibili</button><button class="btn btn-ghost btn-sm" onclick="buttaRotto()">Butta</button></div>':'';
+  document.getElementById('versione').textContent='Versione '+VERSIONE;
   aggiornaOrigine();
 }
 
-function setBlock(n){S.block=n;normalizzaExBLK();save();aggiornaLogBLK();renderSettings();buildTopTabs();renderDashboard();renderSchedaContent();}
+// ── Altezza e peso ──────────────────────────────────────────────────────
+let CORPO_TUTTI=false;
+const conVirgola=n=>String(n).replace('.',',');
+function pesiSegnati(){return Object.keys(S.corpo.pesi).filter(k=>S.corpo.pesi[k]!=null).sort().reverse().map(k=>({k,kg:S.corpo.pesi[k]}));}
+function renderCorpo(){
+  const l=pesiSegnati();
+  document.getElementById('cfgAltezza').value=S.corpo.altezza?conVirgola(S.corpo.altezza):'';
+  document.getElementById('cfgPeso').value=l.length?conVirgola(l[0].kg):'';
+  const riga=(x,i)=>{
+    const [a,m,g]=x.k.split('-').map(Number), p=l[i+1], d=p?Math.round((x.kg-p.kg)*10)/10:0;
+    return `<div class="hist-item" style="display:flex;align-items:center;gap:10px;font-size:13px"><span style="flex:1;color:var(--muted)">${esc(dataBreve(new Date(a,m-1,g)))}</span>${d?`<span style="font-size:11px;color:var(--muted)">${d>0?'+':'-'}${conVirgola(Math.abs(d))}</span>`:''}<strong>${conVirgola(x.kg)} kg</strong><button class="btn btn-ghost btn-sm" aria-label="Togli questo peso" onclick="togliPeso('${x.k}')">✕</button></div>`;
+  };
+  document.getElementById('corpoLista').innerHTML=(CORPO_TUTTI?l:l.slice(0,5)).map(riga).join('')+
+    (l.length>5?`<button class="btn btn-ghost btn-sm btn-full" style="margin-top:8px" onclick="CORPO_TUTTI=!CORPO_TUTTI;renderCorpo()">${CORPO_TUTTI?'Mostra solo gli ultimi 5':'Mostra tutti ('+l.length+')'}</button>`:'');
+}
+function corpoStato(t,male){const e=document.getElementById('corpoStato');e.textContent=t;e.style.color=male?'var(--orange)':'var(--green)';}
+function salvaCorpo(){
+  const ha=document.getElementById('cfgAltezza').value.trim(), pe=document.getElementById('cfgPeso').value.trim();
+  const h=numeroIn(ha,100,230), p=numeroIn(pe,30,250), l=pesiSegnati();
+  if(ha&&!h){corpoStato("Altezza non salvata: scrivila in cm, fra 100 e 230",true);return;}
+  if(pe&&!p){corpoStato('Peso non salvato: scrivilo in kg, fra 30 e 250',true);return;}
+  if(!h&&!p&&!S.corpo.altezza){corpoStato("Scrivi l'altezza o il peso",true);return;}
+  if((h||0)!==(S.corpo.altezza||0)){if(h)S.corpo.altezza=h;else delete S.corpo.altezza;S.corpo.mod=Date.now();}
+  // Una riga per ogni giorno in cui il peso cambia; due pesi lo stesso giorno: vale l'ultimo.
+  if(p&&(!l.length||l[0].kg!==p)){const k=chiaveGiorno(new Date());S.corpo.pesi[k]=p;S.corpo.modPesi[k]=Date.now();}
+  const ok=save(); renderCorpo();
+  corpoStato(ok?'✓ Salvato su questo telefono':'⚠️ NON salvato: il telefono non sta salvando',!ok);
+}
+function togliPeso(k){
+  chiedi('Togliere il peso di '+k.split('-').reverse().join('/')+'?',[{k:'si',t:'Togli',cls:'btn-danger'},{k:'',t:'Annulla'}]).then(r=>{
+    if(r!=='si') return;
+    S.corpo.pesi[k]=null; S.corpo.modPesi[k]=Date.now();
+    if(!save()) toast('⚠️ NON salvato: vai in Setup → Esporta');
+    renderCorpo();
+  });
+}
+
+function setBlock(n){S.block=n;segnaMod('block');normalizzaExBLK();save();aggiornaLogBLK();renderSettings();buildTopTabs();renderDashboard();renderSchedaContent();}
 // min e max dei campi non bastano: "Settimana -3" o 40 passavano.
 const entro=(v,a,b,d)=>{v=parseInt(v);return v>=a&&v<=b?v:d;};
 function saveCfg(){
-  const w=entro(document.getElementById('cfgWeek').value,1,9,S.week);
-  // Da qui la settimana riparte a contare da sola, un lunedi' alla volta.
-  if(w!==S.week){const l=lunediDi(Date.now());l.setDate(l.getDate()-7*(w-1));S.inizio=chiaveGiorno(l);settimanaOra();sistemaSessioni();}
-  S.target=entro(document.getElementById('cfgTarget').value,1,8,S.target);save();renderSettings();renderDashboard();}
+  const t=entro(document.getElementById('cfgTarget').value,1,8,S.target);
+  if(t!==S.target){S.target=t;segnaMod('target');save();}
+  renderSettings();renderDashboard();}
+// La data scelta, riportata al suo lunedi'.
+function inizioScelto(){
+  const v=document.getElementById('cfgInizio').value; if(!dataValida(v)) return null;
+  const [a,m,g]=v.split('-').map(Number); return lunediDi(new Date(a,m-1,g));
+}
+function mostraInizio(){
+  const l=inizioScelto(), e=document.getElementById('cfgSett'), b=document.getElementById('cfgInizioBtn');
+  const nuovo=l&&chiaveGiorno(l)!==S.inizio;
+  b.disabled=!nuovo; b.style.opacity=nuovo?1:.4;
+  if(!l){e.textContent='Scegli una data.';return;}
+  const g=(x,da)=>{const n=x.getDate(),m=x.toLocaleDateString('it-IT',{month:'long'});return da+(n===8||n===11?"l'"+n:' '+(n===1?'1°':n))+' '+m;};
+  const sett=i=>{const a=new Date(l),z=new Date(l);a.setDate(a.getDate()+7*(i-1));z.setDate(z.getDate()+7*i-1);return 'settimana '+i+' '+g(a,'dal')+' '+g(z,'al');};
+  const dom=v=>v.charAt(0).toUpperCase()+v.slice(1);
+  e.textContent=(nuovo&&document.getElementById('cfgInizio').value!==chiaveGiorno(l)?'Si parte dal lunedì di quella settimana. ':'')+dom(sett(1))+', '+sett(2)+', scarico '+sett(9).replace('settimana 9 ','')+'. '+
+    (nuovo?'Premi Imposta per confermare.':S.week?'Adesso sei alla settimana '+S.week+', avanza da sola ogni lunedì.':giorniA(l)>0?'Non è ancora cominciato.':'Questo mesociclo è finito.');
+}
+async function salvaInizio(){
+  const l=inizioScelto(); if(!l) return;
+  const k=chiaveGiorno(l), prima=S.inizio; if(k===prima) return;
+  // Una data sbagliata rinumerava lo storico senza dirlo.
+  const da=inizioMeso().getTime(), a=l.getTime();
+  // Spostandolo avanti, le sedute fatte fra il vecchio inizio e il nuovo sono
+  // del mesociclo di prima, oppure la data era sbagliata: lo sai solo tu.
+  const mezzo=S.sessions.filter(s=>s.ts>=da&&s.ts<a&&s.week&&!('weekPrima' in s));
+  let fuori=false;
+  if(mezzo.length&&(a-da)/864e5<62){
+    const r=await chiedi((mezzo.length===1?"C'e' 1 sessione":'Ci sono '+mezzo.length+' sessioni')+' fra il vecchio inizio e quello nuovo.',
+      [{k:'nuovo',t:'Comincio un mesociclo nuovo: lasciale come sono',cls:'btn-accent'},{k:'errore',t:'La data era sbagliata: mettile fuori mesociclo'},{k:'',t:'Annulla'}]);
+    if(!r){renderSettings();return;}
+    fuori=r==='errore';
+  }
+  S.inizio=k; const n=S.sessions.filter(s=>s.ts>=a&&s.week!==settimanaDi(s.ts)).length; S.inizio=prima;
+  if(n){
+    const r=await chiedi('Con questo inizio '+(n===1?'cambia settimana 1 sessione già registrata':'cambiano settimana '+n+' sessioni già registrate')+'. Continuo?',[{k:'si',t:'Sì, cambia',cls:'btn-accent'},{k:'',t:'Annulla'}]);
+    if(r!=='si'){renderSettings();return;}
+  }
+  // La settimana di un mesociclo precedente si tiene da parte: rimettendo la
+  // data giusta torna quella.
+  S.sessions.forEach(s=>{
+    if(s.ts>=a&&s.ts<da&&!('weekPrima' in s)) s.weekPrima=s.week||null;
+    else if(s.ts<a&&'weekPrima' in s){s.week=s.weekPrima;delete s.weekPrima;}
+  });
+  if(fuori) mezzo.forEach(s=>{s.week=null;});
+  S.inizio=k; segnaMod('inizio'); settimanaOra(); sistemaSessioni();
+  toast(save()?'Inizio del mesociclo impostato ✓':'⚠️ NON salvato: vai in Setup → Esporta');
+  renderSettings(); renderDashboard();
+}
 function ioStatus(msg,col){const e=document.getElementById('ioStatus');if(!e)return;e.textContent=msg;e.style.color=col||'var(--muted)';}
 
 // Il backup e' sempre lo stato intero: sessioni, blocco, settimana, target
 // e le eccezioni BLK per esercizio.
 function backupJSON(){
-  return JSON.stringify({v:1,block:S.block,week:S.week,inizio:S.inizio,target:S.target,exBLK:S.exBLK||{},deleted:S.deleted||[],days:S.days||{},sessions:S.sessions});
+  return JSON.stringify({v:2,quando:Date.now(),mod:S.mod,block:S.block,week:S.week,inizio:S.inizio,target:S.target,exBLK:S.exBLK||{},deleted:S.deleted||[],days:S.days||{},corpo:S.corpo,sessions:S.sessions});
 }
 
 function copiato(){try{localStorage.removeItem('tls3_dacopiare');}catch(e){}aggiornaOrigine();}
-function copiaData(){
-  const testo=backupJSON();
+function copiaData(){copiaTesto(backupJSON(),S.sessions.length+' sessioni copiate negli appunti',copiato);}
+function copiaTesto(testo,detto,fatto){
   const box=document.getElementById('ioBox');
   box.value=testo;
   const aMano=()=>{box.focus();box.select();ioStatus("Appunti non disponibili: il testo e' selezionato, copialo a mano","var(--orange)");};
@@ -1926,17 +2317,17 @@ function copiaData(){
   // strada moderna, poi execCommand, poi la selezione a mano.
   if(navigator.clipboard&&navigator.clipboard.writeText){
     navigator.clipboard.writeText(testo)
-      .then(()=>{ioStatus('✓ '+S.sessions.length+' sessioni copiate negli appunti','var(--green)');toast('Copiato ✓');copiato();})
-      .catch(()=>{if(!copiaVecchioStile(box))aMano();});
-  } else if(!copiaVecchioStile(box)) { aMano(); }
+      .then(()=>{ioStatus('✓ '+detto,'var(--green)');toast('Copiato ✓');fatto();})
+      .catch(()=>{if(!copiaVecchioStile(box,detto,fatto))aMano();});
+  } else if(!copiaVecchioStile(box,detto,fatto)) { aMano(); }
 }
 
-function copiaVecchioStile(box){
+function copiaVecchioStile(box,detto,fatto){
   try{
     box.focus(); box.select(); box.setSelectionRange(0,box.value.length);
     if(document.execCommand&&document.execCommand('copy')){
-      ioStatus('✓ '+S.sessions.length+' sessioni copiate negli appunti','var(--green)');
-      toast('Copiato ✓'); copiato(); return true;
+      ioStatus('✓ '+detto,'var(--green)');
+      toast('Copiato ✓'); fatto(); return true;
     }
   }catch(e){}
   return false;
@@ -1967,7 +2358,9 @@ function importData(){
   let d;
   try{d=JSON.parse(raw);}catch(e){ioStatus('✗ Testo non valido: non sembra un backup','var(--red)');return;}
   if(!d||!Array.isArray(d.sessions)){ioStatus('✗ Backup senza sessioni','var(--red)');return;}
-  chiedi("Unire il backup ("+d.sessions.length+" sessioni) a quelle gia' presenti ("+S.sessions.length+")?",
+  const quante=d.sessions.length; d.sessions=pulisci(d.sessions);
+  const rotte=quante-d.sessions.length;
+  chiedi("Unire il backup ("+d.sessions.length+" sessioni) a quelle gia' presenti ("+S.sessions.length+")?"+(rotte?"\n\n⚠️ "+rotte+" nel backup non si leggono e restano fuori.":''),
     [{k:'si',t:'Unisci',cls:'btn-accent'},{k:'',t:'Annulla'}]).then(r=>{if(r==='si')unisciBackup(d);});
 }
 function unisciBackup(d){
@@ -1980,13 +2373,14 @@ function unisciBackup(d){
   // li' il confronto si fa con l'app, non col telefono. Senza, bastava
   // registrare una sessione prima di Importa per perdere il resto.
   const suSeed=ultima(d.sessions)>=ultima(SEED.sessions);
-  const prende=['block','inizio','target','exBLK'].reduce((o,k)=>{
-    o[k]=recente||(suSeed&&JSON.stringify(S[k])===JSON.stringify(SEED[k]));return o;},{});
-  if(prende.block&&Number.isInteger(d.block)&&d.block>=1&&d.block<=4)S.block=d.block;
-  if(prende.inizio&&Number.isInteger(d.week)&&d.week>=1&&d.week<=9)S.week=d.week;
-  if(prende.inizio&&dataValida(d.inizio))S.inizio=d.inizio;
-  if(prende.target&&Number.isInteger(d.target)&&d.target>=1&&d.target<=8)S.target=d.target;
-  if(prende.exBLK&&d.exBLK&&typeof d.exBLK==='object')S.exBLK=d.exBLK;
+  // Se una delle due parti sa quando ha cambiato, vince la piu' recente: un
+  // backup senza sessioni nuove riportava indietro blocco e inizio.
+  IMPOSTAZIONI.forEach(k=>{
+    const a=quandoMod(d,k), b=quandoMod(S,k);
+    const prende=a||b?a>b:recente||(suSeed&&JSON.stringify(S[k])===JSON.stringify(SEED[k]));
+    if(!prende||!valida(k,d[k])) return;
+    S[k]=d[k]; if(a) S.mod[k]=a;
+  });
   normalizzaExBLK();
   // A parita' di data vince il telefono, come all'avvio: un backup vecchio
   // rimetteva un riposo tolto.
@@ -1995,7 +2389,7 @@ function unisciBackup(d){
   // passando da Documents all'app sulla Home si perdevano le note aggiunte
   // dopo alle sessioni e ai giorni gia' incisi.
   const bkDays=giorniValidi(d.days);
-  S.days=Object.assign({},bkDays,giorniValidi(S.days));
+  S.days=unisciGiorni(giorniValidi(S.days),bkDays);
   if(suSeed) Object.keys(bkDays).forEach(k=>{
     if(SEED.days[k]&&JSON.stringify(SEED.days[k])===JSON.stringify(S.days[k]))S.days[k]=bkDays[k];
   });
@@ -2009,28 +2403,30 @@ function unisciBackup(d){
   const m=new Map();
   d.sessions.forEach(s=>{if(s&&s.id!=null)m.set(s.id,s)});
   // Settimana e nomi si ricalcolano da soli: non contano come modifiche.
-  const firma=s=>JSON.stringify([s.notes||'',s.rating,(s.exercises||[]).map(e=>[e.id,e.blk,e.series,e.note||''])]);
+  const firma=s=>JSON.stringify([s.ts,s.notes||'',s.rating,(s.exercises||[]).map(e=>[e.id,e.blk,e.series,e.note||''])]);
   const incisa=new Map(SEED.sessions.filter(s=>s&&s.id!=null).map(s=>[s.id,firma(s)]));
-  S.sessions.forEach(s=>{if(s&&s.id!=null&&!(suSeed&&m.has(s.id)&&incisa.get(s.id)===firma(s)))m.set(s.id,s)});
+  S.sessions.forEach(s=>{if(!(suSeed&&m.has(s.id)&&incisa.get(s.id)===firma(s)))m.set(s.id,m.has(s.id)?piuNuova(s,m.get(s.id)):s)});
   S.sessions=[...m.values()].filter(s=>!del.has(s.id)).sort((a,b)=>a.ts-b.ts);
+  S.corpo=unisciCorpo(S.corpo,d.corpo);
   sistemaSessioni();
-  save(); buildTopTabs(); renderSettings(); renderDashboard(); buildProgSelect(); aggiornaLogBLK();
+  const ok=save(); buildTopTabs(); renderSettings(); renderCorpo(); renderDashboard(); buildProgSelect(); aggiornaLogBLK();
+  if(!ok){toast('⚠️ Backup letto ma NON salvato');return;}
   ioStatus('✓ '+S.sessions.length+' sessioni in totale ('+(S.sessions.length-prima)+' nuove dal backup)','var(--green)');
   toast('Backup importato');
 }
 function clearData(){
-  const daFile=SEED_N;
+  const daFile=SEED_N, giorniIncisi=Object.values(SEED.days||{}).filter(g=>g&&g.tipo).length;
   const msg=daFile
-    ? "Cancellare i log e i giorni segnati di questo dispositivo?\n\nLe "+daFile+" sessioni incise nel file torneranno comunque alla prossima apertura: quelle si tolgono dal PC."
-    : 'Cancellare tutti i log e i giorni segnati di questo dispositivo?';
+    ? "Cancellare i log e i giorni segnati di questo dispositivo?\n\nLe "+daFile+" sessioni"+(giorniIncisi?" e i "+giorniIncisi+" giorni segnati":'')+" incisi nell'app tornano alla prossima apertura: quelli si tolgono dal PC. Altezza e peso restano."
+    : 'Cancellare tutti i log e i giorni segnati di questo dispositivo? Altezza e peso restano.';
   chiedi(msg,[{k:'si',t:'🗑 Cancella',cls:'btn-danger'},{k:'',t:'Annulla'}]).then(r=>{if(r==='si')cancellaLog();});
 }
 function cancellaLog(){
   // I segni tolti ({tipo:""}) restano: senza, un riposo inciso nel file
   // che avevi tolto tornava alla riapertura.
   const tolti={}; Object.keys(S.days||{}).forEach(k=>{if(S.days[k]&&!S.days[k].tipo)tolti[k]=S.days[k];});
-  S.sessions=[]; S.days=tolti; save(); renderDashboard(); renderSettings(); buildProgSelect();
-  toast('Log cancellati');
+  S.sessions=[]; S.days=tolti; buttaBozza(); lsGo(1); const ok=save(); renderDashboard(); renderSettings(); buildProgSelect();
+  toast(ok?'Log cancellati':'⚠️ Cancellati solo a schermo: il telefono non salva');
 }
 let TOAST_T=null;
 function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(TOAST_T);TOAST_T=setTimeout(()=>t.classList.remove('show'),2200);}
@@ -2074,7 +2470,28 @@ document.addEventListener('click',ev=>{
 // Senza un ascoltatore touchstart, Safari su iOS non applica :active.
 document.addEventListener('touchstart',()=>{},{passive:true});
 
+// Sull'iPhone l'app resta aperta per giorni: tornandoci il lunedi' mostrava
+// ancora la domenica. Si ridisegna quando il giorno e' cambiato.
+function risveglia(){
+  if(document.hidden||GIORNO_VISTO===chiaveGiorno(new Date())) return;
+  HOME_WK=0; DAY_SEL=null; ACT_SCELTA=null;
+  renderDashboard();
+  const c=document.activeElement;
+  if(!(c&&/^(INPUT|TEXTAREA)$/.test(c.tagName))) renderSettings();
+  document.getElementById('lsData').max=chiaveGiorno(new Date());
+}
+['visibilitychange','focus','pageshow'].forEach(e=>(e==='visibilitychange'?document:window).addEventListener(e,risveglia));
+setInterval(risveglia,60000);
+// Ogni tasto nel Log aggiorna la bozza; anche quando l'app va in sottofondo.
+document.getElementById('page-log').addEventListener('input',ev=>{
+  if(ev.target.id==='lsData'&&ev.target.value){LS.giorno=ev.target.value;LS.scelto=true;}
+  salvaBozza();
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)salvaBozza();});
+
 init();
+// Chiede al telefono di non buttare via i dati se manca spazio.
+if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{});
 window.__initOk=true;   // la rete di sicurezza nell'head aspetta questa riga
 
 // Sul sito: tiene una copia dell'app sul telefono, cosi' si apre senza rete.

@@ -786,3 +786,23 @@ confronto fra i giorni no.
 
 Tutti i giorni della parte alta hanno 6 o 7 esercizi piu' il riscaldamento
 e stanno fra 33' e 37' al BLK1.
+
+---
+
+## 19. Controllo delle schede (24 dicembre 2026)
+
+Nessun peso fuori kit. Quattro BLK3 salivano di peso senza calare di
+ripetizioni, e il pullover della Singolo restava fermo dal BLK2.
+
+| Esercizio | Scheda | Prima | Ora |
+|---|---|---|---|
+| Alzate laterali, lun. mat. e gio. pom. | Doppio | BLK3 3×15 10kg | **3×10 10kg** |
+| Croci inverse, gio. mat. | Doppio | BLK3 3×15 10kg | **3×10 10kg** |
+| French Press seduto, giovedi' | Singolo | BLK3 3×12 16kg | **3×10 16kg** |
+| Pullover, martedi' | Singolo | BLK3 e BLK4 3×12 16kg | **3×15 16kg, 4×10 25kg** |
+
+- **Plank + Crunch** (venerdi' Singolo) sono due esercizi: secondi e
+  ripetizioni finivano sommati
+- **CrossFit e TacFit**: titoli e note non dicono piu' numeri validi per un
+  BLK solo. AMRAP, EMOM, for time e warm-up si registrano con una riga sola
+- **Scarico**: settimana 9, al Blocco 1
