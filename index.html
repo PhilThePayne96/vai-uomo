@@ -83,6 +83,7 @@ window.tema=(function(){
   --k1:#1FA35F;--k2:#3B7BF0;--k3:#D9A21B;--k4:#E5383B;
   --kt1:#7FDCA6;--kt2:#A3C4FF;--kt3:#FFD46B;--kt4:#FFA3A0;
   --kb1:#15301F;--kb2:#182B4E;--kb3:#3A2D0E;--kb4:#43191A;
+  --discoink:#0B0706;   /* scritte sopra un disco pieno */
   --ferro:#C9CED8;--ferro2:#7D8493;
   --r:16px;--font:Outfit,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--num:'Barlow Condensed',Outfit,-apple-system,sans-serif;
   color-scheme:dark;
@@ -247,7 +248,7 @@ label{font-size:13px;color:var(--muted);margin-bottom:4px;display:block;font-wei
 .blk-tasti.lunghi{grid-template-columns:1fr}
 .ex-row-blk{min-height:48px;min-width:0;padding:6px 11px;border:0;border-radius:12px;background:var(--bg3);color:var(--text2);font:600 14.5px/1.25 var(--font);text-align:left;cursor:pointer}
 .ex-row-blk small{display:block;font-size:13px;font-weight:700}
-.ex-row-blk.on{color:var(--accink);font-weight:700}
+.ex-row-blk.on{color:var(--discoink);font-weight:700}
 .ex-row-blk.on small{color:inherit}
 
 /* LOG */
@@ -1003,7 +1004,7 @@ const EX_SCHEDE = (()=>{
 // mod: quando hai cambiato blocco, target, inizio, eccezioni. Fra telefono,
 // backup e PC vince il cambio piu' recente.
 let S={block:1,week:1,target:4,inizio:'',sessions:[],exBLK:{},deleted:[],days:{},mod:{},corpo:{}};
-const VERSIONE='2026-12-24.18';   // la aggiorna  node controlla.js --versione
+const VERSIONE='2026-12-24.19';   // la aggiorna  node controlla.js --versione
 const IMPOSTAZIONI=['block','target','inizio','exBLK'];
 const LIM={block:[1,4],target:[1,8]};
 function valida(k,v){return LIM[k]?Number.isInteger(v)&&v>=LIM[k][0]&&v<=LIM[k][1]:k==='inizio'?dataValida(v):!!v&&typeof v==='object'&&!Array.isArray(v);}
@@ -1542,7 +1543,8 @@ function normalizzaExBLK(){
 // vedeva e non si toglieva.
 function aggiornaEccezioni(){
   const el=document.getElementById('blkEcc'); if(!el) return;
-  const n=Object.keys((S.exBLK&&S.exBLK[exKey()])||{}).length;
+  // Conta solo gli esercizi che nella scheda ci sono ancora.
+  const n=Object.keys((S.exBLK&&S.exBLK[exKey()])||{}).filter(id=>document.getElementById('exrow_'+id)).length;
   el.innerHTML=n?`<div class="avviso"><span>${n} ${n===1?'esercizio segue':'esercizi seguono'} un altro BLK</span>
     <button class="btn btn-ghost btn-sm" onclick="riallineaBLK()">Riporta tutti al Blocco ${S.block}</button></div>`:
     '<div class="t2" style="margin-top:10px">Tocca un BLK per cambiarlo solo a quell\'esercizio.</div>';
@@ -1568,6 +1570,7 @@ function notaGiorno(n){
 // I giorni e le note partono chiusi. Quello che apri resta aperto se la pagina si
 // ridisegna, ma solo per la scheda che stai guardando: cambiandola si riparte.
 let lastSchedaKey='';
+// "nota" davanti: il mercoledì del CrossFit e il suo esercizio hanno la stessa sigla.
 const APERTI=new Set();
 function renderSchedaContent(){
   const subs=SCHEDE[curTopTab].subs;
@@ -1595,7 +1598,7 @@ function renderSchedaContent(){
   aggiornaEccezioni();
 }
 function rigaScheda(ex){
-  const b=getExBLK(ex.id), blk=Object.entries(ex.blk||{}), nota=APERTI.has(ex.id);
+  const b=getExBLK(ex.id), blk=Object.entries(ex.blk||{}), nota=APERTI.has('nota '+ex.id);
   return `<div class="ex-row" id="exrow_${ex.id}">
     <div class="t1">${esc(nomeEs(ex.name))}</div>
     <div class="ex-row-ora" style="color:var(--kt${b})">${esc((ex.blk||{})[b]||'')}</div>
@@ -1618,7 +1621,7 @@ function linkVid(ex){
 
 function apriChiudi(tasto,k){const su=!APERTI.has(k);APERTI[su?'add':'delete'](k);tasto.setAttribute('aria-expanded',su);return su;}
 function toggleDay(hdr,k){hdr.nextElementSibling.classList.toggle('open',apriChiudi(hdr,k));}
-function toggleNote(btn,id){btn.parentElement.nextElementSibling.hidden=!apriChiudi(btn,id);}
+function toggleNote(btn,id){btn.parentElement.nextElementSibling.hidden=!apriChiudi(btn,'nota '+id);}
 
 // ══════════════════════════════════════════════════════════
 //  LOG
