@@ -78,7 +78,7 @@ Le altre proposte del 24 dicembre 2026 sono applicate: numeri in
 
 ## Da provare su un iPhone vero
 
-- **Icona nuova** (disco "VAI UOMO" su petrolio): va aggiunta di nuovo alla Home.
+- **Icona nuova** (disco "VAI UOMO VA!" su petrolio): va aggiunta di nuovo alla Home.
   Prima Copia dalla vecchia, poi si aggiunge la nuova da Safari, Importa, si
   controlla che le sessioni ci siano, e solo dopo si toglie la vecchia
 - Tema chiaro: la fascia dell'orologio in alto resta nera, vedere se stona
