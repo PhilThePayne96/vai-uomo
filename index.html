@@ -77,6 +77,9 @@ window.tema=(function(){
   --border:#383129;--text:#F9F3EA;--text2:#D9CFC1;--muted:#B5AA9C;
   /* accent riempie (sopra ci va accink), forte e' lo stesso oro per scritte e segni */
   --accent:#FFC21F;--accink:#211703;--forte:#FFC21F;--tinta:#2E2510;--warm:#80683A;--spento:#6F6559;
+  /* Le barre dei grafici: allenamento e warm-up, poi gli stessi due in grigio per i
+     giorni di contorno. Almeno 3 a 1 sul riquadro: sul bianco l'oro pieno faceva 1,6 */
+  --barra:#FFC21F;--barraw:#80683A;--contorno:#8F8375;--contornow:#5E554B;
   --orange:#FF9A5C;--green:#4FD69C;--red:#FF8A84;
   /* I quattro blocchi hanno i colori dei bumper da gara: 10, 20, 15 e 25 kg.
      k il disco, kt la scritta, kb lo sfondo tenue */
@@ -92,6 +95,7 @@ window.tema=(function(){
   --bg:#F5EFE4;--bg2:#fff;--bg3:#EFE5D3;--bg4:#E2D7C6;
   --border:#E2D7C6;--text:#211C18;--text2:#463E36;--muted:#6B6258;
   --forte:#855B00;--tinta:#FFF3D0;--warm:#B39C6B;--spento:#CDBFA8;
+  --barra:#BF8300;--barraw:#5E4310;--contorno:#9A8E7C;--contornow:#6B6258;
   --orange:#A8480C;--green:#0B7A55;--red:#B3202A;
   --kt1:#0A6638;--kt2:#1D4CB0;--kt3:#765200;--kt4:#A81B25;
   --kb1:#D8F1E2;--kb2:#DCE7FF;--kb3:#FFEDBD;--kb4:#FFDEDC;
@@ -189,7 +193,7 @@ label{font-size:13px;color:var(--muted);margin-bottom:4px;display:block;font-wei
 .stat-lbl{font-size:12.5px;color:var(--muted);margin-top:3px}
 .stat-row.righe{gap:0;margin:16px 0 20px}
 .righe .stat-card{background:none;border:0;border-left:1px solid var(--border);border-radius:0;padding:1px 4px 1px 14px;text-align:left}
-.righe .stat-card:first-child{border-left:0;padding-left:2px}
+.righe .stat-card:nth-child(3n+1){border-left:0;padding-left:2px}
 .wk-nav{display:flex;align-items:center;gap:8px;margin:18px 0 10px}
 .wk-nav h3{flex:1;margin:0;text-align:center;font-size:15px;color:var(--text)}
 .wk-btn{background:var(--bg3);border:0;color:var(--text);border-radius:50%;width:44px;height:44px;font:600 22px/1 var(--font);cursor:pointer}
@@ -324,35 +328,46 @@ label{font-size:13px;color:var(--muted);margin-bottom:4px;display:block;font-wei
 .hist-item:last-child{border-bottom:none}
 
 /* STATISTICHE */
-.st-tipi{display:flex;gap:6px;margin-bottom:12px}
-.sub-tab{border-radius:16px;border:1px solid var(--border);background:var(--bg3);color:var(--muted);font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
-.sub-tab.active{background:var(--tinta);color:var(--forte);border-color:var(--forte)}
-.st-tipi .sub-tab{flex:1;padding:8px 2px;text-align:center;font-family:var(--font)}
-#page-stats .wk-nav h3{color:var(--text);font-size:13px;text-transform:none;letter-spacing:0}
-#stNext:disabled{opacity:.3;cursor:default}
-.st-num{font-family:var(--font);color:var(--text);cursor:pointer;min-width:0;padding:12px 3px}
-.st-num .stat-num{font-size:28px}
-.st-num.on{border-color:var(--forte)}
-.st-vol{display:block;width:100%;text-align:left;padding:14px 16px;margin-bottom:8px}
-.st-vol .stat-num{font-size:46px}
-.st-var{font-size:11px;color:var(--muted);margin-top:3px}
+#stTipi button{flex:1 0 auto;padding:0 6px}
+#page-stats .wk-nav{margin:12px 0 14px}
+#page-stats .wk-nav h3{font-size:17px;line-height:1.25;text-wrap:balance}
+.tondo:disabled{opacity:.35;cursor:default}
+/* Il numero che il grafico sta mostrando ha la riga d'oro sotto il nome. */
+.st-num{font-family:var(--font);color:var(--text);cursor:pointer;min-width:0}
+.st-num .stat-num{font-size:32px}
+.st-num .stat-lbl{display:inline-block;font-size:13.5px;padding-bottom:3px;border-bottom:2px solid transparent}
+.st-num.on .stat-lbl{color:var(--text);font-weight:600;border-color:var(--forte)}
+.st-var{font-size:13.5px;line-height:1.45;color:var(--muted)}
 .st-var:empty{display:none}
-.st-riga{font-size:13px;line-height:1.5;padding:7px 0;border-bottom:1px solid var(--border)}
-.st-riga:last-child{border-bottom:none}
-.st-riga span{color:var(--muted)}
-.st-es{display:flex;justify-content:space-between;gap:12px;font-size:12px;line-height:1.4;padding:6px 0;border-bottom:1px solid var(--border)}
-.st-es:last-child{border-bottom:none}
-.st-es span{color:var(--muted)}
-.st-es b{white-space:nowrap}
-.st-gr{display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-top:12px;padding-bottom:4px;color:var(--forte)}
-.st-gr:first-child{margin-top:0}
-.st-letto{display:flex;align-items:center;gap:8px;min-height:72px;margin-top:8px;padding:8px 10px;background:var(--bg3);border-radius:8px;font-size:12px;line-height:1.45;color:var(--muted)}
-@media(max-width:350px){.st-letto{min-height:90px}}
+.st-vol{display:block;width:100%;padding:0;border:0;background:none;text-align:left}
+.st-vol .stat-num{font-size:clamp(58px,19vw,76px);line-height:.95;white-space:nowrap;margin:2px 0 7px}
+.st-vol .stat-num small{font:600 17px var(--font);color:var(--muted)}
+.st-vol .stat-lbl{font-size:14px;margin:0}
+.st-vol .st-var{color:var(--text2)}
+.st-vol [data-v]{color:var(--text);font-size:15px;font-weight:700;margin-top:7px}
+#stContro{margin-bottom:14px}
+#page-stats .righe{row-gap:18px;margin:18px 0 16px}
+#stGrafico{padding:15px 14px 12px;scroll-margin:10px}
+.st-legge{display:flex;gap:14px;min-height:1.45em;margin-top:2px}
+.st-legge i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px}
+.st-letto{display:flex;align-items:center;gap:10px;min-height:80px;margin-top:9px;padding:9px 12px;background:var(--bg3);border-radius:12px;font-size:13.5px;line-height:1.45;color:var(--text2)}
+@media(max-width:350px){.st-letto{min-height:99px}}
 .st-letto>div{flex:1;min-width:0}
-.st-letto strong{color:var(--text);font-size:13px}
-#stGrafico svg text{font:700 12px var(--num)}
+.st-letto strong{color:var(--text);font-size:14px}
+.st-letto .btn{background:var(--bg4)}
+#stGrafico svg text{font:700 13px var(--num)}
 #stGrafico svg{cursor:pointer;-webkit-user-select:none;user-select:none}
-.st-leg{display:inline-block;width:9px;height:9px;border-radius:2px;margin:0 5px 0 0}
+#stDettBtn{justify-content:space-between;margin-bottom:12px}
+#stDettBtn .ico{transform:rotate(90deg)}
+#stDettBtn[aria-expanded=true] .ico{transform:rotate(-90deg)}
+.st-gr{display:flex;justify-content:space-between;gap:12px;font:700 22px/1.2 var(--num);margin-top:20px;padding-bottom:6px}
+.st-gr:first-child{margin-top:0}
+.st-es{display:flex;justify-content:space-between;gap:12px;font-size:15px;font-weight:600;line-height:1.4;padding:10px 0;border-top:1px solid var(--border)}
+.st-es span{font-size:13.5px;font-weight:400;color:var(--muted)}
+.st-es b{font-weight:700;white-space:nowrap}
+.st-riga{padding:11px 0;border-bottom:1px solid var(--border)}
+.st-riga:last-child{border-bottom:none}
+.st-riga .t2 strong{color:var(--text)}
 
 /* SETTINGS */
 .seg{display:flex;gap:4px;background:var(--bg3);border-radius:14px;padding:4px}
@@ -536,12 +551,12 @@ label{font-size:13px;color:var(--muted);margin-bottom:4px;display:block;font-wei
 
 <!-- STATISTICHE -->
 <div id="page-stats" class="page">
-  <h1 style="margin-bottom:16px">Statistiche</h1>
-  <div class="st-tipi" id="stTipi"></div>
+  <h1 style="margin-bottom:12px">Statistiche</h1>
+  <div class="seg" id="stTipi" role="group" aria-label="Periodo"></div>
   <div class="wk-nav">
-    <button class="wk-btn" onclick="cambiaPeriodo(-1)" aria-label="Periodo precedente">‹</button>
+    <button class="tondo" onclick="cambiaPeriodo(-1)" aria-label="Periodo precedente"><svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
     <h3 id="stTitolo"></h3>
-    <button class="wk-btn" id="stNext" onclick="cambiaPeriodo(1)" aria-label="Periodo successivo">›</button>
+    <button class="tondo" id="stNext" onclick="cambiaPeriodo(1)" aria-label="Periodo successivo"><svg class="ico" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
   </div>
   <div id="stCorpo"></div>
 </div>
@@ -1004,7 +1019,7 @@ const EX_SCHEDE = (()=>{
 // mod: quando hai cambiato blocco, target, inizio, eccezioni. Fra telefono,
 // backup e PC vince il cambio piu' recente.
 let S={block:1,week:1,target:4,inizio:'',sessions:[],exBLK:{},deleted:[],days:{},mod:{},corpo:{}};
-const VERSIONE='2026-12-24.19';   // la aggiorna  node controlla.js --versione
+const VERSIONE='2026-12-24.20';   // la aggiorna  node controlla.js --versione
 const IMPOSTAZIONI=['block','target','inizio','exBLK'];
 const LIM={block:[1,4],target:[1,8]};
 function valida(k,v){return LIM[k]?Number.isInteger(v)&&v>=LIM[k][0]&&v<=LIM[k][1]:k==='inizio'?dataValida(v):!!v&&typeof v==='object'&&!Array.isArray(v);}
@@ -2678,7 +2693,14 @@ function scegliTipo(t){
   }
   ST_MEMO=ST_GIORNO; ST_TIPO=t; ST_SEL=null; renderStats();
 }
-function scegliVoce(k){ST_VOCE=k;renderStats();}
+// Il grafico sta sopra i numeri: se toccandone uno le barre non si vedono, la
+// pagina si sposta del minimo che basta.
+function scegliVoce(k){
+  ST_VOCE=k; renderStats();
+  const g=document.getElementById('stGrafico'), svg=g&&g.querySelector('svg'); if(!svg) return;
+  const m=document.getElementById('main').getBoundingClientRect(), b=svg.getBoundingClientRect();
+  if(b.top<m.top||b.bottom>m.bottom) g.scrollIntoView({block:'nearest',behavior:window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+}
 function vaiPeriodo(tipo,ts){ST_TIPO=tipo;ST_GIORNO=new Date(ts);ST_MEMO=null;ST_SEL=null;renderStats();}
 function cambiaPeriodo(n){
   const [da,a]=periodoDi(ST_TIPO,ST_GIORNO||new Date());
@@ -2692,7 +2714,7 @@ function renderStats(){
   let [da,a]=periodoDi(ST_TIPO,ST_GIORNO||ora);
   if(da>ora){ST_GIORNO=null;[da,a]=periodoDi(ST_TIPO,ora);}
   const inCorso=a>ora; if(inCorso) ST_GIORNO=null;
-  document.getElementById('stTipi').innerHTML=ST_TIPI.map(([k,n])=>`<button class="sub-tab${k===ST_TIPO?' active':''}" data-t="${k}" aria-pressed="${k===ST_TIPO}" onclick="scegliTipo('${k}')">${n}</button>`).join('');
+  document.getElementById('stTipi').innerHTML=ST_TIPI.map(([k,n])=>`<button${k===ST_TIPO?' class="on"':''} data-t="${k}" aria-pressed="${k===ST_TIPO}" onclick="scegliTipo('${k}')">${n}</button>`).join('');
   document.getElementById('stTitolo').textContent=nomePeriodo(ST_TIPO,da,a);
   document.getElementById('stNext').disabled=inCorso;
 
@@ -2701,23 +2723,26 @@ function renderStats(){
   const nomeP=nomePeriodo(parziale?'settimana':ST_TIPO,pda,pa);
   const contro=!prima?'Niente segnato nel periodo prima ('+nomeP+')':parziale?'In corso: confronto con gli stessi giorni, '+nomeP:'Confronto con '+nomeP;
   const diff=(k,f)=>{const d=Math.round(r[k])-Math.round(p[k]);return !prima?'':d?(d>0?'+':'-')+(f||migliaia)(Math.abs(d)):'=';};
-  const num=(k,cls,testo,sotto,poi)=>`<button class="stat-card st-num${cls}${ST_VOCE===k?' on':''}" data-k="${k}" aria-pressed="${ST_VOCE===k}" onclick="scegliVoce('${k}')"><div class="stat-num">${testo}</div><div class="stat-lbl">${ST_VOCI[k]}</div>${poi||''}<div class="st-var" data-v>${sotto}</div></button>`;
+  const scarto=k=>{const d=diff(k);return d==='='?'uguale':d;};
+  const tasto=(k,cls,dentro)=>`<button class="st-num ${cls}${ST_VOCE===k?' on':''}" data-k="${k}" aria-pressed="${ST_VOCE===k}" onclick="scegliVoce('${k}')">${dentro}</button>`;
+  const nome=k=>`<div class="stat-lbl">${ST_VOCI[k]}</div>`;
   let h='';
   if(vuoto(r)){
     const u=S.sessions.filter(s=>s.ts<da.getTime()).pop();
-    h+=`<div class="card" id="stVuoto"><div style="font-size:14px;font-weight:700">Niente segnato ${inCorso?'finora':'in questo periodo'}</div>
-      <div style="font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5">${prima?'Prima, '+esc(nomeP)+': '+quante(p.sess,'allenamento','allenamenti')+', '+migliaia(p.vol)+' kg.':'Qui finiscono le sessioni del Log e i giorni segnati sulla Home.'}</div>
-      ${u?`<button class="btn btn-ghost btn-sm" style="margin-top:10px" onclick="vaiPeriodo('${ST_TIPO}',${Number(u.ts)})">Ultimo allenamento: ${esc(dataBreve(u.ts))} →</button>`:''}</div>`;
+    h+=`<div class="card" id="stVuoto"><div class="t1">Niente segnato ${inCorso?'finora':'in questo periodo'}</div>
+      <div class="t2" style="margin-top:4px">${prima?'Prima, '+esc(nomeP)+': '+quante(p.sess,'allenamento','allenamenti')+', '+migliaia(p.vol)+' kg.':'Qui finiscono le sessioni del Log e i giorni segnati sulla Home.'}</div>
+      ${u?`<button class="btn btn-ghost btn-sm" style="margin-top:12px" onclick="vaiPeriodo('${ST_TIPO}',${Number(u.ts)})">Ultimo allenamento: ${esc(dataBreve(u.ts))}${icona('dx')}</button>`:''}</div>`;
   } else {
     const pc=prima&&p.vol>0?Math.round(Math.abs(r.vol-p.vol)/p.vol*100):0, perc=pc?' ('+(r.vol>p.vol?'+':'-')+migliaia(pc)+'%)':'';
-    h+=`<div style="font-size:12px;color:var(--muted);margin-bottom:8px" id="stContro">${esc(contro)}</div>`+
-      num('vol',' st-vol',migliaia(r.vol)+' <span style="font-size:15px">kg</span>',prima?(diff('vol')==='='?'=':diff('vol')+' kg'+perc):'',
-        (r.w.vol?`<div class="st-var" id="stDiviso" style="color:var(--text2)">Allenamento ${migliaia(r.vol-r.w.vol)} kg · Warm-up ${migliaia(r.w.vol)} kg</div>`:'')+
-        (r.veri!==r.vol?`<div class="st-var" id="stVeri" style="color:var(--text2)">Sollevati davvero ${r.stima?'circa ':''}${migliaia(r.veri)} kg</div>`:''))+dettaglioVolume(r)+
-      '<div class="stat-row">'+['sess','ex','serie','reps','attivi','riposi'].map(k=>num(k,'',migliaia(r[k]),diff(k))).join('')+'</div>';
+    h+=tasto('vol','st-vol',nome('vol')+`<div class="stat-num">${migliaia(r.vol)}<small> kg</small></div>`+
+        (r.w.vol?`<div class="st-var" id="stDiviso">Allenamento ${migliaia(r.vol-r.w.vol)} kg · Warm-up ${migliaia(r.w.vol)} kg</div>`:'')+
+        (r.veri!==r.vol?`<div class="st-var" id="stVeri">Sollevati davvero ${r.stima?'circa ':''}${migliaia(r.veri)} kg</div>`:'')+
+        `<div class="st-var" data-v>${scarto('vol')+(/\d/.test(scarto('vol'))?' kg'+perc:'')}</div>`)+
+      `<div class="t2" id="stContro">${esc(contro)}</div>`;
   }
   h+=graficoStats(da,a,schede);
-  if(!vuoto(r)) h+=righeStats(r,p,da,a,prima,diff);
+  if(!vuoto(r)) h+='<div class="stat-row righe">'+['sess','ex','serie','reps','attivi','riposi'].map(k=>tasto(k,'stat-card',`<div class="stat-num">${migliaia(r[k])}</div>${nome(k)}<div class="st-var" data-v>${scarto(k)}</div>`)).join('')+'</div>'+
+    dettaglioVolume(r)+righeStats(r,p,da,a,prima,diff);
   document.getElementById('stCorpo').innerHTML=h;
   if(ST_SEL!=null) leggiBarra(ST_SEL);
 }
@@ -2728,20 +2753,20 @@ function dettaglioVolume(r){
   const gruppo=(t,warm)=>{
     const l=v.filter(e=>e.warm===warm).sort((a,b)=>b.vol-a.vol); if(!l.length) return '';
     return `<div class="st-gr"><div>${t}</div><div>${migliaia(l.reduce((s,e)=>s+e.vol,0))} kg</div></div>`+l.map(e=>
-      `<div class="st-es" data-e><div>${esc(e.nome)}<br><span>${quante(e.serie,'serie','serie')}${e.reps?', '+migliaia(e.reps)+' reps':''}${e.sec?', '+durata(e.sec):''}${e.veri!==e.vol?'<br>davvero '+migliaia(e.veri)+' kg, '+e.come:''}${e.stima?'<br>stima: più pesi in un campo solo':''}</span></div><b>${e.vol?migliaia(e.vol)+' kg':'senza kg'}</b></div>`).join('');
+      `<div class="st-es" data-e><div>${esc(nomeEs(e.nome))}<br><span>${quante(e.serie,'serie','serie')}${e.reps?', '+migliaia(e.reps)+' reps':''}${e.sec?', '+durata(e.sec):''}${e.veri!==e.vol?'<br>davvero '+migliaia(e.veri)+' kg, '+e.come:''}${e.stima?'<br>stima: più pesi in un campo solo':''}</span></div><b>${e.vol?migliaia(e.vol)+' kg':'senza kg'}</b></div>`).join('');
   };
-  return `<button class="btn btn-ghost btn-sm btn-full" id="stDettBtn" style="margin-bottom:8px" aria-expanded="${ST_DETT}" onclick="ST_DETT=!ST_DETT;renderStats()">${ST_DETT?'▲ Chiudi':'▼ Da quali esercizi'}</button>`+
-    (ST_DETT?`<div class="card" id="stDett" style="margin-bottom:8px">${gruppo('Allenamento',false)}${gruppo('Warm-up',true)}${r.veri!==r.vol?'<div style="font-size:11px;color:var(--muted);line-height:1.5;margin-top:12px">Il volume conta un manubrio e un lato solo, come Progressi: serve a vedere se cresci. "Davvero" conta tutti e due.</div>':''}</div>`:'');
+  return `<button class="btn btn-ghost btn-full" id="stDettBtn" aria-expanded="${ST_DETT}" onclick="ST_DETT=!ST_DETT;renderStats()">Da quali esercizi${icona('dx')}</button>`+
+    (ST_DETT?`<div class="card" id="stDett">${gruppo('Allenamento',false)}${gruppo('Warm-up',true)}${r.veri!==r.vol?'<div class="t2" style="margin-top:12px">Il volume conta un manubrio e un lato solo, come Progressi: serve a vedere se cresci. "Davvero" conta tutti e due.</div>':''}</div>`:'');
 }
 // Quello che nei riquadri non si legge: quanto e' warm-up, i secondi, che
 // attivita', i risultati dei WOD, i giorni lasciati vuoti.
 function righeStats(r,p,da,a,prima,diff){
-  const v=[], riga=(k,t,x)=>v.push(`<div class="st-riga" data-r="${k}"><strong>${t}</strong> <span>${x}</span></div>`);
+  const v=[], riga=(k,t,x)=>v.push(`<div class="st-riga" data-r="${k}"><div class="t1">${t}</div><div class="t2">${x}</div></div>`);
   const conPrima=(k,f)=>prima?' · '+(diff(k,f)==='='?'come prima':diff(k,f)+' sul periodo prima'):'';
   if(r.w.serie) riga('warmup','Di cui warm-up',quante(r.w.serie,'serie','serie')+(r.w.reps?', '+migliaia(r.w.reps)+' reps':'')+(r.w.vol?', '+migliaia(r.w.vol)+' kg: il '+migliaia(r.w.vol/r.vol*100)+'% del volume':''));
   if(r.sec||p.sec) riga('tenuta','Tenuta '+durata(r.sec),'plank e altri esercizi a tempo'+conPrima('sec',durata));
   riga('fuori','Fuori scheda '+r.fuori,(r.fuori?esc(Object.entries(r.cose).sort((x,y)=>y[1]-x[1]).map(([c,n])=>c+(n>1?' ×'+n:'')).join(', ')):'nessuna attività')+conPrima('fuori'));
-  if(r.ris.length) riga('risultati','Risultati',r.ris.slice(-8).reverse().map(x=>'<br>'+esc(dataBreve(x.ts)+' · '+x.nome+': ')+'<strong style="color:var(--text)">'+esc(x.t)+'</strong>').join('')+(r.ris.length>8?'<br>e altri '+(r.ris.length-8)+': scegli un periodo più corto':''));
+  if(r.ris.length) riga('risultati','Risultati',r.ris.slice(-8).reverse().map(x=>esc(dataBreve(x.ts)+' · '+nomeEs(x.nome)+': ')+'<strong>'+esc(x.t)+'</strong>').join('<br>')+(r.ris.length>8?'<br>e altri '+(r.ris.length-8)+': scegli un periodo più corto':''));
   if(r.vuote) riga('vuote','Senza serie scritte '+r.vuote,r.vuote===1?'un allenamento salvato senza numeri':'allenamenti salvati senza numeri');
   // I giorni prima che cominciassi a segnare non sono giorni saltati. Oggi nemmeno.
   const k=S.sessions.map(s=>chiaveGiorno(new Date(s.ts))).concat(Object.keys(S.days||{}).filter(x=>dataValida(x)&&S.days[x]&&S.days[x].tipo)).sort()[0];
@@ -2749,14 +2774,16 @@ function righeStats(r,p,da,a,prima,diff){
   let buchi=0; const oggi=chiaveGiorno(new Date());
   for(let d=da;d<a&&chiaveGiorno(d)<oggi;d=piuGiorni(d,1)) if(chiaveGiorno(d)>=k&&!con.has(chiaveGiorno(d))&&!giornoSegnato(d)) buchi++;
   if(buchi) riga('buchi','Giorni vuoti '+buchi,'né allenamento né riposo segnato');
-  return '<div class="card" style="padding:8px 16px">'+v.join('')+'</div>';
+  return '<div class="card" style="padding:5px 16px">'+v.join('')+'</div>';
 }
 
 // Barre in SVG: i giorni della settimana o del mese, i mesi dell'anno. Il
 // giorno mostra la sua settimana. Passando il dito si leggono i numeri della
 // barra che c'e' sotto, e da li' si apre: nel mese sono larghe 7 punti, e un
 // tocco che apriva subito prendeva il giorno accanto.
-const ST_W=340, ST_PL=46;
+// Largo quanto il riquadro, un punto per pixel: cosi' le scritte restano di 13
+// anche sul telefono piccolo. ST_PL e' lo spazio dei numeri a sinistra.
+let ST_W=326, ST_PL=46;
 function leggiBarra(i){
   const box=document.getElementById('stLetto'), x=ST_BARRE[i]; if(!box||!x) return;
   ST_SEL=i;
@@ -2787,35 +2814,40 @@ function graficoStats(da,a,schede){
   const [i0,i1]=ST_TIPO==='giorno'?periodoDi('settimana',da):[da,a];
   for(let d=i0;d<i1;){const z=anno?new Date(d.getFullYear(),d.getMonth()+1,1):piuGiorni(d,1);b.push({da:d,a:z,r:contaPeriodo(d,z,schede)});d=z;}
   ST_BARRE=b;
+  if(!b.some(x=>x.r.attivi||x.r.riposi)) return '';
   const val=x=>x.r[ST_VOCE], max=Math.max(...b.map(val)), nome=ST_VOCI[ST_VOCE]+(ST_VOCE==='vol'?' in kg':'')+(anno?' per mese':' per giorno');
-  const titolo=`<div style="font-size:13px;font-weight:700">${nome}</div>`;
-  if(!(max>0)) return vuotoGrafico();
-  function vuotoGrafico(){return ST_TIPO==='giorno'||!b.some(x=>x.r.attivi||x.r.riposi)?'':`<div class="card" id="stGrafico">${titolo}<div style="font-size:12px;color:var(--muted);margin-top:6px">Tutto a zero in questo periodo.</div></div>`;}
-  // Il primo numero tondo sopra la barra piu' alta.
-  const e=Math.pow(10,Math.floor(Math.log10(max))), alto=[1,1.5,2,3,4,5,6,8,10].map(x=>x*e).find(x=>x>=max&&(max>=10||Number.isInteger(x)));
-  const W=ST_W,H=mese?186:176,pl=ST_PL,pt=18,pb=mese?32:22,q=x=>Math.round(x*10)/10, passo=(W-pl)/b.length, largo=Math.min(28,passo-2), Y=v=>pt+(H-pt-pb)*(1-v/alto);
+  // Il primo numero tondo sopra la barra piu' alta. Tutto a zero: il grafico resta,
+  // vuoto. Se si chiudeva, i numeri sotto saltavano via dal dito.
+  const e=Math.pow(10,Math.floor(Math.log10(max||1))), alto=max?[1,1.5,2,3,4,5,6,8,10].map(x=>x*e).find(x=>x>=max&&(max>=10||Number.isInteger(x))):1;
+  const lungo=n=>migliaia(n).length*5.9;   // quanto e' largo un numero scritto a 13
+  ST_W=Math.max(240,document.getElementById('stCorpo').clientWidth-30); ST_PL=Math.ceil(Math.max(28,lungo(alto)+8));
+  const W=ST_W,H=mese?192:178,pl=ST_PL,pt=19,pb=mese?35:23,q=x=>Math.round(x*10)/10, passo=(W-pl)/b.length, largo=Math.min(24,passo-2), Y=v=>pt+(H-pt-pb)*(1-v/alto);
+  const scrivi=!mese&&lungo(max)<=passo;   // il numero sulla barra solo se non tocca quello accanto
   let g=`<rect id="stCol" x="0" y="0" width="0" height="${H}" rx="3" fill="var(--text)" opacity=".1"/>`, bassa=false;
-  [0,alto/2,alto].forEach(v=>{if(Number.isInteger(v))g+=`<line x1="${pl}" x2="${W}" y1="${q(Y(v))}" y2="${q(Y(v))}" stroke="var(--border)"/><text x="${pl-6}" y="${q(Y(v)+3.5)}" text-anchor="end">${migliaia(v)}</text>`;});
+  [0,alto/2,alto].forEach(v=>{if(Number.isInteger(v))g+=`<line x1="${pl}" x2="${W}" y1="${q(Y(v))}" y2="${q(Y(v))}" stroke="var(--border)"/><text x="${pl-7}" y="${q(Y(v)+4)}" text-anchor="end">${migliaia(v)}</text>`;});
   let conW=false;
   b.forEach((x,i)=>{
     const v=val(x), w=x.r.w[ST_VOCE]||0, cx=pl+passo*(i+.5), x0=q(cx-largo/2), spento=ST_TIPO==='giorno'&&+x.da!==+da;
-    const barra=(da0,a0,c)=>`<rect data-b="${i}" x="${x0}" width="${q(largo)}" y="${q(Y(a0))}" height="${q(Math.max(1,Y(da0)-Y(a0)))}" rx="${largo>8?2:1}" fill="${c}"/>`;
+    // Da y0 in su, tonda solo in cima: il warm-up sta sotto, staccato di un filo.
+    const barra=(y0,v1,c,tonda)=>{const y=Math.min(Y(v1),y0-1), rr=tonda?Math.min(4,largo/3,y0-y):0;
+      return `<path data-b="${i}" d="M${x0} ${q(y0)}V${q(y+rr)}q0 ${q(-rr)} ${q(rr)} ${q(-rr)}h${q(largo-2*rr)}q${q(rr)} 0 ${q(rr)} ${q(rr)}V${q(y0)}z" fill="${c}"/>`;};
     // Gli altri giorni in grigio: piu' scuri e basta sembravano warm-up.
-    if(w){g+=barra(0,w,spento?'var(--bg4)':'var(--warm)');conW=conW||!spento;}
-    if(v>w) g+=barra(w,v,spento?'var(--spento)':'var(--accent)');
-    if(v>0&&!mese&&(!anno||alto<1e3)) g+=`<text x="${q(cx)}" y="${q(Y(v)-5)}" text-anchor="middle" fill="var(--text)">${migliaia(v)}</text>`;
+    if(w){g+=barra(Y(0),w,spento?'var(--contornow)':'var(--barraw)',v<=w);conW=conW||!spento;}
+    if(v>w) g+=barra(w?Y(w)-1.5:Y(0),v,spento?'var(--contorno)':'var(--barra)',true);
+    if(v>0&&scrivi) g+=`<text x="${q(cx)}" y="${q(Y(v)-5)}" text-anchor="middle" fill="var(--text)">${migliaia(v)}</text>`;
     // Nel mese ogni barra ha il suo giorno: due vicini non ci stanno in riga, e
     // il secondo va sotto. Gli altri numeri, ogni 5, solo dove c'e' posto.
     const c=j=>!!b[j]&&val(b[j])>0;
     bassa=mese&&c(i)&&c(i-1)&&!bassa;
     const l=anno?'GFMAMGLASOND'[i]:!mese?'LMMGVSD'[i]:c(i)||((i===0||(i+1)%5===0)&&!c(i-1)&&!c(i+1))?i+1:'';
-    if(l!=='') g+=`<text x="${q(cx)}" y="${mese&&!bassa?H-17:H-6}" text-anchor="middle"${spento||anno||(mese&&!c(i))?'':' fill="var(--text)"'}>${l}</text>`;
+    if(l!=='') g+=`<text x="${q(Math.min(cx,W-lungo(l)/2-.5))}" y="${mese&&!bassa?H-19:H-5}" text-anchor="middle"${spento||anno||(mese&&!c(i))?'':' fill="var(--text)"'}>${l}</text>`;
   });
   const letto=b.filter(x=>val(x)>0).map(x=>nomePeriodo(anno?'mese':'giorno',x.da,x.a)+': '+migliaia(val(x))).join('; ');
-  const leg=(c,t)=>`<span style="margin-right:14px"><i class="st-leg" style="background:${c}"></i>${t}</span>`;
-  return `<div class="card" id="stGrafico">${titolo}${conW?`<div style="font-size:11px;color:var(--muted);margin-top:3px">${leg('var(--warm)','Warm-up')+leg('var(--accent)','Allenamento')}</div>`:''}
-    <div class="st-letto" id="stLetto" aria-live="polite"><div>Passa il dito sulle barre per leggere i dati di ogni ${anno?'mese':'giorno'}</div></div>
-    <div class="chart-wrap" style="margin-bottom:0"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(nome+'. '+letto)}" font-size="10.5" fill="var(--muted)">${g}</svg></div></div>`;
+  const leg=(c,t)=>`<span><i style="background:${c}"></i>${t}</span>`, warm=b.some(x=>x.r.w.serie);
+  const detto=max>0?`Passa il dito sulle barre per leggere i dati di ogni ${anno?'mese':'giorno'}`:`${ST_VOCI[ST_VOCE]}: tutto a zero in ${ST_TIPO==='giorno'?'questa settimana':'questo periodo'}`;
+  return `<div class="card" id="stGrafico"><div class="t1">${nome}</div>${warm?`<div class="t2 st-legge">${conW?leg('var(--barra)','Allenamento')+leg('var(--barraw)','Warm-up'):''}</div>`:''}
+    <div class="st-letto" id="stLetto" aria-live="polite"><div>${detto}</div></div>
+    <div class="chart-wrap" style="margin-bottom:0"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(nome+'. '+(letto||'Tutto a zero'))}" fill="var(--muted)">${g}</svg></div></div>`;
 }
 
 // ══════════════════════════════════════════════════════════
