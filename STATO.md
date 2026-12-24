@@ -47,6 +47,8 @@ nell'app e arriva da sola sul telefono con l'aggiornamento.
   ripetizioni, 10.892 kg, di cui 2.560 di warm-up. Sollevati davvero 19.896 kg:
   due manubri e i due lati contano entrambi, rotazioni comprese. Il volume resta
   quello di Progressi
+- **Combinati di CrossFit** (24 dicembre 2026): nel peso si scrive `6+10`, uno per
+  movimento. Il Complex KB + Bulgaro + Alzate + Curl resta una stima
 - **Superset**: restano un esercizio solo. Plank e Crunch sono due
 - **Conferme disegnate dall'app**, non `confirm()`: nei browser interni la
   finestra puo' non comparire
@@ -75,19 +77,21 @@ nell'app e arriva da sola sul telefono con l'aggiornamento.
   una serie a 25 kg e decidere li'. Il promemoria e' nella nota dei quattro
   esercizi. Fino ad allora i pesi in scheda non cambiano
 
-- **Combinati di CrossFit con piu' pesi** (alzate a 6 kg e curl a 10 nello stesso
-  esercizio): oggi i kg sono una stima, e Statistiche lo scrive. Per averli giusti
-  il Log dovrebbe accettare `6+10` nel peso, e cambierebbe anche Progressi
-
 Le altre proposte del 24 dicembre 2026 sono applicate: numeri in
 `RICERCA.md`, sezione 20.
 
+- **Attivita' fuori scheda** (chiesto il 24 dicembre 2026, da fare): distanza e tempo per
+  camminata, corsa, calcio e bici, e piu' attivita' nello stesso giorno. Oggi c'e' una
+  sola attivita' al giorno con una nota libera; allenamenti piu' attivita', e due
+  allenamenti, si possono gia' segnare
+- **Mini circuiti nelle pause** (curl, skull crusher, gambe): per ora non si segnano
+
 ## Da provare su un iPhone vero
 
-- **Icona nuova** (disco "VAI UOMO!" su petrolio): va aggiunta di nuovo alla Home.
-  Prima Copia dalla vecchia, poi si aggiunge la nuova da Safari, Importa, si
-  controlla che le sessioni ci siano, e solo dopo si toglie la vecchia
-  Se il disegno cambia ancora, cambiare anche il nome dei file (`icona-v2-`):
+Icona nuova messa e prime prove fatte il 24 dicembre 2026, tutto bene.
+Quello che segue si riguarda usando l'app, non blocca niente.
+
+- Se il disegno dell'icona cambia ancora, cambiare anche il nome dei file (`icona-v2-`):
   con lo stesso nome l'iPhone puo' mostrare quello vecchio
 - Tema chiaro: la fascia dell'orologio in alto resta nera, vedere se stona
 - Log: tasti + e - toccati in fretta, senza zoom, e la riga che si apre sotto il

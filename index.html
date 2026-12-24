@@ -1080,7 +1080,7 @@ const EX_SCHEDE = (()=>{
 // mod: quando hai cambiato blocco, target, inizio, eccezioni. Fra telefono,
 // backup e PC vince il cambio piu' recente.
 let S={block:1,week:1,target:4,inizio:'',sessions:[],exBLK:{},deleted:[],days:{},mod:{},corpo:{}};
-const VERSIONE='2026-12-24.24';   // la aggiorna  node controlla.js --versione
+const VERSIONE='2026-12-24.25';   // la aggiorna  node controlla.js --versione
 const IMPOSTAZIONI=['block','target','inizio','exBLK'];
 const LIM={block:[1,4],target:[1,8]};
 function valida(k,v){return LIM[k]?Number.isInteger(v)&&v>=LIM[k][0]&&v<=LIM[k][1]:k==='inizio'?dataValida(v):!!v&&typeof v==='object'&&!Array.isArray(v);}
@@ -2007,8 +2007,21 @@ function prescrizione(ex,b){
   }
   // "2×12+2×10": due esercizi di fila, 12+10 ripetizioni a serie.
   const due=s.match(/^(\d+)×(\d+)\+\1×(\d+)$/);
+  const piu=MISTI[ex.id];
+  if(piu) return {reps:piu.reps[b]||piu.reps[1],peso:piu.peso[b]||piu.peso[1]||''};
   return {reps:due?due[2]+'+'+due[3]:r?r[1]:'',peso:k?k[1].replace(',','.'):''};
 }
+// Piu' movimenti con pesi diversi nello stesso esercizio: un peso e un numero di
+// ripetizioni per ognuno, nello stesso ordine. 0 e' il corpo libero. Dove manca il
+// BLK vale l'1. Il bulgaro va da 10 a 16 kg: il peso lo scrivi tu.
+const MISTI={
+  strength_mar:{mov:['stacchi','squat','curl','alzate'],reps:{1:'8+12+10+12'},peso:{1:'16+0+10+6',4:'25+0+10+6'}},
+  cfs_str_lun:{mov:['alzate','curl'],reps:{1:'12+10',4:'15+12'},peso:{1:'6+10'}},
+  cfs_str_mar:{mov:['stacchi','curl'],reps:{1:'8+10'},peso:{1:'16+10',4:'25+10'}},
+  cfs_str_gio:{mov:['bulgaro','alzate'],reps:{1:'8+12'},peso:{}},
+  upper_ven:{mov:['alzate','curl'],reps:{1:'12+10'},peso:{1:'6+10'}},
+  cfs_upper_ven:{mov:['alzate','curl'],reps:{1:'12+10'},peso:{1:'6+10'}}
+};
 function comeDaScheda(){
   const ex=LS.exs[LS.idx]; if(!ex) return;
   const b=blkEx(ex), p=prescrizione(ex,b), s=String(ex.blk[b]);
@@ -2034,6 +2047,7 @@ function tagli(ex){
   return t.sort((a,b)=>a-b);
 }
 function soloNumero(v){return /^\d+(?:[.,]\d+)?$/.test(v);}
+function piuPesi(v){return /^\d+(?:[.,]\d+)?(?:\s*\+\s*\d+(?:[.,]\d+)?)+$/.test(v);}
 // Il peso dopo (d=1) o prima (d=-1), null se non c'e'. "6+10" non si tocca.
 function pesoDopo(ex,v,d){
   if(!soloNumero(v)) return null;
@@ -2071,13 +2085,14 @@ function passoCampo(id,d){
 function seguiPeso(){
   let segue='';
   for(let i=0,e;e=document.getElementById('lp'+i);i++){
-    const base=e.dataset.base, g=segue||base, v=e.value.trim().replace(',','.')||g;
+    const base=e.dataset.base, g=segue||base, v=e.value.trim().replace(/,/g,'.')||g;
     e.dataset.segue=segue; e.placeholder=conVirgola(g)||e.dataset.finto; e.dataset.grigio=g||e.dataset.primo;
-    segue=soloNumero(v)&&kgNum(v)!==(kgNum(base)||0)?v:'';
+    // Nei combinati si segue "8+12" tutto intero, mai un numero solo.
+    segue=MISTI[LS.exs[LS.idx].id]?(piuPesi(v)&&v!==base?v:''):soloNumero(v)&&kgNum(v)!==(kgNum(base)||0)?v:'';
   }
 }
 // Il peso grigio che si salva se scrivi solo le ripetizioni.
-function pesoGrigio(i){const g=document.getElementById('lp'+i)?.placeholder||'';return soloNumero(g)?g.replace(',','.'):'';}
+function pesoGrigio(i){const g=document.getElementById('lp'+i)?.placeholder||'';return soloNumero(g)||(piuPesi(g)&&MISTI[LS.exs[LS.idx].id])?g.replace(/,/g,'.'):'';}
 function serieFatta(x,ex,b){return !!x&&(!!String(x.reps||'').trim()||(!!String(x.peso||'').trim()&&bastaPeso(ex,b)));}
 
 function renderInputs(){
@@ -2116,7 +2131,7 @@ function renderInputs(){
   // myo-rep ("12+3+3") ne' apici per le durate ("30''"). Su quegli
   // esercizi serve la tastiera normale.
   // Lo stesso per chi si fa a tempo ("Registra il tempo", "for time").
-  const tastiera=/myo|''|'|\+|min\b|round|superset/i.test(String((ex.blk&&ex.blk[curB])||''))||aTempo(ex)?'text':'numeric';
+  const tastiera=MISTI[ex.id]||/myo|''|'|\+|min\b|round|superset/i.test(String((ex.blk&&ex.blk[curB])||''))||aTempo(ex)?'text':'numeric';
   const libero=/corpo libero/i.test((ex.blk&&ex.blk[curB])||'')||/^corpo libero$/i.test(ex.peso||''), t=tagli(ex);
   // Con due pesi in scheda ("DB 6 kg / DB 10 kg") non c'e' un grigio: + e - partono dal primo.
   const primo=libero?0:(String(ex.peso||'').match(/\d+(?:[.,]\d+)?/g)||[]).map(kgNum).find(k=>t.includes(k));
@@ -2131,6 +2146,7 @@ function renderInputs(){
         <button data-id="${id}" data-d="-1" aria-label="${nome}, meno, serie ${i+1}" onclick="passoCampo('${id}',-1)">${icona('meno')}</button>
         <input type="text" inputmode="${modo}" autocomplete="off" value="${esc(v)}" id="${id}" ${dati} placeholder="${esc(finto)}">
         <button data-id="${id}" data-d="1" aria-label="${nome}, più, serie ${i+1}" onclick="passoCampo('${id}',1)">${icona('piu')}</button></div></div>`;
+  if(MISTI[ex.id]) html+=`<div class="t2" id="lsMisti" style="margin:8px 0">Un peso e un numero per movimento, con il + in mezzo: ${MISTI[ex.id].mov.join(' + ')}</div>`;
   html+='<div style="height:4px"></div>';
   for(let i=0;i<sc;i++){
     const p=prev[i]||{peso:'',reps:'',rir:''};
@@ -2140,7 +2156,7 @@ function renderInputs(){
       <button class="serie-riga" onclick="apriSerie(${i})"><span class="serie-stato">${icona('ok')}</span><b>${sc===1?'Risultato':`Serie ${i+1}<span> di ${sc}</span>`}</b><span class="serie-val"></span></button>
       <div class="serie-corpo">
         <div class="campi${tastiera==='text'?' lunghi':''}">
-          ${campo('lp'+i,'Peso (kg)','decimal',conVirgola(p.peso==null?'':p.peso),`data-base="${soloNumero(kg)?kg:''}" data-primo="${primo==null?t[0]:primo}" data-finto="${libero?'libero':'kg'}"`,'',i)}
+          ${campo('lp'+i,'Peso (kg)',MISTI[ex.id]?'text':'decimal',conVirgola(p.peso==null?'':p.peso),`data-base="${soloNumero(kg)||(MISTI[ex.id]&&piuPesi(kg))?kg:''}" data-primo="${MISTI[ex.id]?'':primo==null?t[0]:primo}" data-finto="${libero?'libero':'kg'}"`,'',i)}
           ${campo('lr'+i,cosa,tastiera,p.reps,`data-grigio="${esc(rp)}"`,rp||'es. 12',i)}
         </div>
         <div class="eti"><span>RIR</span><span id="rl${i}"></span></div>
@@ -2161,7 +2177,7 @@ function aggiornaSerie(){
   document.querySelectorAll('#lsInputs .series-block').forEach((el,i)=>{
     const x=campiSerie(i), fatta=serieFatta(x,ex,d.blk), aperta=i===d.aperta;
     // Scritte solo le ripetizioni, il peso che si salva e' quello grigio.
-    const kg=kgNum(x.peso||(x.reps?pesoGrigio(i):'')), pre=kg>0?conVirgola(kg)+' kg':'';
+    const kg=kgTesto(x.peso||(x.reps?pesoGrigio(i):'')), pre=kg?kg+' kg':'';
     el.classList.toggle('aperta',aperta); el.classList.toggle('fatta',fatta); el.classList.toggle('monca',!fatta&&segnata(x));
     el.querySelector('.serie-riga').setAttribute('aria-expanded',aperta);
     el.querySelector('.serie-val').textContent=(x.reps?(pre?pre+' × ':'')+x.reps:x.peso?(pre||conVirgola(x.peso)+' kg')+(fatta?'':' × ?'):x.rir?'':'da fare')+
@@ -2191,7 +2207,7 @@ function segnaRir(i,v){const e=document.getElementById('lrir'+i);e.value=e.value
 // La tastiera dell'iPhone puo' scrivere gli apici curvi: 1’30’’.
 function apici(t){return String(t).replace(/[’‘′]/g,"'").replace(/[”“″]/g,"''");}
 // Il tastierino italiano dell'iPhone scrive "7,5": parseFloat leggeva 7.
-function campiSerie(i){const v=k=>document.getElementById(k+i)?.value||'';return {peso:v('lp').trim().replace(',','.'),reps:apici(v('lr')).trim(),rir:v('lrir')};}
+function campiSerie(i){const v=k=>document.getElementById(k+i)?.value||'';return {peso:v('lp').trim().replace(/,/g,'.'),reps:apici(v('lr')).trim(),rir:v('lrir')};}
 function leggiCampi(){
   const ex=LS.exs[LS.idx]; if(!ex||!LS.disegno||LS.disegno.id!==ex.id) return;
   // Le serie a schermo, non quelle del BLK di adesso: se il BLK e' appena
@@ -2329,6 +2345,16 @@ async function saveSession(){
         if(r!=='cosi'&&r!=='togli'){LS.saving=false;return;}
         if(r==='togli') exs=exs.filter(e=>!w.includes(e)||serieLog(e).length||LS.notes[e.id]);
       }
+      const sp=exs.filter(ex=>serieLog(ex).some(x=>spaiata(ex.id,x)));
+      if(sp.length){
+        const r=await chiedi('Pesi e ripetizioni non combaciano in:\n'+sp.map(e=>'• '+nomeEs(e.name)).join('\n')+'\n\nServe un peso per ogni movimento, nello stesso ordine: 6+10 kg e 12+10 ripetizioni. Se no i kg restano una stima.',
+          [{k:'scrivi',t:'Lo sistemo adesso',cls:'btn-accent'},{k:'cosi',t:"Salva così com'è"},{k:'',t:'Annulla'}]);
+        if(r==='scrivi'){
+          LS.exs=exs; buildLogExList(LS.type); LS.saving=false; lsGo(3); LS.idx=LS.exs.indexOf(sp[0]); LS.disegno=null; renderInputs(); salvaBozza();
+          return;
+        }
+        if(r!=='cosi'){LS.saving=false;return;}
+      }
       LS.exs=exs;
     }
     registraSessione();
@@ -2418,6 +2444,23 @@ function repsNum(r){
 }
 // "7,5" scritto prima della correzione della virgola, o arrivato da un backup.
 function kgNum(p){return parseFloat(String(p==null?'':p).replace(',','.'));}
+// "6+10": un peso per movimento. Fino al 24/12/2026 valeva solo il 6.
+function pesiDi(p){const t=String(p==null?'':p).trim();return t?t.split('+').map(x=>Math.max(0,kgNum(x))||0):[];}
+function colPeso(p){return pesiDi(p).some(k=>k>0);}
+function kgTesto(p){return colPeso(p)?pesiDi(p).map(conVirgola).join('+'):'';}
+// 6+10 kg per 12+10 ripetizioni: 6×12 + 10×10. Le ripetizioni in piu' (le myo,
+// "12+10+3+3") vanno sull'ultimo peso. Con un peso solo valgono tutte per quello.
+function kgPerReps(p,reps){
+  const k=pesiDi(p);
+  if(k.length<2) return (k[0]||0)*repsNum(reps);
+  return String(reps==null?'':reps).split('+').reduce((t,x,i)=>t+k[Math.min(i,k.length-1)]*repsNum(x),0);
+}
+// Ripetizioni senza il loro peso, o pesi senza le loro ripetizioni.
+function spaiata(id,x){
+  const n=pesiDi(x.peso).length, r=String(x.reps==null?'':x.reps).split('+').filter(t=>repsNum(t)>0).length, m=MISTI[id];
+  if(!r||n===r) return false;
+  return m?!(r>n&&n===m.mov.length):n>1&&r<n;
+}
 
 // Con manubri fissi il peso massimo e' una linea piatta: non misura te,
 // misura l'attrezzatura. Il volume (kg x reps) e' cio' che si muove
@@ -2427,9 +2470,9 @@ function volumeSerie(ser,conPeso){
   let v=0;
   (ser||[]).forEach(s=>{
     if(!s) return;
-    const kg=kgNum(s.peso), rp=repsNum(s.reps);
+    const rp=repsNum(s.reps);
     if(!(rp>0)) return;
-    if(conPeso){ if(kg>0) v+=kg*rp; }
+    if(conPeso) v+=kgPerReps(s.peso,s.reps);
     else v+=rp;
   });
   return Math.round(v);
@@ -2438,7 +2481,7 @@ function volumeSerie(ser,conPeso){
 // Serie per serie, con il RIR: e' quello che serve rileggere.
 function serieConRir(ser){
   return (ser||[]).filter(s=>s&&(s.peso||s.reps)).map(s=>{
-    const kg=kgNum(s.peso)>0?conVirgola(kgNum(s.peso))+' kg × ':'';
+    const kg=colPeso(s.peso)?kgTesto(s.peso)+' kg × ':'';
     return kg+(String(s.reps||'').trim()||'?')+(s.rir!==''&&s.rir!=null?' (RIR '+s.rir+')':'');
   }).join(' · ');
 }
@@ -2461,7 +2504,7 @@ function loadChart(){
   // ripetizioni (o i secondi). Con i calf raise prima a corpo libero e poi
   // con 16 kg le sedute senza peso sparivano: li' si contano le ripetizioni.
   const fatte=trovate.filter(t=>t.f.series.some(s=>repsNum(s.reps)>0));
-  const pesate=fatte.filter(t=>t.f.series.some(s=>kgNum(s.peso)>0&&repsNum(s.reps)>0));
+  const pesate=fatte.filter(t=>t.f.series.some(s=>colPeso(s.peso)&&repsNum(s.reps)>0));
   const conPeso=pesate.length>0&&pesate.length===fatte.length, misto=pesate.length>0&&!conPeso;
   const pts=[], anni=new Set(trovate.map(t=>new Date(t.sess.ts).getFullYear()));
   const anno=anni.size>1||(anni.size&&!anni.has(new Date().getFullYear()))?{year:'2-digit'}:{};
@@ -2743,21 +2786,22 @@ const KG_DUE=new Set(('bb_wup_lun bb_wup_mar bb_wup_gio bb_wup_ven bb_skull_lun 
   'alzlat_p_ven crocinv_p_ven croci_p_ven rem_piedi cast_press strength_mar upper_ven cfs_str_lun cfs_str_mar cfs_str_gio cfs_upper_ven').split(' '));
 const KG_LATO=new Set(('bb_hammer_lun bb_rematore_mar bb_alzlat_lean_mar rematore_p_lun hammer_m_mar alzlat_lean_p_mar preacher_m_gio '+
   'tric_schiena_m_ven curl_pip_m_ven bulg_p_ven kickback rem_panca swipe gamacast shoulder_park dondolio clean_front').split(' '));
-// Piu' movimenti con pesi diversi e un campo solo per scriverli (alzate a 6 e
-// curl a 10): i kg non si possono sapere giusti, e la pagina dice che e' una stima.
-const KG_MISTI=new Set('strength_mar cfs_str_lun cfs_str_mar cfs_str_gio upper_ven cfs_upper_ven complex_kb'.split(' '));
+// Il complex_kb mescola round e serie in numero diverso: una riga sola non basta.
+// Gli altri combinati (MISTI) sono una stima solo se manca il peso di un movimento.
+function kgStimati(id,ser){return id==='complex_kb'||(!!MISTI[id]&&ser.some(x=>spaiata(id,x)));}
 // Di KB da 24 e da 40 ce n'e' una sola: gli stacchi al BLK4 non sono due da 40.
 function volteKg(id,kg){return KG_LATO.has(id)||(KG_DUE.has(id)&&kg!==24&&kg!==40)?2:1;}
 // Una serie scritta: ripetizioni, secondi, oppure un risultato da rileggere.
 function leggiSerie(e,x,sch){
-  const r={reps:0,sec:0,ris:''}, t=apici(x.reps==null?'':x.reps).replace(/"/g,"''").trim();
+  const r={reps:0,sec:0,ris:'',parti:[]}, t=apici(x.reps==null?'':x.reps).replace(/"/g,"''").trim();
   if(!t) return r;
   if(ST_RISULTATO.test(e.name||'')||(sch&&aTempo(sch))||/round|\bgir[io]\b|blocc/i.test(t)){r.ris=t;return r;}
   const tempo=eATempo(e,sch);
   t.toLowerCase().split('+').forEach(p=>{
     if(/^\s*\d+(?:[.,]\d+)?\s*(?:'|:|min|m\s*\d|s(?:ec\w*)?\b)/.test(p)||(tempo&&!/rip|rep/.test(p)))
       r.sec+=repsNum(p.replace(/(\d)\s*(?:min\w*\.?|m(?=\s*\d)|'(?!'))(?:\s*e\b)?/g,"$1'").replace(/(\d)\s*s(?:ec\w*)?\b\.?/g,"$1''"));
-    else r.reps+=repsNum(p);
+    else {const n=repsNum(p);r.reps+=n;r.parti.push(n);return;}
+    r.parti.push(0);   // i secondi non fanno kg, ma il posto resta: ogni peso ha il suo
   });
   return r;
 }
@@ -2774,15 +2818,16 @@ function contaPeriodo(da,a,schede){
     (s.exercises||[]).forEach(e=>{
       const ser=(e.series||[]).filter(scritta); if(!ser.length) return;
       const sch=schede[e.id], lette=ser.map(x=>leggiSerie(e,x,sch)), w=eWarmup(e);
-      const n={ex:1,serie:ser.length,reps:0,sec:0,vol:volumeSerie(ser.map((x,i)=>({peso:x.peso,reps:lette[i].reps})),true),
-        veri:volumeSerie(ser.map((x,i)=>({peso:kgNum(x.peso)*volteKg(e.id,kgNum(x.peso)),reps:lette[i].reps})),true)};
+      const n={ex:1,serie:ser.length,reps:0,sec:0,vol:volumeSerie(ser.map((x,i)=>({peso:x.peso,reps:lette[i].parti.join('+')})),true),
+        veri:volumeSerie(ser.map((x,i)=>({peso:pesiDi(x.peso).map(k=>k*volteKg(e.id,k)).join('+'),reps:lette[i].parti.join('+')})),true)};
       lette.forEach(l=>{n.reps+=l.reps;n.sec+=l.sec;});
       Object.keys(n).forEach(k=>{r[k]+=n[k];if(w)r.w[k]+=n[k];});
       scritte+=ser.length;
       // "Warm-up — Rotazioni" e "Rotazioni" (BB Doppio) sono la stessa riga.
-      const nome=String(e.name||e.id).replace(w?/^warm-up\s*—\s*/i:/^$/,''), stima=KG_MISTI.has(e.id)&&n.vol>0, chi=(w?'w ':'a ')+nome;
+      const nome=String(e.name||e.id).replace(w?/^warm-up\s*—\s*/i:/^$/,''), stima=n.vol>0&&kgStimati(e.id,ser), chi=(w?'w ':'a ')+nome;
       if(stima) r.stima=true;
       const es=r.per[chi]=r.per[chi]||Object.assign(zero(),{nome,warm:w,stima,come:KG_LATO.has(e.id)?'un lato alla volta':'due pesi'});
+      if(stima) es.stima=true;
       Object.keys(n).forEach(k=>{es[k]+=n[k];});
       const ris=lette.map(l=>l.ris).filter(Boolean);
       if(ris.length&&!w&&!/^cool-down/i.test(e.name||'')) r.ris.push({ts:s.ts,nome:e.name,t:ris.join(' · ')});

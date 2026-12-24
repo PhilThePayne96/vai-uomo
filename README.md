@@ -101,9 +101,13 @@ dito sulle barre si leggono i dati di quel giorno o mese, e con **Apri** ci si v
 - **Sollevati davvero**: il volume conta il peso di un manubrio e le ripetizioni
   di un lato, come li scrivi nel Log. Questa riga conta tutti e due. Quali
   esercizi valgono doppio sta in `KG_UNO`, `KG_DUE` e `KG_LATO`, in `index.html`:
-  un esercizio nuovo con un peso va aggiunto li'. Nei combinati di CrossFit
-  (alzate a 6 kg e curl a 10 nello stesso esercizio) il campo del peso e' uno
-  solo: volume e kg davvero sono una stima, e la pagina lo scrive
+  un esercizio nuovo con un peso va aggiunto li'.
+  **Combinati di CrossFit**: un peso e un numero per movimento, nello stesso ordine.
+  `6+10` kg per `12+10` ripetizioni fa 6×12 + 10×10, `0` e' il corpo libero, e le
+  ripetizioni in piu' (myo) vanno sull'ultimo peso. Pesi e ripetizioni di ognuno
+  stanno in `MISTI`, in `index.html`: se cambia la scheda si cambia anche li'. Se non
+  combaciano il Salva lo dice, e volume e kg restano una stima. Il Complex KB +
+  Bulgaro + Alzate + Curl e' sempre una stima
 - Negli esercizi per braccio si scrivono le ripetizioni di un braccio: `10`, non
   `10+10`. Il `+` e' per le myo-rep, e si somma
 - **Plank e Hollow Hold** contano come serie, e i secondi stanno in "Tenuta":
