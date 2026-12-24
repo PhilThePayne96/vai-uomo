@@ -864,8 +864,8 @@ Fuori scheda le myo-rep passano dal BLK3 al BLK4:
 Swing e Thruster si alternano, con 15 finiva 8 a 7: ora sono 8 giri interi.
 Gli altri numeri di CrossFit e TacFit non cambiano.
 
-**Spinte da 16 a 25 kg al BLK4**: i pesi restano. A fine BLK3 si prova una
-serie a 25 kg e si decide li'.
+**Spinte da 16 a 25 kg al BLK4**: confermate il 24 dicembre 2026, la serie di
+prova a 25 kg e' gia' stata fatta.
 
 Una prova automatica controlla che resti cosi': 3 serie al BLK4, BLK4 piu'
 duro del BLK3 e BLK3 del BLK2, solo pesi del kit, myo-rep solo al BLK4, campo

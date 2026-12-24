@@ -23,6 +23,8 @@ nell'app e arriva da sola sul telefono con l'aggiornamento.
   blocco globale. Il blocco di una scheda sola e' un'eccezione per ognuno dei suoi
   esercizi, in `exBLK`: nessun dato nuovo da salvare. Un esercizio gia' compilato tiene il BLK con cui e' stato
   fatto. Un'eccezione uguale al globale si toglie da sola
+- **Spinte a 25 kg al BLK4** (piana 3×10, inclinata 3×8): confermate il 24 dicembre 2026,
+  la serie di prova e' gia' stata fatta. I pesi in scheda erano gia' questi
 - **BLK3 mai uguale o piu' facile del BLK2**, e il BLK4 del BLK3: lo controlla
   una prova. CrossFit e TacFit restano fuori da questa regola
 - **Al Salva** l'app elenca quello che manca: esercizi senza serie, serie col peso o il
@@ -79,16 +81,7 @@ nell'app e arriva da sola sul telefono con l'aggiornamento.
 - **File unico anche per la grafica**: con lo stile a parte, senza rete buona si
   potrebbe vedere la pagina nuova con lo stile vecchio
 
-## Da decidere
-
-
-- **Spinte a 25 kg al BLK4** (piana 3×10, inclinata 3×8): a fine BLK3 provare
-  una serie a 25 kg e decidere li'. Il promemoria e' nella nota dei quattro
-  esercizi. Fino ad allora i pesi in scheda non cambiano
-
-Le altre proposte del 24 dicembre 2026 sono applicate: numeri in
-`RICERCA.md`, sezione 20.
-
+## Rimandato
 
 - **Backup automatico: rimandato** (24 dicembre 2026). Se ne riparla se l'app andra' su
   un server. Fino ad allora resta Copia, e vale "niente dati verso un server"
