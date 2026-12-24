@@ -79,11 +79,11 @@ window.tema=(function(){
      giorni di contorno. Almeno 3 a 1 sul riquadro: sul bianco l'oro pieno faceva 1,6 */
   --barra:#FFC21F;--barraw:#80683A;--contorno:#8F8375;--contornow:#5E554B;
   --orange:#FF9A5C;--green:#4FD69C;--red:#FF8A84;
-  /* I quattro blocchi hanno i colori dei bumper da gara: 10, 20, 15 e 25 kg.
+  /* I quattro blocchi hanno i colori dei bumper da gara (IWF), dal piu' leggero: 10, 15, 20 e 25 kg.
      k il disco, kt la scritta, kb lo sfondo tenue */
-  --k1:#1FA35F;--k2:#3B7BF0;--k3:#D9A21B;--k4:#E5383B;
-  --kt1:#7FDCA6;--kt2:#A3C4FF;--kt3:#FFD46B;--kt4:#FFA3A0;
-  --kb1:#15301F;--kb2:#182B4E;--kb3:#3A2D0E;--kb4:#43191A;
+  --k1:#1FA35F;--k2:#D9A21B;--k3:#3B7BF0;--k4:#E5383B;
+  --kt1:#7FDCA6;--kt2:#FFD46B;--kt3:#A3C4FF;--kt4:#FFA3A0;
+  --kb1:#15301F;--kb2:#3A2D0E;--kb3:#182B4E;--kb4:#43191A;
   --discoink:#0B0706;   /* scritte sopra un disco pieno */
   --velo:rgba(0,0,0,.72);  /* dietro le finestre */
   --ferro:#C9CED8;--ferro2:#7D8493;
@@ -96,8 +96,8 @@ window.tema=(function(){
   --forte:#855B00;--tinta:#FFF3D0;--warm:#B39C6B;--spento:#CDBFA8;
   --barra:#BF8300;--barraw:#5E4310;--contorno:#9A8E7C;--contornow:#6B6258;
   --orange:#A8480C;--green:#0B7A55;--red:#B3202A;
-  --kt1:#0A6638;--kt2:#1D4CB0;--kt3:#765200;--kt4:#A81B25;
-  --kb1:#D8F1E2;--kb2:#DCE7FF;--kb3:#FFEDBD;--kb4:#FFDEDC;
+  --kt1:#0A6638;--kt2:#765200;--kt3:#1D4CB0;--kt4:#A81B25;
+  --kb1:#D8F1E2;--kb2:#FFEDBD;--kb3:#DCE7FF;--kb4:#FFDEDC;
   --ferro:#A9AFBC;--ferro2:#6E7583;
   color-scheme:light;
 }
@@ -212,7 +212,7 @@ label{font-size:13px;color:var(--muted);margin-bottom:4px;display:block;font-wei
 .day-tile.future.act .day-ico,.day-tile.future.rest .day-ico{background:none;border:2px dashed var(--muted)}
 .day-lbl{font-size:11.5px;line-height:1.2;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:360px){.day-ico,.day-tile.done .day-ico svg{width:34px;height:34px}.day-lbl{font-size:10.5px}.stat-lbl{font-size:11.5px}}
-.act-chip{display:inline-flex;align-items:center;gap:7px;background:var(--bg3);border:0;color:var(--text);border-radius:22px;min-height:42px;padding:6px 14px;font:600 14px var(--font);cursor:pointer}
+.act-chip{display:inline-flex;align-items:center;gap:7px;background:var(--bg3);border:0;color:var(--text);border-radius:22px;min-height:44px;padding:6px 14px;font:600 14px var(--font);cursor:pointer}
 .act-chip.on{background:var(--accent);color:var(--accink);font-weight:700}
 .ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;display:block;flex:none}
 .voce{display:flex;align-items:center;gap:12px;cursor:pointer}
@@ -1080,7 +1080,7 @@ const EX_SCHEDE = (()=>{
 // mod: quando hai cambiato blocco, target, inizio, eccezioni. Fra telefono,
 // backup e PC vince il cambio piu' recente.
 let S={block:1,week:1,target:4,inizio:'',sessions:[],exBLK:{},deleted:[],days:{},mod:{},corpo:{}};
-const VERSIONE='2026-12-24.23';   // la aggiorna  node controlla.js --versione
+const VERSIONE='2026-12-24.24';   // la aggiorna  node controlla.js --versione
 const IMPOSTAZIONI=['block','target','inizio','exBLK'];
 const LIM={block:[1,4],target:[1,8]};
 function valida(k,v){return LIM[k]?Number.isInteger(v)&&v>=LIM[k][0]&&v<=LIM[k][1]:k==='inizio'?dataValida(v):!!v&&typeof v==='object'&&!Array.isArray(v);}

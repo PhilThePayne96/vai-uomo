@@ -56,7 +56,8 @@ nell'app e arriva da sola sul telefono con l'aggiornamento.
 - **Niente** login, database, CDN o font remoti
 
 - **Grafica nuova** (dal 24 dicembre 2026), stile "Bumper": marroni caldi, oro,
-  colori dei bumper per i blocchi. Fatte le fondamenta (colori, caratteri, tema
+  colori dei bumper per i blocchi in ordine di peso, dal piu' leggero: verde, giallo,
+  blu, rosso. Fatte le fondamenta (colori, caratteri, tema
   chiaro e scuro, barra in basso) e tutte le pagine: Home, Log, Schede, Statistiche,
   Progressi con lo Storico, Setup, piu' finestre e avvisi. Nel Log i campi delle serie chiuse
   restano nella pagina, nascosti: bozza e Salva leggono sempre tutte le serie

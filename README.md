@@ -142,7 +142,8 @@ l'export: `bake.js` le toglie anche dal file, cosi' non tornano.
 
 Il mesociclo e' un bilanciere che si carica: ogni settimana entra una coppia di
 dischi uguali, uno per lato, dal centro verso fuori. Due settimane per blocco,
-con i colori dei bumper da gara: verde BLK1, blu BLK2, giallo BLK3, rosso BLK4.
+con i colori dei bumper da gara: verde BLK1, giallo BLK2, blu BLK3, rosso BLK4,
+dal disco piu' leggero al piu' pesante (10, 15, 20 e 25 kg).
 Con lo scarico si chiudono i fermi. I dischi seguono la settimana; il blocco
 scelto a mano e' nell'etichetta accanto al titolo.
 
