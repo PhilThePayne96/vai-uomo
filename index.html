@@ -873,7 +873,7 @@ const EX_SCHEDE = (()=>{
 // mod: quando hai cambiato blocco, target, inizio, eccezioni. Fra telefono,
 // backup e PC vince il cambio piu' recente.
 let S={block:1,week:1,target:4,inizio:'',sessions:[],exBLK:{},deleted:[],days:{},mod:{},corpo:{}};
-const VERSIONE='2026-12-24.11';   // la aggiorna  node controlla.js --versione
+const VERSIONE='2026-12-24.12';   // la aggiorna  node controlla.js --versione
 const IMPOSTAZIONI=['block','target','inizio','exBLK'];
 const LIM={block:[1,4],target:[1,8]};
 function valida(k,v){return LIM[k]?Number.isInteger(v)&&v>=LIM[k][0]&&v<=LIM[k][1]:k==='inizio'?dataValida(v):!!v&&typeof v==='object'&&!Array.isArray(v);}
@@ -2333,16 +2333,16 @@ function eATempo(e,sch){return sch?Object.values(sch.blk||{}).some(b=>/×\s*\d+'
 // Nel Log scrivi il peso di UN manubrio e le ripetizioni di UN braccio, e il
 // volume resta quello, come in Progressi. I kg sollevati davvero sono il doppio
 // se i pesi sono due o se le ripetizioni sono per lato. Dalle descrizioni delle
-// schede; rotazioni, skull, shrug e stacchi con due manubri: detto il 24/12/2026.
+// schede; rotazioni, skull, shrug, stacchi e clown curl con due manubri: detto il 24/12/2026.
 // Un esercizio nuovo con un peso va messo in uno dei tre elenchi: c'e' una prova.
 const KG_UNO=new Set(('stacchi_40 hip_thrust bb_frpr_lun bb_pullover_mar bb_french_gio bb_squat_ven frpr_m_mar pullover_p_gio sumo_p_ven '+
   'barbarian complex_kb complex_ven cfs_complex_ven').split(' '));
 const KG_DUE=new Set(('bb_wup_lun bb_wup_mar bb_wup_gio bb_wup_ven bb_skull_lun bb_curl70_lun bb_alzlat_lun bb_crocinv_lun bb_shrug_lun bb_spinte_mar '+
-  'bb_croci_mar bb_janicki_mar bb_inclfr_mar bb_rem_bil_mar bb_press_gio bb_alzlat2_gio bb_spinte_inc_gio bb_crocinv2_gio bb_rum_ven bb_alzlat_light_ven '+
+  'bb_croci_mar bb_janicki_mar bb_inclfr_mar bb_rem_bil_mar bb_press_gio bb_alzlat2_gio bb_spinte_inc_gio bb_crocinv2_gio bb_clown_gio bb_rum_ven bb_alzlat_light_ven '+
   'wup_m_lun wup_m_mar wup_m_gio wup_m_ven wup_calf_pom_lun wup_calf_pom_mar wup_calf_pom_gio wup_calf_pom_ven skull_m_lun curl70_m_lun alzlat_m_lun '+
   'press_sp_p_lun spinte_p_lun alzfr_m_mar shrug_p_mar rematore50_p_mar skull_sed_m_gio crocinv_m_gio alzlat_pip_p_gio spinte_inc_p_gio stacchi_m_ven '+
   'alzlat_p_ven crocinv_p_ven croci_p_ven rem_piedi cast_press strength_mar upper_ven cfs_str_lun cfs_str_mar cfs_str_gio cfs_upper_ven').split(' '));
-const KG_LATO=new Set(('bb_hammer_lun bb_rematore_mar bb_alzlat_lean_mar bb_clown_gio rematore_p_lun hammer_m_mar alzlat_lean_p_mar preacher_m_gio '+
+const KG_LATO=new Set(('bb_hammer_lun bb_rematore_mar bb_alzlat_lean_mar rematore_p_lun hammer_m_mar alzlat_lean_p_mar preacher_m_gio '+
   'tric_schiena_m_ven curl_pip_m_ven bulg_p_ven kickback rem_panca swipe gamacast shoulder_park dondolio clean_front').split(' '));
 // Piu' movimenti con pesi diversi e un campo solo per scriverli (alzate a 6 e
 // curl a 10): i kg non si possono sapere giusti, e la pagina dice che e' una stima.

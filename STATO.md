@@ -60,6 +60,10 @@ nell'app e arriva da sola sul telefono con l'aggiornamento.
   una serie a 25 kg e decidere li'. Il promemoria e' nella nota dei quattro
   esercizi. Fino ad allora i pesi in scheda non cambiano
 
+- **Combinati di CrossFit con piu' pesi** (alzate a 6 kg e curl a 10 nello stesso
+  esercizio): oggi i kg sono una stima, e Statistiche lo scrive. Per averli giusti
+  il Log dovrebbe accettare `6+10` nel peso, e cambierebbe anche Progressi
+
 Le altre proposte del 24 dicembre 2026 sono applicate: numeri in
 `RICERCA.md`, sezione 20.
 
