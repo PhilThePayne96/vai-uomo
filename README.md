@@ -193,6 +193,16 @@ si fondono per data. Un segno tolto resta tolto.
 
 ## Mentre registri
 
+**Una serie aperta alla volta.** Le altre sono una riga con quello che hai
+scritto: spunta verde se e' fatta, arancione se manca qualcosa (`16 kg × ?`),
+"da fare" se e' vuota. Si apre toccandola.
+
+**I tasti + e -** del peso passano fra i pesi che ci sono in casa: manubri 6, 10,
+16 e 25, kettlebell 18, 24 e 40, clave 5, 7,5, 12,5 e 20. Stanno in `TAGLI`, in
+`index.html`: un peso nuovo va aggiunto li'. Quelli delle ripetizioni vanno di
+una in una, di 5 secondi per le durate, e di `12+3+3` muovono l'ultimo numero. A
+campo vuoto il primo tocco prende il numero grigio. A mano si scrive tutto.
+
 Per ogni esercizio il Log mostra **l'ultima volta che l'hai fatto** (data,
 serie, RIR, nota) e la usa come suggerimento nei campi: e' il numero da
 battere. Il numero di serie arriva dalla prescrizione del blocco
@@ -203,8 +213,10 @@ nel Log e sulla Home c'e' **Riprendi**. Sparisce solo con Salva o Scarta.
 
 Se hai fatto esattamente quello che dice la scheda, **Fatto come da
 scheda** compila peso e reps di tutte le serie con un tocco. Se scrivi solo
-le ripetizioni, si salva il peso grigio che hai davanti; per una serie a
-corpo libero scrivi 0. Il **RIR** resta vuoto finche' non tocchi il cursore.
+le ripetizioni, si salva il peso grigio che hai davanti, che segue quello della
+serie prima se l'hai cambiato; per una serie a
+corpo libero scrivi 0. Il **RIR** ha sei tasti, da 0 a 5: resta vuoto finche'
+non ne tocchi uno, e un secondo tocco lo toglie.
 Al Salva l'app elenca gli esercizi rimasti senza serie, o con serie senza
 ripetizioni, e chiede se li hai fatti come da scheda. Se compila lei, il RIR
 gia' segnato resta. Poi elenca AMRAP, EMOM e tempi senza risultato: li scrivi,
@@ -220,7 +232,7 @@ un lampo breve, e il rating scelto diventa giallo pieno.
 
 I pulsanti Avanti, Riepilogo e Salva restano sempre visibili sopra la
 barra in basso. Gli esercizi fuori dalla sessione stanno chiusi dietro
-**+ Aggiungi altri esercizi**.
+**Aggiungi altri esercizi**.
 
 ## Il blocco BLK: globale e per esercizio
 

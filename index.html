@@ -130,7 +130,7 @@ h3{font-size:14px;font-weight:700;color:var(--muted);margin-bottom:8px}
 .btn:active{opacity:.7}
 .btn-accent{background:var(--accent);color:var(--accink)}
 .btn-ghost{background:var(--bg3);color:var(--text)}
-.btn-sm{padding:8px 13px;min-height:42px;border-radius:12px;font-size:14px}
+.btn-sm{padding:8px 13px;min-height:44px;border-radius:12px;font-size:14px}
 .btn-danger{background:var(--kb4);color:var(--kt4)}
 .btn-full{width:100%;justify-content:center}
 .btn-accent.btn-full{min-height:54px;font:700 21px var(--num)}
@@ -244,20 +244,63 @@ label{font-size:13px;color:var(--muted);margin-bottom:4px;display:block;font-wei
 .ex-vid:active{opacity:.6}
 .ex-row-note{font-size:11px;color:var(--muted);font-style:italic;margin-top:5px;line-height:1.5;display:block}
 .ex-row-note.closed{display:none}
-.sep{background:var(--bg4);padding:6px 12px;font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:1px;border-radius:5px;margin:10px 0 6px}
 
 /* LOG */
 .log-step{display:none}.log-step.active{display:block}
-.sess-item{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;transition:border-color .15s}
+.tondo{width:44px;height:44px;border:0;border-radius:50%;background:var(--bg3);color:var(--text);display:grid;place-items:center;flex:none;cursor:pointer}
+.testa{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.testa>div{flex:1;min-width:0}
+.testa h2,#lsExN{font:700 30px/1.12 var(--num);margin:0;text-wrap:balance}
+.gruppo{font-size:14px;font-weight:700;color:var(--muted);margin:18px 2px 9px}
+.sess-item,.ex-sel{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:12px 14px;min-height:62px;cursor:pointer;display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.sess-item>div:first-child,.ex-sel>div:first-child{flex:1;min-width:0}
+.sess-item>.ico{color:var(--muted)}
 .sess-item:active{border-color:var(--forte)}
-.ex-sel{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:12px 14px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;transition:border-color .15s}
 .ex-sel.selected{border-color:var(--forte);background:var(--tinta)}
-.series-block{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:10px}
-.series-num{font:700 21px var(--num);color:var(--text);margin-bottom:8px}
-.rir-slider{-webkit-appearance:none;appearance:none;background:var(--bg4);height:4px;border-radius:2px;outline:none;width:100%}
-.rir-slider.vuoto{opacity:.35}
-.rir-slider::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--accent);cursor:pointer}
-.chkbox{width:20px;height:20px;border:2px solid var(--border);border-radius:4px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.chkbox{width:28px;height:28px;border:2px solid var(--spento);border-radius:50%;flex:none;display:grid;place-items:center;color:transparent}
+.chkbox .ico{width:17px;height:17px;stroke-width:3}
+.selected .chkbox{background:var(--accent);border-color:var(--accent);color:var(--accink)}
+.avanza{display:flex;gap:3px;height:6px;margin-top:7px}
+.avanza i{flex:1;min-width:0;border-radius:3px;background:var(--bg4)}
+.avanza .qui{background:var(--warm)}.avanza .fatto{background:var(--forte)}
+.riga-ex{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:10px 0 6px}
+.riga-ex .badge{font-size:14.5px;padding:7px 13px}
+.riga-ex .ex-vid{min-height:44px;padding:0 15px 0 12px;gap:7px;border-radius:22px;background:var(--bg3);font-size:14px}
+.avviso{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:14px;font-weight:600;color:var(--orange)}
+.ultima{display:flex;gap:10px;margin:12px 2px;font-size:14px;line-height:1.45}
+.ultima .ico{color:var(--muted);margin-top:1px}
+.ultima b{font-size:15px}
+/* Una serie aperta alla volta. Quelle chiuse restano nella pagina coi loro
+   campi, solo nascosti: bozza e Salva leggono sempre tutte le serie. */
+.series-block{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);margin-bottom:9px;scroll-margin:8px 0 100px}
+.series-block.aperta{border:2px solid var(--forte)}
+.serie-riga{display:flex;align-items:center;gap:11px;width:100%;min-height:54px;padding:9px 14px;border:0;background:none;color:var(--text);font:600 16px var(--font);text-align:left;cursor:pointer}
+.serie-riga b{flex:1;font-weight:600;white-space:nowrap}
+.serie-riga b span{display:none}
+.aperta .serie-riga b{font:700 25px/1 var(--num)}.aperta .serie-riga b span{display:inline}
+.serie-stato{width:28px;height:28px;border-radius:50%;border:2px solid var(--spento);display:grid;place-items:center;flex:none;color:transparent}
+.serie-stato .ico{width:17px;height:17px;stroke-width:3}
+.fatta .serie-stato{background:var(--k1);border-color:var(--k1);color:#fff}
+.monca .serie-stato{border:2px dashed var(--orange)}
+.serie-val{min-width:0;font-size:15px;text-align:right;color:var(--muted);overflow-wrap:anywhere}
+.fatta .serie-val{color:var(--text)}.monca .serie-val{color:var(--orange)}
+.aperta .serie-val,.serie-corpo{display:none}
+.aperta .serie-corpo{display:block;padding:2px 14px 15px}
+.campi{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:10px}
+.campi.lunghi{grid-template-columns:1fr}
+.pas{display:grid;grid-template-columns:46px minmax(0,1fr) 46px;align-items:center;background:var(--bg3);border:1px solid transparent;border-radius:14px}
+.pas:focus-within{border-color:var(--forte)}
+.pas button{height:60px;border:0;background:none;color:var(--forte);display:grid;place-items:center;cursor:pointer}
+.pas button .ico{width:23px;height:23px;stroke-width:2.3}
+.pas button:disabled{opacity:.3;cursor:default}
+.pas input{height:60px;padding:0;border:0;border-radius:0;background:none;text-align:center;font:700 36px/1 var(--num)}
+.pas input.lungo{font-size:23px}
+.pas input::placeholder{color:var(--muted);opacity:.88;font-weight:600}
+.eti{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;font-weight:500;color:var(--muted);margin:13px 0 5px}
+.rir{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.rir button{min-height:46px;border:0;border-radius:11px;background:var(--bg3);color:var(--text);font:700 20px var(--num);cursor:pointer}
+.rir button.on{background:var(--accent);color:var(--accink)}
+.campo{margin-top:16px}
 /* I pulsanti del Log restano incollati sopra la barra in basso. In fondo a
    una lista lunga finivano sotto la barra dell'iPhone: per toccarli bisognava
    tirare la pagina, che rimbalzava giu' prima del tocco. */
@@ -302,7 +345,7 @@ label{font-size:13px;color:var(--muted);margin-bottom:4px;display:block;font-wei
 
 /* SETTINGS */
 .seg{display:flex;gap:4px;background:var(--bg3);border-radius:14px;padding:4px}
-.seg button{flex:1;min-height:42px;border:0;border-radius:11px;background:none;color:var(--muted);font:600 15px var(--font);cursor:pointer}
+.seg button{flex:1;min-height:44px;border:0;border-radius:11px;background:none;color:var(--muted);font:600 15px var(--font);cursor:pointer}
 .seg button.on{background:var(--accent);color:var(--accink)}
 .blk-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px}
 .blk-opt{border:2px solid var(--border);border-radius:9px;padding:12px;cursor:pointer;text-align:center;transition:border-color .15s}
@@ -418,44 +461,49 @@ label{font-size:13px;color:var(--muted);margin-bottom:4px;display:block;font-wei
 
 <!-- LOG -->
 <div id="page-log" class="page">
-  <h1 style="margin-bottom:16px">Log sessione</h1>
   <div class="log-step active" id="ls1">
+    <h1 style="margin-bottom:14px">Log sessione</h1>
     <div id="lsBozza"></div>
-    <h3>Che sessione fai?</h3>
+    <h2 style="margin:0">Che sessione fai?</h2>
     <div id="stList"></div>
   </div>
   <div class="log-step" id="ls2">
-    <div class="hrow">
-      <div><h2 id="lsName">—</h2><div style="font-size:12px;color:var(--muted)">Seleziona gli esercizi fatti</div></div>
-      <button class="btn btn-ghost btn-sm" onclick="lsGo(1)">← Indietro</button>
+    <div class="testa">
+      <button class="tondo" aria-label="Torna alle sessioni" onclick="lsGo(1)"><svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div><h2 id="lsName"></h2><div class="t2">Seleziona gli esercizi fatti</div></div>
     </div>
     <div id="lsExList"></div>
-    <div class="log-actions"><button class="btn btn-accent btn-full" id="lsGoBtn" onclick="lsGo(3)">Avanti →</button></div>
+    <div class="log-actions"><button class="btn btn-accent btn-full" id="lsGoBtn" onclick="lsGo(3)">Avanti</button></div>
   </div>
   <div class="log-step" id="ls3">
-    <div class="hrow">
-      <div><h2 id="lsExN">—</h2><div style="font-size:12px;color:var(--forte)" id="lsExP">—</div></div>
-      <button class="btn btn-ghost btn-sm" onclick="lsGo(2)">← Indietro</button>
+    <div class="testa">
+      <button class="tondo" aria-label="Torna all'elenco degli esercizi" onclick="lsGo(2)"><svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div><div class="t2" id="lsDove"></div><div class="avanza" id="lsAvanza" aria-hidden="true"></div></div>
     </div>
+    <h2 id="lsExN"></h2>
+    <div id="lsExP"></div>
     <div id="lsInputs"></div>
-    <div class="log-actions" style="display:flex;gap:8px">
-      <button class="btn btn-ghost" style="flex:1" id="lsPrevBtn" onclick="lsPrev()">← Prev</button>
-      <button class="btn btn-accent" style="flex:2" id="lsNextBtn" onclick="lsNext()">Avanti →</button>
+    <div class="log-actions" style="display:flex;gap:9px">
+      <button class="btn btn-ghost" style="width:60px;padding:0;min-height:54px" id="lsPrevBtn" aria-label="Esercizio prima" onclick="lsPrev()"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="btn btn-accent btn-full" style="flex:1" id="lsNextBtn" onclick="lsNext()">Avanti</button>
     </div>
   </div>
   <div class="log-step" id="ls4">
-    <div class="hrow"><h2>Riepilogo</h2><button class="btn btn-ghost btn-sm" onclick="lsGo(3)">← Indietro</button></div>
-    <div class="card" id="lsSumm"></div>
-    <div style="margin-top:12px"><label>Giorno dell'allenamento</label><input type="date" id="lsData"></div>
-    <div style="margin-top:12px"><label>Note sessione</label>
+    <div class="testa">
+      <button class="tondo" aria-label="Torna agli esercizi" onclick="lsGo(3)"><svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div><h2>Riepilogo</h2></div>
+    </div>
+    <div class="card" id="lsSumm" style="padding:6px 16px"></div>
+    <div class="campo"><label for="lsData">Giorno dell'allenamento</label><input type="date" id="lsData"></div>
+    <div class="campo"><label for="lsNotes">Note sessione</label>
     <textarea id="lsNotes" rows="3" placeholder="Come ti sei sentito? Qualcosa da migliorare?"></textarea></div>
-    <div style="margin-top:10px"><label>Rating sessione</label>
-    <div style="display:flex;gap:8px;margin-top:6px">
-      <button class="btn btn-ghost btn-sm" id="r1" onclick="setRating(1)">😴 Scarsa</button>
-      <button class="btn btn-ghost btn-sm" id="r2" onclick="setRating(2)">👍 Ok</button>
-      <button class="btn btn-ghost btn-sm" id="r3" onclick="setRating(3)">🔥 Ottima</button>
+    <div class="campo"><label>Com'è andata</label>
+    <div class="seg" role="group" aria-label="Com'è andata">
+      <button id="r1" onclick="setRating(1)">Scarsa</button>
+      <button id="r2" onclick="setRating(2)">Ok</button>
+      <button id="r3" onclick="setRating(3)">Ottima</button>
     </div></div>
-    <div class="log-actions"><button class="btn btn-accent btn-full" onclick="saveSession()">💾 Salva</button></div>
+    <div class="log-actions"><button class="btn btn-accent btn-full" onclick="saveSession()">Salva</button></div>
   </div>
 </div>
 
@@ -745,7 +793,7 @@ const SCHEDE = {
           { giorno:"MARTEDÌ – Mattina", sessione:"cf_mar_mat", colore:"#0a1a1a",
             note:"⚠️ GAMBE LEGGERE — NO Goblet oggi · Schiena + Upper: Push Press + Row + Burpees",
             exs:[
-              {id:"chipper", name:"Chipper for time — Schiena + Upper body", target:"Capacità aerobica + dorsali + spalle", peso:"KB 24 kg / DB 10 kg (push press) / DB 16 kg (row)", note:"30 KB Swing · 20 Push Press DB 10 kg · 15 DB Bent-over Row DB 16 kg · 10 Renegade Row · 8 Burpees. ⚠️ Niente Goblet Squat: quadricipiti affaticati.", blk:{"1":"Scala -30%","2":"Rx","3":"Rx","4":"Rx+"}, vid:"https://www.youtube.com/results?search_query=kettlebell+swing+push+press+renegade+row+burpees+chipper"},
+              {id:"chipper", name:"Chipper for time — Schiena + Upper body", target:"Capacità aerobica + dorsali + spalle", peso:"KB 24 kg / DB 10 kg (push press) / DB 16 kg (row)", note:"30 KB Swing · 20 Push Press DB 10 kg · 15 DB Bent-over Row DB 16 kg · 10 Renegade Row · 8 Burpees. Niente Goblet Squat: quadricipiti affaticati.", blk:{"1":"Scala -30%","2":"Rx","3":"Rx","4":"Rx+"}, vid:"https://www.youtube.com/results?search_query=kettlebell+swing+push+press+renegade+row+burpees+chipper"},
             ] },
           { giorno:"MARTEDÌ – Pomeriggio", sessione:"cf_mar_pom", colore:"#0a1a1a",
             note:"⚠️ GAMBE LEGGERE — Stacchi Rumeni ok · NO Affondi · Squat CL + Curl + Alzate",
@@ -945,7 +993,7 @@ const EX_SCHEDE = (()=>{
 // mod: quando hai cambiato blocco, target, inizio, eccezioni. Fra telefono,
 // backup e PC vince il cambio piu' recente.
 let S={block:1,week:1,target:4,inizio:'',sessions:[],exBLK:{},deleted:[],days:{},mod:{},corpo:{}};
-const VERSIONE='2026-12-24.16';   // la aggiorna  node controlla.js --versione
+const VERSIONE='2026-12-24.17';   // la aggiorna  node controlla.js --versione
 const IMPOSTAZIONI=['block','target','inizio','exBLK'];
 const LIM={block:[1,4],target:[1,8]};
 function valida(k,v){return LIM[k]?Number.isInteger(v)&&v>=LIM[k][0]&&v<=LIM[k][1]:k==='inizio'?dataValida(v):!!v&&typeof v==='object'&&!Array.isArray(v);}
@@ -1161,7 +1209,7 @@ function goPage(id){
 //  DASHBOARD
 // ══════════════════════════════════════════════════════════
 // Icone a linea, disegnate qui: le emoji cambiano da un telefono all'altro.
-const ICONE={luna:'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/>',piu:'<path d="M12 5v14M5 12h14"/>',dx:'<path d="M9 5l7 7-7 7"/>',
+const ICONE={ok:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',meno:'<path d="M5 12h14"/>',ora:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/>',luna:'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/>',piu:'<path d="M12 5v14M5 12h14"/>',dx:'<path d="M9 5l7 7-7 7"/>',
   log:'<path d="M2.5 12h2M19.5 12h2M8.5 12h7M4.5 8.5v7M7.5 6v12M16.5 6v12M19.5 8.5v7"/>',
   Camminata:'<circle cx="13" cy="4.2" r="1.7"/><path d="M12.5 8.5l-1 6 3.5 3 1 4M11.5 14.5l-1.5 3.5-3 3.5M12.5 8.5l-3.5 2-.8 3.200M12.5 8.5l2 3 3 1"/>',
   Corsa:'<circle cx="15" cy="4.2" r="1.7"/><path d="M13 8.5l-3 5 4 2.5-1 5.5M10 13.5l-2 3.5H4M13 8.5l-4-.5-2.5 3M13 8.5l2.5 3.5h3.5"/>',
@@ -1174,7 +1222,9 @@ function icona(k){return `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true
 function discoFaccia(b){return `<svg viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="19" fill="var(--k${b})"/><circle cx="19" cy="19" r="14.5" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="1.5"/><circle cx="19" cy="19" r="7" fill="#DDE1E8"/><circle cx="19" cy="19" r="3" fill="#15110E"/></svg>`;}
 // Il nome di una sessione da mostrare: senza emoji davanti e senza trattino lungo.
 // Quello salvato non cambia.
-function nomeSess(s){return String(s.label||s.type||'').replace(/^[^\p{L}\p{N}]+/u,'').replace(/\s+—\s+/g,', ');}
+function nomeSess(s){return nomeEs(s.label||s.type).replace(/^[^\p{L}\p{N}]+/u,'');}
+// Lo stesso per un esercizio: "Warm-up — Calf Raise" si legge "Warm-up, Calf Raise".
+function nomeEs(n){return String(n||'').replace(/\s+[—–]\s+/g,', ');}
 // Il mesociclo e' un bilanciere: ogni settimana entra una coppia di dischi uguali,
 // uno per lato, dal centro verso fuori come in palestra. Due settimane per blocco,
 // stesso colore. Con lo scarico, la 9, si chiudono i fermi. Il colore segue la
@@ -1602,16 +1652,16 @@ function buildSessionTypeList(){
   const el=document.getElementById('stList'); el.innerHTML='';
   // Raggruppa per categoria
   const groups=[
-    {label:"💪 Bodybuilding",items:SESSION_TYPES.filter(t=>t.key.startsWith('bb'))},
-    {label:"🔥 CrossFit",items:SESSION_TYPES.filter(t=>t.key.startsWith('cf'))},
-    {label:"🌿 TacFit / Clubbell",items:SESSION_TYPES.filter(t=>t.key.startsWith('tf'))},
+    {label:"Bodybuilding",items:SESSION_TYPES.filter(t=>t.key.startsWith('bb'))},
+    {label:"CrossFit",items:SESSION_TYPES.filter(t=>t.key.startsWith('cf'))},
+    {label:"TacFit e Clubbell",items:SESSION_TYPES.filter(t=>t.key.startsWith('tf'))},
   ];
   groups.forEach(gr=>{
     const sep=document.createElement('div');
-    sep.className='sep'; sep.textContent=gr.label; el.appendChild(sep);
+    sep.className='gruppo'; sep.textContent=gr.label; el.appendChild(sep);
     gr.items.forEach(t=>{
       const d=document.createElement('div'); d.className='sess-item';
-      d.innerHTML=`<div><div style="font-size:14px;font-weight:700">${t.label}</div><div style="font-size:11px;color:var(--muted);margin-top:2px">${t.desc}</div></div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--forte)" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>`;
+      d.innerHTML=`<div><div class="t1">${esc(nomeSess(t))}</div><div class="t2">${esc(t.desc)}</div></div>${icona('dx')}`;
       d.onclick=()=>startLog(t);
       el.appendChild(d);
     });
@@ -1623,8 +1673,8 @@ async function startLog(t){
   // gia' scritto, anche se era la stessa seduta.
   const b=leggiBozza();
   if(b){
-    const r=await chiedi('Hai una sessione non salvata: '+b.label+', '+quantiScritti(b)+'.\n\nVuoi riprenderla?',
-      [{k:'riprendi',t:'Riprendi',cls:'btn-accent'},{k:'nuova',t:'Buttala e comincia '+t.label,cls:'btn-danger'},{k:'',t:'Annulla'}]);
+    const r=await chiedi('Hai una sessione non salvata: '+nomeSess(b)+', '+quantiScritti(b)+'.\n\nVuoi riprenderla?',
+      [{k:'riprendi',t:'Riprendi',cls:'btn-accent'},{k:'nuova',t:'Buttala e comincia '+nomeSess(t),cls:'btn-danger'},{k:'',t:'Annulla'}]);
     if(r==='riprendi'){riprendiBozza();return;}
     if(r!=='nuova') return;
     buttaBozza();
@@ -1637,7 +1687,7 @@ async function startLog(t){
 }
 // Porta LS sui campi: la usano una seduta nuova e una ripresa.
 function apriLog(){
-  document.getElementById('lsName').textContent=LS.label;
+  document.getElementById('lsName').textContent=nomeSess(LS);
   // Prima il rating restava evidenziato sulla sessione precedente mentre
   // valeva 2, e la nota di una sessione abbandonata passava alla successiva.
   document.getElementById('lsNotes').value=LS.nota;
@@ -1693,15 +1743,15 @@ function riprendiBozza(){
   if(b.passo===4) lsGo(4);
 }
 async function scartaBozza(){
-  const r=await chiedi('Scartare la sessione non salvata? Quello che hai scritto si perde.',[{k:'si',t:'🗑 Scarta',cls:'btn-danger'},{k:'',t:'Annulla'}]);
+  const r=await chiedi('Scartare la sessione non salvata? Quello che hai scritto si perde.',[{k:'si',t:'Scarta',cls:'btn-danger'},{k:'',t:'Annulla'}]);
   if(r==='si'){buttaBozza();mostraBozza();renderDashboard();}
 }
 function mostraBozza(){
   const el=document.getElementById('lsBozza'), b=leggiBozza();
-  el.innerHTML=b?`<div class="card" style="border-color:var(--forte)"><div style="font-size:14px;font-weight:700">Sessione in corso</div>
-    <div style="font-size:12px;color:var(--muted);margin:4px 0 10px">${esc(b.label)} · ${esc(dataBreve(b.inizio))} · ${quantiScritti(b)}</div>
-    <div style="display:flex;gap:8px"><button class="btn btn-accent btn-sm" style="flex:2;justify-content:center" onclick="riprendiBozza()">Riprendi</button>
-    <button class="btn btn-ghost btn-sm" style="flex:1;justify-content:center" onclick="scartaBozza()">Scarta</button></div></div>`:'';
+  el.innerHTML=b?`<div class="card" style="border:2px solid var(--forte);margin-bottom:18px"><div class="t1">Sessione in corso</div>
+    <div class="t2" style="margin:3px 0 12px">${esc(nomeSess(b))} · ${esc(dataBreve(b.inizio))} · ${quantiScritti(b)}</div>
+    <div style="display:flex;gap:8px"><button class="btn btn-accent" style="flex:2;justify-content:center" onclick="riprendiBozza()">Riprendi</button>
+    <button class="btn btn-ghost" style="flex:1;justify-content:center" onclick="scartaBozza()">Scarta</button></div></div>`:'';
 }
 
 // Build a flat map of ALL exercises including inline ones in CF schede
@@ -1718,48 +1768,41 @@ function getAllEx(){
 }
 
 function buildLogExList(key){
-  const preset=LOG_PRESETS[key]||[];
+  const preset=LOG_PRESETS[key]||[], tutti=getAllEx();
   const el=document.getElementById('lsExList'); el.innerHTML='';
   const scelto=id=>LS.exs.some(e=>e.id===id);
-  const spunta='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--forte)" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>';
+  const voce=ex=>{
+    const item=document.createElement('div'); item.className='ex-sel'+(scelto(ex.id)?' selected':''); item.dataset.id=ex.id;
+    item.innerHTML=`<div><div class="t1">${esc(nomeEs(ex.name))}</div><div class="t2 ex-sel-meta">${esc(metaLog(ex))}</div></div><div class="chkbox">${icona('ok')}</div>`;
+    item.onclick=()=>toggleExSel(ex,item);
+    return item;
+  };
 
   // Per i preset BB, mostra gli esercizi preselezionati
   if(preset.length){
-    const sep=document.createElement('div'); sep.className='sep'; sep.textContent='Esercizi di oggi (preselezionati)'; el.appendChild(sep);
-    const allEx=getAllEx();
-    preset.forEach(id=>{
-      const ex=allEx[id]; if(!ex) return;
-      const item=document.createElement('div'); item.className='ex-sel'+(scelto(id)?' selected':''); item.dataset.id=id;
-      item.innerHTML=`<div><div style="font-size:14px;font-weight:600">${ex.name}</div><div class="ex-sel-meta" style="font-size:11px;color:var(--muted);margin-top:2px">${metaLog(ex)}</div></div><div class="chkbox" id="chk_${id}">${scelto(id)?spunta:''}</div>`;
-      item.onclick=()=>toggleExSel(ex,item);
-      el.appendChild(item);
-    });
+    const sep=document.createElement('div'); sep.className='gruppo'; sep.textContent='Esercizi di oggi'; el.appendChild(sep);
+    preset.forEach(id=>{if(tutti[id]) el.appendChild(voce(tutti[id]));});
   }
 
   // Tutti gli altri esercizi: con un preset restano chiusi dietro un
   // pulsante. Aperti erano oltre cento voci da scorrere per arrivare ad Avanti.
-  const altri=Object.values(getAllEx()).filter(ex=>!preset.includes(ex.id));
+  const altri=Object.values(tutti).filter(ex=>!preset.includes(ex.id));
   const box=document.createElement('div');
   if(preset.length){
-    const t=document.createElement('button'); t.className='btn btn-ghost btn-sm btn-full'; t.style.marginTop='6px';
-    t.textContent='+ Aggiungi altri esercizi ('+altri.length+')';
-    t.onclick=()=>{const chiuso=box.style.display==='none';box.style.display=chiuso?'block':'none';t.textContent=(chiuso?'− Nascondi':'+ Aggiungi')+' altri esercizi ('+altri.length+')';};
+    const t=document.createElement('button'); t.className='btn btn-ghost btn-sm'; t.style.cssText='width:100%;justify-content:center;margin-top:6px';
+    const scrivi=()=>{const chiuso=box.style.display==='none';t.innerHTML=icona(chiuso?'piu':'meno')+(chiuso?'Aggiungi':'Nascondi')+' altri esercizi ('+altri.length+')';t.setAttribute('aria-expanded',!chiuso);};
+    t.onclick=()=>{box.style.display=box.style.display==='none'?'block':'none';scrivi();};
     el.appendChild(t);
     if(!altri.some(ex=>scelto(ex.id))) box.style.display='none';
-    box.style.marginTop='8px';
+    box.style.marginTop='8px'; scrivi();
   }
-  altri.forEach(ex=>{
-    const item=document.createElement('div'); item.className='ex-sel'+(scelto(ex.id)?' selected':''); item.dataset.id=ex.id;
-    item.innerHTML=`<div><div style="font-size:14px;font-weight:600">${ex.name}</div><div class="ex-sel-meta" style="font-size:11px;color:var(--muted);margin-top:2px">${metaLog(ex)}</div></div><div class="chkbox" id="chk_${ex.id}">${scelto(ex.id)?spunta:''}</div>`;
-    item.onclick=()=>toggleExSel(ex,item);
-    box.appendChild(item);
-  });
+  altri.forEach(ex=>box.appendChild(voce(ex)));
   el.appendChild(box);
   contaSel();
 }
 function contaSel(){
   const n=LS.exs.length;
-  document.getElementById('lsGoBtn').textContent=n?'Avanti · '+n+(n===1?' esercizio':' esercizi')+' →':'Avanti →';
+  document.getElementById('lsGoBtn').innerHTML='Avanti'+(n?', '+quante(n,'esercizio','esercizi'):'')+icona('dx');
 }
 
 // Nel Log comanda l'eccezione impostata sulla scheda di provenienza; se
@@ -1777,7 +1820,9 @@ function blkLog(exId){
 function blkEx(ex){return LS.blk[ex.id]||blkLog(ex.id);}
 // Se lo vuoi fare al BLK nuovo, lo dici tu dall'esercizio.
 function usaBlkNuovo(){const ex=LS.exs[LS.idx];leggiCampi();LS.blk[ex.id]=blkLog(ex.id);renderInputs();salvaBozza();}
-function metaLog(ex){const b=blkEx(ex);return (ex.blk?.[b]||'—')+' · '+ex.peso;}
+// Il trattino al posto del peso (warm-up a minuti) non si mostra.
+function pesoScheda(ex){return /^[—–-]?$/.test(String(ex.peso||'').trim())?'':ex.peso;}
+function metaLog(ex){return [ex.blk&&ex.blk[blkEx(ex)],pesoScheda(ex)].filter(Boolean).join(' · ');}
 // Il Log calcolava serie e prescrizioni una volta sola, all'apertura della
 // sessione: cambiando BLK nella scheda (o il blocco globale) e tornando qui
 // restavano i numeri vecchi. Ora si ricalcola a ogni cambio e a ogni ritorno.
@@ -1818,10 +1863,8 @@ function toggleExSel(ex,item){
     const dopo=pos===-1?-1:LS.exs.findIndex(e=>{const j=pre.indexOf(e.id);return j===-1||j>pos;});
     if(dopo===-1) LS.exs.push(ex); else LS.exs.splice(dopo,0,ex);
     item.classList.add('selected');
-    document.getElementById('chk_'+ex.id).innerHTML=`<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--forte)" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>`;
   } else {
     LS.exs.splice(i,1); item.classList.remove('selected');
-    document.getElementById('chk_'+ex.id).innerHTML='';
   }
   // A meta' seduta si torna sull'esercizio dov'eri: togliendone uno gia' fatto
   // il posto slittava, e Avanti ne saltava uno.
@@ -1885,29 +1928,96 @@ function comeDaScheda(){
   const b=blkEx(ex), p=prescrizione(ex,b), s=String(ex.blk[b]);
   for(let i=0;i<serieEx(ex,b);i++){
     const kg=document.getElementById('lp'+i), rp=document.getElementById('lr'+i);
-    if(kg&&!kg.value&&p.peso) kg.value=p.peso;
+    if(kg&&!kg.value) kg.value=kg.dataset.segue||p.peso;
     if(rp&&!rp.value&&p.reps) rp.value=p.reps;
   }
-  salvaBozza();
-  toast(!p.reps?'Peso compilato: scrivi reps o durata':
+  aggiornaSerie(); salvaBozza();
+  toast(!p.reps?'Peso compilato: scrivi ripetizioni o durata':
     /myo/i.test(s)?'Compilato: aggiungi le myo, es. '+p.reps+'+3+3':
-    !p.peso&&!/corpo libero/i.test(s)&&/\d\s*kg/i.test(ex.peso||'')?'Reps compilate: scrivi il peso':'Compilato come da scheda ✓');
+    !p.peso&&!/corpo libero/i.test(s)&&/\d\s*kg/i.test(ex.peso||'')?'Ripetizioni compilate: scrivi il peso':'Compilato come da scheda');
 }
+
+// I pesi che ci sono in casa: + e - passano da uno all'altro. A mano si scrive
+// qualunque numero.
+const TAGLI={DB:[6,10,16,25],KB:[18,24,40],CL:[5,7.5,12.5,20]};
+function tagli(ex){
+  const s=[ex.peso].concat(Object.values(ex.blk||{})).join(' ');
+  let t=[].concat(/\bDB\b/.test(s)?TAGLI.DB:[],/KB/.test(s)?TAGLI.KB:[],/\bclav[ae]\b|\bCL\b/i.test(s)?TAGLI.CL:[]);
+  const niente=!t.length; if(niente) t=TAGLI.DB.concat(TAGLI.KB);
+  if(niente||/corpo libero/i.test(s)) t.push(0);
+  return t.sort((a,b)=>a-b);
+}
+function soloNumero(v){return /^\d+(?:[.,]\d+)?$/.test(v);}
+// Il peso dopo (d=1) o prima (d=-1), null se non c'e'. "6+10" non si tocca.
+function pesoDopo(ex,v,d){
+  if(!soloNumero(v)) return null;
+  const n=kgNum(v), t=tagli(ex), k=d>0?t.find(x=>x>n):t.reverse().find(x=>x<n);
+  return k==null?null:String(k);
+}
+// Una ripetizione, o 5 secondi, in piu' o in meno. Delle myo ("12+3+3") e di
+// "7 round" si muove l'ultimo numero, quello che stai contando.
+function repsDopo(v,d,aSecondi){
+  v=apici(v).trim();
+  const t=v.match(/^(\d+)(?:'(?!')|(:))\s*(\d{1,2})?(?:'')?$/);
+  if(t&&t[3]==null) return t[2]||Number(t[1])+d<1?null:(Number(t[1])+d)+"'";
+  if(t){
+    const s=Number(t[1])*60+Number(t[3])+5*d, m=Math.floor(s/60), r=String(s%60).padStart(2,'0');
+    return s<5?null:t[2]?m+':'+r:m?m+"'"+r+"''":s+"''";
+  }
+  const u=v.match(/^(.*?)(\d+)(\D*)$/s); if(!u) return null;
+  const passo=/^\s*''/.test(u[3])||(aSecondi&&!u[1]&&!u[3])?5:1, n=Number(u[2])+passo*d;
+  return n<passo?null:u[1]+n+u[3];
+}
+// Cosa scriverebbe il tasto. A campo vuoto il primo tocco prende il numero
+// grigio, che finche' resta grigio e' solo un suggerimento.
+function prossimo(e,d){
+  const ex=LS.exs[LS.idx], v=e.value.trim(), peso=e.id[1]==='p';
+  if(!v) return e.dataset.grigio||(!peso&&d>0?'1':null);
+  return peso?pesoDopo(ex,v,d):repsDopo(v,d,eATempo(ex,ex));
+}
+function passoCampo(id,d){
+  const e=document.getElementById(id), n=prossimo(e,d); if(n==null) return;
+  e.value=n; aggiornaSerie(); salvaBozza();
+}
+// Cambiato il peso in una serie, il grigio di quelle dopo lo segue: con 10 al
+// posto di 16 nella prima, scritte solo le ripetizioni la seconda si salvava a 16.
+// Se il peso e' quello suggerito, ognuna tiene il suo (l'ultima volta 16, 16 e 10).
+function seguiPeso(){
+  let segue='';
+  for(let i=0,e;e=document.getElementById('lp'+i);i++){
+    const base=e.dataset.base, g=segue||base, v=e.value.trim().replace(',','.')||g;
+    e.dataset.segue=segue; e.placeholder=g||e.dataset.finto; e.dataset.grigio=g||e.dataset.primo;
+    segue=soloNumero(v)&&kgNum(v)!==(kgNum(base)||0)?v:'';
+  }
+}
+// Il peso grigio che si salva se scrivi solo le ripetizioni.
+function pesoGrigio(i){const g=document.getElementById('lp'+i)?.placeholder||'';return soloNumero(g)?g.replace(',','.'):'';}
+function serieFatta(x,ex,b){return !!x&&(!!String(x.reps||'').trim()||(!!String(x.peso||'').trim()&&bastaPeso(ex,b)));}
 
 function renderInputs(){
   const ex=LS.exs[LS.idx];
   const curB=blkEx(ex), adesso=blkLog(ex.id);
   const eccezione=curB===adesso&&curB!==String(S.block);
-  LS.disegno={id:ex.id,blk:curB};
-  document.getElementById('lsExN').textContent=ex.name;
-  document.getElementById('lsExP').innerHTML=esc((ex.blk?.[curB]||'—')+' · '+ex.peso)+
-    (eccezione?' · <span style="color:var(--orange)">eccezione BLK'+esc(curB)+'</span>':'')+
-    (curB!==adesso?' · <span style="color:var(--orange)">compilato al BLK'+esc(curB)+' · <a href="#" onclick="usaBlkNuovo();return false" style="color:var(--forte)">passa al BLK'+esc(adesso)+'</a></span>':'');
+  const n=LS.exs.length, prima=LS.disegno;
+  document.getElementById('lsDove').textContent=nomeSess(LS)+' · '+(LS.idx+1)+' di '+n;
+  document.getElementById('lsAvanza').innerHTML=LS.exs.map((e,i)=>`<i class="${serieLog(e).length?'fatto':i===LS.idx?'qui':''}"></i>`).join('');
+  document.getElementById('lsExN').textContent=nomeEs(ex.name);
+  document.getElementById('lsExP').innerHTML=`<div class="riga-ex">${ex.blk&&ex.blk[curB]?`<span class="badge b${esc(curB)}">${esc(ex.blk[curB])}</span>`:''}${linkVid(ex)}</div>`+
+    (pesoScheda(ex)?`<div class="t2">${esc(pesoScheda(ex))}</div>`:'')+
+    (eccezione?`<div class="avviso">Eccezione BLK${esc(curB)}</div>`:'')+
+    (curB!==adesso?`<div class="avviso">Compilato al BLK${esc(curB)} <button class="btn btn-ghost btn-sm" onclick="usaBlkNuovo()">Passa al BLK${esc(adesso)}</button></div>`:'')+
+    (ex.note?`<div class="t2" style="margin-top:6px">${ex.note}</div>`:'');
+  document.getElementById('lsPrevBtn').disabled=LS.idx===0;
   document.getElementById('lsPrevBtn').style.opacity=LS.idx===0?.3:1;
-  document.getElementById('lsNextBtn').textContent=LS.idx<LS.exs.length-1?`Avanti (${LS.idx+2}/${LS.exs.length}) →`:'Riepilogo →';
+  document.getElementById('lsNextBtn').innerHTML=(LS.idx<n-1?`Avanti, ${LS.idx+2} di ${n}`:'Riepilogo')+icona('dx');
   const prev=LS.data[ex.id]||[];
   // Le serie gia' scritte si vedono tutte, anche se il BLK ne chiede meno.
   const sc=Math.max(serieEx(ex,curB),prev.reduce((n,x,i)=>scritta(x)?i+1:n,0));
+  // Aperta la prima ancora da fare. Ridisegnando lo stesso esercizio (un giro
+  // sulla Home, il BLK cambiato) resta aperta quella che avevi davanti.
+  const resta=prima&&prima.id===ex.id&&prima.aperta<sc;
+  const daFare=Array.from({length:sc}).findIndex((_,i)=>!serieFatta(prev[i],ex,curB));
+  LS.disegno={id:ex.id,blk:curB,aperta:resta?prima.aperta:daFare};
   const prevNote=LS.notes[ex.id]||'';
   const uv=ultimaVolta(ex.id);
   const uvSer=uv?(uv.ex.series||[]):[];
@@ -1921,56 +2031,88 @@ function renderInputs(){
   // esercizi serve la tastiera normale.
   // Lo stesso per chi si fa a tempo ("Registra il tempo", "for time").
   const tastiera=/myo|''|'|\+|min\b|round|superset/i.test(String((ex.blk&&ex.blk[curB])||''))||aTempo(ex)?'text':'numeric';
-  let html=`<div style="display:flex;align-items:baseline;gap:12px;margin-bottom:10px;flex-wrap:wrap">
-    <div style="font-size:12px;color:var(--muted);font-style:italic;flex:1;min-width:180px">${ex.note||''}</div>
-    ${linkVid(ex)}
-  </div>`;
+  const libero=/corpo libero/i.test((ex.blk&&ex.blk[curB])||'')||/^corpo libero$/i.test(ex.peso||''), t=tagli(ex);
+  // Con due pesi in scheda ("DB 6 kg / DB 10 kg") non c'e' un grigio: + e - partono dal primo.
+  const primo=libero?0:(String(ex.peso||'').match(/\d+(?:[.,]\d+)?/g)||[]).map(kgNum).find(k=>t.includes(k));
+  const cosa=eATempo(ex,ex)?'Durata':repsScheda(ex,curB)?'Ripetizioni':'Ripetizioni o tempo';
+  let html='';
+  if(uv) html+=`<div class="ultima">${icona('ora')}<div><span class="t2">Ultima volta, ${esc(dataBreve(uv.sess.ts))}</span><br><b>${esc(serieConRir(uvSer))}</b>${uv.ex.note?`<div class="t2" style="font-style:italic">${esc(uv.ex.note)}</div>`:''}</div></div>`;
   // Se hai fatto esattamente quello che dice la scheda, un tocco invece di
   // scrivere peso e reps in ogni serie. I suggerimenti grigi nei campi non
   // sono valori: lasciati vuoti, la serie non si salvava.
-  if(pr.peso||pr.reps) html+=`<button class="btn btn-ghost btn-full" style="margin-bottom:10px" onclick="comeDaScheda()">✓ Fatto come da scheda · ${esc(ex.blk[curB])}</button>`;
-  if(uv){
-    const dt=dataBreve(uv.sess.ts);
-    html+=`<div class="card" style="background:var(--bg3);padding:10px 12px;margin-bottom:10px">
-      <div style="font-size:11px;color:var(--muted)">Ultima volta · ${esc(dt)}</div>
-      <div style="font-size:13px;margin-top:2px">${esc(serieConRir(uvSer))||'—'}</div>
-      ${uv.ex.note?`<div style="font-size:11px;color:var(--muted);margin-top:3px;font-style:italic">${esc(uv.ex.note)}</div>`:''}
-    </div>`;
-  }
+  if(pr.peso||pr.reps) html+=`<button class="btn btn-ghost btn-full" style="margin:12px 0" onclick="comeDaScheda()">${icona('ok')}Fatto come da scheda</button>`;
+  const campo=(id,nome,modo,v,dati,finto,i)=>`<div><label for="${id}">${nome}</label><div class="pas">
+        <button data-id="${id}" data-d="-1" aria-label="${nome}, meno, serie ${i+1}" onclick="passoCampo('${id}',-1)">${icona('meno')}</button>
+        <input type="text" inputmode="${modo}" autocomplete="off" value="${esc(v)}" id="${id}" ${dati} placeholder="${esc(finto)}">
+        <button data-id="${id}" data-d="1" aria-label="${nome}, più, serie ${i+1}" onclick="passoCampo('${id}',1)">${icona('piu')}</button></div></div>`;
+  html+='<div style="height:4px"></div>';
   for(let i=0;i<sc;i++){
     const p=prev[i]||{peso:'',reps:'',rir:''};
     const u=uvSer[i]||{};
-    const grigio=phPeso(u)||pr.peso||ex.peso, nr=p.rir===''||p.rir==null;
+    const kg=String(phPeso(u)||pr.peso||''), rp=String((stessoBlk&&u.reps)||repsScheda(ex,curB)||'');
     html+=`<div class="series-block">
-      <div class="series-num">Serie ${i+1} di ${sc}</div>
-      <div class="row">
-        <div><label>Peso (kg)</label><input type="text" inputmode="decimal" value="${esc(p.peso)}" id="lp${i}" placeholder="${esc(grigio)}"></div>
-        <div><label>Reps / Durata</label><input type="text" inputmode="${tastiera}" value="${esc(p.reps)}" id="lr${i}" placeholder="${esc((stessoBlk&&u.reps)||pr.reps||'es. 12')}"></div>
-      </div>
-      <div style="margin-top:10px">
-        <label>RIR — <span id="rl${i}">${rirLbl(p.rir)}</span></label>
-        <input type="range" class="rir-slider${nr?' vuoto':''}" min="0" max="5" value="${nr?2:esc(p.rir)}" id="lrir${i}" oninput="segnaRir(${i})" onclick="segnaRir(${i})" style="margin-top:6px">
+      <button class="serie-riga" onclick="apriSerie(${i})"><span class="serie-stato">${icona('ok')}</span><b>${sc===1?'Risultato':`Serie ${i+1}<span> di ${sc}</span>`}</b><span class="serie-val"></span></button>
+      <div class="serie-corpo">
+        <div class="campi${tastiera==='text'?' lunghi':''}">
+          ${campo('lp'+i,'Peso (kg)','decimal',p.peso,`data-base="${soloNumero(kg)?kg:''}" data-primo="${primo==null?t[0]:primo}" data-finto="${libero?'libero':'kg'}"`,'',i)}
+          ${campo('lr'+i,cosa,tastiera,p.reps,`data-grigio="${esc(rp)}"`,rp||'es. 12',i)}
+        </div>
+        <div class="eti"><span>RIR</span><span id="rl${i}"></span></div>
+        <input type="hidden" id="lrir${i}" value="${esc(p.rir)}">
+        <div class="rir" role="group" aria-label="RIR, serie ${i+1}">${RIR.map((x,v)=>`<button data-v="${v}" aria-label="RIR ${v}, ${x}" onclick="segnaRir(${i},${v})">${v}</button>`).join('')}</div>
       </div>
     </div>`;
   }
-  html+=`<div><label>Note esercizio (opzionale)</label><input type="text" id="lexn" value="${esc(prevNote)}" placeholder="es. peso adeguato, gomito ceduto…"></div>`;
+  html+=`<div class="campo"><label for="lexn">Note esercizio (facoltative)</label><input type="text" id="lexn" value="${esc(prevNote)}" placeholder="es. peso adeguato, gomito ceduto"></div>`;
   document.getElementById('lsInputs').innerHTML=html;
+  aggiornaSerie();
+}
+// Riscrive righe chiuse, tasti e RIR da quello che c'e' nei campi: la chiamano
+// ogni tasto, + e -, il RIR e "Fatto come da scheda".
+function aggiornaSerie(){
+  const ex=LS.exs[LS.idx], d=LS.disegno; if(!ex||!d||d.id!==ex.id) return;
+  seguiPeso();
+  document.querySelectorAll('#lsInputs .series-block').forEach((el,i)=>{
+    const x=campiSerie(i), fatta=serieFatta(x,ex,d.blk), aperta=i===d.aperta;
+    // Scritte solo le ripetizioni, il peso che si salva e' quello grigio.
+    const kg=kgNum(x.peso||(x.reps?pesoGrigio(i):'')), pre=kg>0?kg+' kg':'';
+    el.classList.toggle('aperta',aperta); el.classList.toggle('fatta',fatta); el.classList.toggle('monca',!fatta&&segnata(x));
+    el.querySelector('.serie-riga').setAttribute('aria-expanded',aperta);
+    el.querySelector('.serie-val').textContent=(x.reps?(pre?pre+' × ':'')+x.reps:x.peso?(pre||x.peso+' kg')+(fatta?'':' × ?'):x.rir?'':'da fare')+
+      (x.rir?(x.reps||x.peso?' · ':'')+'RIR '+x.rir+(x.reps||x.peso?'':', senza numeri'):'');
+    el.querySelectorAll('.pas input').forEach(e=>e.classList.toggle('lungo',(e.value||e.placeholder).length>4));
+    el.querySelectorAll('.pas button').forEach(b=>{b.disabled=prossimo(document.getElementById(b.dataset.id),Number(b.dataset.d))==null;});
+    el.querySelectorAll('.rir button').forEach(b=>{const on=b.dataset.v===x.rir;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
+    document.getElementById('rl'+i).textContent=RIR[x.rir]||'non segnato';
+  });
+}
+// Quella sopra si chiude e la pagina si accorcia: la riga toccata resta sotto il dito.
+function apriSerie(i){
+  const c=document.activeElement; if(c&&c.tagName==='INPUT') c.blur();
+  const el=document.querySelectorAll('#lsInputs .series-block')[i], y=el.getBoundingClientRect().top;
+  LS.disegno.aperta=LS.disegno.aperta===i?-1:i;
+  aggiornaSerie();
+  document.getElementById('main').scrollTop+=el.getBoundingClientRect().top-y;
+  el.scrollIntoView({block:'nearest'});
+  salvaBozza();
 }
 
-// Il RIR si salva solo se tocchi il cursore: fermo a 2 sembrava una scelta.
-function segnaRir(i){const e=document.getElementById('lrir'+i);e.classList.remove('vuoto');document.getElementById('rl'+i).textContent=rirLbl(e.value);salvaBozza();}
-function rirLbl(v){return['0 – Cedimento 🔴','1 – Quasi cedimento 🟠','2 – Difficile 🟡','3 – Buono 🟢','4 – Facile','5 – Troppo facile'][parseInt(v)]||'non segnato, tocca il cursore';}
+// Il RIR si salva solo se lo tocchi, e un secondo tocco lo toglie: il cursore di
+// prima, fermo a 2, sembrava una scelta.
+const RIR=['Cedimento','Quasi cedimento','Difficile','Buono','Facile','Troppo facile'];
+function segnaRir(i,v){const e=document.getElementById('lrir'+i);e.value=e.value===String(v)?'':String(v);aggiornaSerie();salvaBozza();}
 
 // La tastiera dell'iPhone puo' scrivere gli apici curvi: 1’30’’.
 function apici(t){return String(t).replace(/[’‘′]/g,"'").replace(/[”“″]/g,"''");}
+// Il tastierino italiano dell'iPhone scrive "7,5": parseFloat leggeva 7.
+function campiSerie(i){const v=k=>document.getElementById(k+i)?.value||'';return {peso:v('lp').trim().replace(',','.'),reps:apici(v('lr')).trim(),rir:v('lrir')};}
 function leggiCampi(){
   const ex=LS.exs[LS.idx]; if(!ex||!LS.disegno||LS.disegno.id!==ex.id) return;
   // Le serie a schermo, non quelle del BLK di adesso: se il BLK e' appena
   // cambiato, i campi sono ancora quelli disegnati col vecchio.
   let sc=0; while(document.getElementById('lp'+sc)) sc++;
   const arr=[];
-  // Il tastierino italiano dell'iPhone scrive "7,5": parseFloat leggeva 7.
-  for(let i=0;i<sc;i++) arr.push({peso:(document.getElementById('lp'+i)?.value||'').trim().replace(',','.'),reps:apici(document.getElementById('lr'+i)?.value||'').trim(),rir:document.getElementById('lrir'+i)?.classList.contains('vuoto')?'':document.getElementById('lrir'+i)?.value||''});
+  for(let i=0;i<sc;i++) arr.push(campiSerie(i));
   // La nota va tenuta a parte: JSON.stringify di un array butta via le
   // proprieta' non numeriche, e la nota spariva nel salvataggio.
   LS.notes[ex.id]=document.getElementById('lexn')?.value||'';
@@ -1986,8 +2128,7 @@ function saveExData(){
   leggiCampi();
   const ex=LS.exs[LS.idx]; if(!ex) return;
   (LS.data[ex.id]||[]).forEach((x,i)=>{
-    const g=document.getElementById('lp'+i)?.placeholder||'';
-    if(x.reps&&!x.peso&&/^\d+(?:[.,]\d+)?$/.test(g)) x.peso=g.replace(',','.');
+    if(x.reps&&!x.peso) x.peso=pesoGrigio(i);
   });
 }
 
@@ -2001,14 +2142,14 @@ function renderSummary(){
     const nota=LS.notes[ex.id]||'';
     // Prima una serie senza peso (plank, crunch) spariva dal riepilogo.
     const s=esc(serieConRir(d));
-    html+=`<div class="hist-item"><div style="font-size:13px;font-weight:600">${esc(ex.name)}</div><div style="font-size:12px;margin-top:3px">${s||'—'}</div>${nota?`<div style="font-size:11px;color:var(--muted);margin-top:2px;font-style:italic">${esc(nota)}</div>`:''}</div>`;
+    html+=`<div class="hist-item"><div class="t1">${esc(nomeEs(ex.name))}</div><div class="t2"${s?' style="color:var(--text2)"':''}>${s||'nessuna serie scritta'}</div>${nota?`<div class="t2" style="font-style:italic">${esc(nota)}</div>`:''}</div>`;
   });
-  document.getElementById('lsSumm').innerHTML=html||'<div style="color:var(--muted)">Nessun dato</div>';
+  document.getElementById('lsSumm').innerHTML=html||'<div class="t2" style="padding:10px 0">Nessun dato</div>';
 }
 
 function setRating(v){
   LS.rating=v;
-  [1,2,3].forEach(i=>document.getElementById('r'+i).classList.toggle('on',i===v));
+  [1,2,3].forEach(i=>{const e=document.getElementById('r'+i);e.classList.toggle('on',i===v);e.setAttribute('aria-pressed',i===v);});
   salvaBozza();
 }
 
@@ -2026,10 +2167,11 @@ function vuotiCompilabili(){return LS.exs.filter(ex=>{const b=blkEx(ex);
 function aTempo(ex){return /for time|registra (?:il )?tempo/i.test(ex.name+' '+ex.note);}
 // AMRAP, EMOM, tempi: la scheda non sa il risultato, lo sai solo tu. "3 round
 // KB 18kg" col peso scritto basta cosi'. Warm-up e cool-down non si chiedono.
+function bastaPeso(ex,b){return !repsScheda(ex,b)&&!aTempo(ex)&&/^\d+\s*(?:serie|round|superset|blocchi|giri|eserciz)/i.test(String((ex.blk&&ex.blk[b])||''));}
 function senzaRisultato(ex){
   const b=blkEx(ex), s=serieLog(ex);
   if(repsScheda(ex,b)||/^(?:warm-up|cool-down)/i.test(ex.name)||s.some(x=>x.reps)) return false;
-  return !s.length||aTempo(ex)||!/^\d+\s*(?:serie|round|superset|blocchi|giri|eserciz)/i.test(String((ex.blk&&ex.blk[b])||''));
+  return !s.length||!bastaPeso(ex,b);
 }
 function compilaVuotiDaScheda(){
   let n=0;
@@ -2038,8 +2180,8 @@ function compilaVuotiDaScheda(){
     const d=LS.data[ex.id]||[];
     // Il RIR gia' segnato resta: compilando si perdeva.
     // "Come da scheda" sono tutte le sue serie, col peso che hai scritto tu se c'e'.
-    const n0=serieEx(ex,b), kg=(d.find(x=>x&&x.peso)||p).peso;
-    LS.data[ex.id]=Array.from({length:Math.max(n0,d.length)},(_,i)=>{const x=d[i]||{};
+    const n0=serieEx(ex,b); let kg=(d.find(x=>x&&x.peso)||p).peso;
+    LS.data[ex.id]=Array.from({length:Math.max(n0,d.length)},(_,i)=>{const x=d[i]||{}; if(x.peso) kg=x.peso;
       return i<n0||scritta(x)?{peso:x.peso||(x.reps?'':kg),reps:x.reps||reps,rir:x.rir||''}:{peso:'',reps:'',rir:''};});
     LS.blk[ex.id]=b;
     n++;
@@ -2064,7 +2206,7 @@ async function saveSession(){
     let exs=LS.exs;   // chi resta nella sessione: con Annulla non si toglie niente
     if(!scritto&&(vuotiCompilabili().length||!LS.exs.some(senzaRisultato))){
       const r=await chiedi('Nessuna serie compilata.\n\nI numeri grigi nei campi sono solo suggerimenti: se non li tocchi non vengono salvati. Hai fatto tutto come da scheda?',
-        [{k:'scheda',t:'✓ Sì, compila come da scheda',cls:'btn-accent'},{k:'vuota',t:'Salva senza serie'},{k:'',t:'Annulla'}]);
+        [{k:'scheda',t:'Sì, compila come da scheda',cls:'btn-accent'},{k:'vuota',t:'Salva senza serie'},{k:'',t:'Annulla'}]);
       if(r==='scheda'){
         const n=compilaVuotiDaScheda(); renderSummary();
         LS.saving=false; salvaBozza();
@@ -2078,8 +2220,8 @@ async function saveSession(){
       const v=vuotiCompilabili();
       if(v.length){
         const inizio=e=>serieLog(e).length>0, parte=v.some(inizio);
-        const r=await chiedi((v.length===1?'1 esercizio e\' ':v.length+' esercizi sono ')+(parte?'da completare':'senza serie')+':\n'+v.map(e=>'• '+e.name+(inizio(e)?' (mancano dei numeri)':'')).join('\n')+'\n\nLi hai fatti come da scheda?',
-          [{k:'scheda',t:'✓ Sì, compila come da scheda',cls:'btn-accent'},{k:'togli',t:!parte?'Non li ho fatti: salva senza':v.every(inizio)?"Salva cosi' com'e'":"Togli i vuoti, lascia gli altri cosi'"},{k:'',t:'Annulla'}]);
+        const r=await chiedi((v.length===1?'1 esercizio è ':v.length+' esercizi sono ')+(parte?'da completare':'senza serie')+':\n'+v.map(e=>'• '+nomeEs(e.name)+(inizio(e)?' (mancano dei numeri)':'')).join('\n')+'\n\nLi hai fatti come da scheda?',
+          [{k:'scheda',t:'Sì, compila come da scheda',cls:'btn-accent'},{k:'togli',t:!parte?'Non li ho fatti: salva senza':v.every(inizio)?"Salva così com'è":'Togli i vuoti, lascia gli altri così'},{k:'',t:'Annulla'}]);
         if(r==='scheda'){
           compilaVuotiDaScheda(); renderSummary();
           LS.saving=false; salvaBozza();
@@ -2091,10 +2233,10 @@ async function saveSession(){
       }
       const w=exs.filter(senzaRisultato);
       if(w.length){
-        const r=await chiedi('Manca il risultato di:\n'+w.map(e=>'• '+e.name).join('\n')+'\n\nScrivi round, ripetizioni o tempo.',
-          [{k:'scrivi',t:'Lo scrivo adesso',cls:'btn-accent'},{k:'cosi',t:"Fatto, ma senza numeri: salva cosi'"}].concat(scritto?[{k:'togli',t:'Non fatto: salva senza'}]:[],{k:'',t:'Annulla'}));
+        const r=await chiedi('Manca il risultato di:\n'+w.map(e=>'• '+nomeEs(e.name)).join('\n')+'\n\nScrivi round, ripetizioni o tempo.',
+          [{k:'scrivi',t:'Lo scrivo adesso',cls:'btn-accent'},{k:'cosi',t:'Fatto, ma senza numeri: salva così'}].concat(scritto?[{k:'togli',t:'Non fatto: salva senza'}]:[],{k:'',t:'Annulla'}));
         if(r==='scrivi'){
-          LS.exs=exs; buildLogExList(LS.type); LS.saving=false; lsGo(3); LS.idx=LS.exs.indexOf(w[0]); renderInputs(); salvaBozza();
+          LS.exs=exs; buildLogExList(LS.type); LS.saving=false; lsGo(3); LS.idx=LS.exs.indexOf(w[0]); LS.disegno=null; renderInputs(); salvaBozza();
           return;
         }
         if(r!=='cosi'&&r!=='togli'){LS.saving=false;return;}
@@ -2133,7 +2275,7 @@ function registraSessione(){
   const ok=save();
   // Se il telefono non salva, la bozza resta: magari la prossima volta si'.
   if(ok) try{localStorage.removeItem(BOZZA);}catch(e){}
-  toast(ok?'Sessione salvata ✓':'⚠️ NON salvata: vai in Setup → Esporta');
+  toast(ok?'Sessione salvata':'NON salvata: vai in Setup e premi Esporta');
   setTimeout(()=>{LS=nuovoLS();lsGo(1);document.getElementById('lsNotes').value='';goPage('dashboard');inCima();},800);
 }
 const GIORNI=["Dom","Lun","Mar","Mer","Gio","Ven","Sab"];
@@ -2984,8 +3126,8 @@ document.addEventListener('touchstart',()=>{},{passive:true});
 
 // Swipe: verso sinistra si va alla pagina dopo, verso destra a quella prima,
 // nell'ordine della barra in basso. Sulla striscia della settimana, in Home,
-// cambia invece la settimana, e sulla riga delle date, in Statistiche, il periodo. Non parte dal campo in cui stai scrivendo, dal
-// cursore del RIR con la sua riga, ne' dal grafico di Statistiche, ne' da una fila che scorre gia' di lato.
+// cambia invece la settimana, e sulla riga delle date, in Statistiche, il periodo. Non parte dal campo in cui stai
+// scrivendo, dal grafico di Statistiche, ne' da una fila che scorre gia' di lato.
 const PAGINE=['dashboard','schede','progress','stats','log','settings'];
 function paginaOra(){return document.querySelector('.page.active').id.slice(5);}
 // Scritto e non salvato in un campo che cambiando pagina si ridisegna: uno
@@ -3005,9 +3147,8 @@ zonaSwipe.addEventListener('touchstart',ev=>{
   const t=ev.touches[0], fila=ev.target.closest('.top-tabs');
   // A pagina ingrandita il dito serve a spostarsi.
   const zoom=window.visualViewport&&visualViewport.scale>1.05;
-  const riga=ev.target.closest('div'), rir=riga&&[...riga.children].some(e=>e.type==='range');
   const scrivi=ev.target===document.activeElement&&/^(INPUT|TEXTAREA)$/.test(ev.target.tagName);
-  const no=ev.touches.length!==1||zoom||rir||scrivi||!!ev.target.closest('#stGrafico svg')||(fila&&fila.scrollWidth>fila.clientWidth);
+  const no=ev.touches.length!==1||zoom||scrivi||!!ev.target.closest('#stGrafico svg')||(fila&&fila.scrollWidth>fila.clientWidth);
   TOCCO=no?null:{x:t.clientX,y:t.clientY,ora:Date.now(),sett:!!ev.target.closest('.wk-nav,.day-grid')};
 },{passive:true});
 zonaSwipe.addEventListener('touchcancel',()=>{TOCCO=null;},{passive:true});
@@ -3039,6 +3180,7 @@ setInterval(risveglia,60000);
 // Ogni tasto nel Log aggiorna la bozza; anche quando l'app va in sottofondo.
 document.getElementById('page-log').addEventListener('input',ev=>{
   if(ev.target.id==='lsData'&&ev.target.value){LS.giorno=ev.target.value;LS.scelto=true;}
+  if(ev.target.closest('.series-block')) aggiornaSerie();
   salvaBozza();
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden)salvaBozza();});
