@@ -20,7 +20,8 @@ nell'app e arriva da sola sul telefono con l'aggiornamento.
   Doppio ed esercizi fuori scheda. Le myo-rep stanno solo al BLK4. Numeri in
   `RICERCA.md`, sezione 20
 - **Chi comanda sulle serie**: l'eccezione BLK sul singolo esercizio, poi il
-  blocco globale. Un esercizio gia' compilato tiene il BLK con cui e' stato
+  blocco globale. Il blocco di una scheda sola e' un'eccezione per ognuno dei suoi
+  esercizi, in `exBLK`: nessun dato nuovo da salvare. Un esercizio gia' compilato tiene il BLK con cui e' stato
   fatto. Un'eccezione uguale al globale si toglie da sola
 - **BLK3 mai uguale o piu' facile del BLK2**, e il BLK4 del BLK3: lo controlla
   una prova. CrossFit e TacFit restano fuori da questa regola

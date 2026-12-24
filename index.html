@@ -231,6 +231,9 @@ label{font-size:13px;color:var(--muted);margin-bottom:4px;display:block;font-wei
 .pillola.on{background:var(--tinta);color:var(--forte);border-color:var(--forte)}
 .blocco-ora{display:flex;align-items:center;gap:12px}
 .blocco-ora>svg{width:44px;height:44px;flex:none}
+.sch-blk{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.sch-blk button{min-height:46px;border:0;border-radius:12px;background:var(--bg3);color:var(--text2);font:700 15px var(--font);cursor:pointer}
+.sch-blk button.on{color:var(--discoink)}
 .blocco-ora b{display:block;font:700 23px/1.15 var(--num)}
 .day-scheda{background:var(--bg2);border-radius:var(--r);overflow:hidden;margin-bottom:10px;border:1px solid var(--border)}
 .day-scheda-hdr{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;border:0;background:none;color:var(--text);font-family:var(--font);text-align:left;cursor:pointer}
@@ -264,7 +267,7 @@ label{font-size:13px;color:var(--muted);margin-bottom:4px;display:block;font-wei
 .testa h2,#lsExN{font:700 30px/1.12 var(--num);margin:0;text-wrap:balance}
 .gruppo{font-size:14px;font-weight:700;color:var(--muted);margin:18px 2px 9px}
 .sess-item,.ex-sel{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:12px 14px;min-height:62px;cursor:pointer;display:flex;align-items:center;gap:12px;margin-bottom:8px}
-.sess-item>div:first-child,.ex-sel>div:first-child{flex:1;min-width:0}
+.sess-item>div,.ex-sel>div:first-child{flex:1;min-width:0}
 .sess-item>.ico{color:var(--muted)}
 .sess-item:active{border-color:var(--forte)}
 .ex-sel.selected{border-color:var(--forte);background:var(--tinta)}
@@ -281,6 +284,7 @@ label{font-size:13px;color:var(--muted);margin-bottom:4px;display:block;font-wei
 .come .ico{width:17px;height:17px;transform:rotate(90deg)}
 .come[aria-expanded=true] .ico{transform:rotate(-90deg)}
 .avviso{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:14px;font-weight:600;color:var(--orange)}
+.avviso[hidden]{display:none}
 .ultima{display:flex;gap:10px;margin:12px 2px;font-size:14px;line-height:1.45}
 .ultima .ico{color:var(--muted);margin-top:1px}
 .ultima b{font-size:15px}
@@ -536,7 +540,9 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
   <div class="log-step active" id="ls1">
     <h1 style="margin-bottom:14px">Log sessione</h1>
     <div id="lsBozza"></div>
-    <h2 style="margin:0">Che sessione fai?</h2>
+    <h2>Che sessione fai?</h2>
+    <div class="seg top-tabs" id="logTabs"></div>
+    <div class="pillole" id="logSub" hidden></div>
     <div id="stList"></div>
   </div>
   <div class="log-step" id="ls2">
@@ -629,6 +635,7 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
   <div class="card">
     <div id="cfgBlocchi" role="group" aria-label="Blocco"></div>
     <div class="t2" id="blkNote"></div>
+    <div class="avviso" id="blkDiverse" hidden></div>
   </div>
   <h2 class="gruppo">Mesociclo</h2>
   <div class="card">
@@ -1073,7 +1080,7 @@ const EX_SCHEDE = (()=>{
 // mod: quando hai cambiato blocco, target, inizio, eccezioni. Fra telefono,
 // backup e PC vince il cambio piu' recente.
 let S={block:1,week:1,target:4,inizio:'',sessions:[],exBLK:{},deleted:[],days:{},mod:{},corpo:{}};
-const VERSIONE='2026-12-24.22';   // la aggiorna  node controlla.js --versione
+const VERSIONE='2026-12-24.23';   // la aggiorna  node controlla.js --versione
 const IMPOSTAZIONI=['block','target','inizio','exBLK'];
 const LIM={block:[1,4],target:[1,8]};
 function valida(k,v){return LIM[k]?Number.isInteger(v)&&v>=LIM[k][0]&&v<=LIM[k][1]:k==='inizio'?dataValida(v):!!v&&typeof v==='object'&&!Array.isArray(v);}
@@ -1259,7 +1266,6 @@ function save(daCopiare){
 function init(){
   load();
   buildTopTabs();
-  buildSessionTypeList();
   buildProgSelect();
   renderDashboard();
   renderSettings();
@@ -1287,7 +1293,7 @@ function goPage(id){
   // Setup restava quello di quando avevi aperto l'app: cambiando solo il
   // target, una settimana vecchia nel campo spostava l'inizio del mesociclo.
   if(id==='settings'){renderSettings();renderCorpo();}
-  if(id==='log'){aggiornaLogBLK();mostraBozza();}
+  if(id==='log'){buildSessionTypeList();aggiornaLogBLK();mostraBozza();}
   // Il grafico restava quello di prima: una sessione nuova, un import o
   // Cancella log non si vedevano finche' non riscegli l'esercizio.
   if(id==='progress'){buildProgSelect();loadChart();renderRecent();}
@@ -1568,20 +1574,23 @@ function tastoScheda(nome,cls,on,fai){
   b.className=cls+(on?' on':''); b.setAttribute('aria-pressed',on);
   b.textContent=nome; b.onclick=fai; return b;
 }
+// Le stesse linguette in Schede e nel Log: la scheda che guardi e' quella che registri.
 function buildTopTabs(){
-  const el=document.getElementById('topTabs'); el.innerHTML='';
   // "TacFit/Clubbell" intero su un telefono stretto non ci sta.
-  Object.keys(SCHEDE).forEach(k=>el.appendChild(tastoScheda(k.split('/')[0],'',k===curTopTab,
-    ()=>{curTopTab=k;curSubTab=Object.keys(SCHEDE[k].subs)[0];ricordaTab();buildTopTabs();})));
+  ['topTabs','logTabs'].forEach(q=>{const el=document.getElementById(q); el.innerHTML='';
+    Object.keys(SCHEDE).forEach(k=>el.appendChild(tastoScheda(k.split('/')[0],'',k===curTopTab,
+      ()=>{curTopTab=k;curSubTab=Object.keys(SCHEDE[k].subs)[0];ricordaTab();buildTopTabs();})));});
   buildSubTabs();
 }
 
 function buildSubTabs(){
   const keys=Object.keys(SCHEDE[curTopTab].subs);
-  const el=document.getElementById('subTabs'); el.innerHTML='';
-  el.hidden=keys.length<2; if(el.hidden) curSubTab=keys[0];
-  else keys.forEach(k=>el.appendChild(tastoScheda(k,'pillola',k===curSubTab,()=>{curSubTab=k;ricordaTab();buildSubTabs();})));
+  if(!keys.includes(curSubTab)) curSubTab=keys[0];
+  ['subTabs','logSub'].forEach(q=>{const el=document.getElementById(q); el.innerHTML='';
+    el.hidden=keys.length<2; if(el.hidden) return;
+    keys.forEach(k=>el.appendChild(tastoScheda(k,'pillola',k===curSubTab,()=>{curSubTab=k;ricordaTab();buildSubTabs();})));});
   renderSchedaContent();
+  buildSessionTypeList();
 }
 
 // S.exBLK["<scheda> | <sottoscheda>"][exId] = blocco (1-4).
@@ -1613,6 +1622,23 @@ function setExBLK(exId,n){
   });
 }
 
+// Il blocco di una scheda o di un giorno: quello della maggior parte dei suoi esercizi.
+const idsGiorno=g=>g.exs.map(e=>typeof e==='string'?e:e&&e.id).filter(Boolean);
+const idsScheda=()=>[...new Set(SCHEDE[curTopTab].subs[curSubTab].giorni.flatMap(idsGiorno))];
+function bloccoDi(ids,blk=getExBLK){
+  const n={}; ids.forEach(id=>{const b=blk(id);n[b]=(n[b]||0)+1;});
+  return Object.keys(n).reduce((m,b)=>n[b]>(n[m]||0)?Number(b):m,S.block);
+}
+// Tutta la scheda a un blocco suo, senza toccare le altre: e' un'eccezione per
+// ognuno dei suoi esercizi, quindi Log, backup e PC la leggono gia'.
+function setBlkScheda(n){
+  if(!S.exBLK) S.exBLK={};
+  if(n===S.block) delete S.exBLK[exKey()];
+  else S.exBLK[exKey()]=Object.fromEntries(idsScheda().map(id=>[id,n]));
+  segnaMod('exBLK'); const ok=save(); renderSchedaContent(); aggiornaLogBLK();
+  toast(ok?'Questa scheda al Blocco '+n:NON_SALVATO);
+}
+
 // Toglie le eccezioni che coincidono col blocco globale. Serve al cambio
 // di blocco e all'apertura, per ripulire quelle salvate prima della correzione.
 function normalizzaExBLK(){
@@ -1629,11 +1655,14 @@ function normalizzaExBLK(){
 // vedeva e non si toglieva.
 function aggiornaEccezioni(){
   const el=document.getElementById('blkEcc'); if(!el) return;
+  const ids=idsScheda(), b=bloccoDi(ids), suo=b!==S.block;
+  document.getElementById('blkOra').innerHTML=`${discoFaccia(b)}<div><b>Blocco ${b}</b><div class="t2">${suo?'Solo in questa scheda, in Setup c\'è il Blocco '+S.block:'Come in Setup'}</div></div>`;
+  document.querySelectorAll('.sch-blk button').forEach((e,i)=>{const on=i+1===b;e.classList.toggle('on',on);e.setAttribute('aria-pressed',on);e.style.background=on?`var(--k${b})`:'';});
   // Conta solo gli esercizi che nella scheda ci sono ancora.
-  const n=Object.keys((S.exBLK&&S.exBLK[exKey()])||{}).filter(id=>document.getElementById('exrow_'+id)).length;
-  el.innerHTML=n?`<div class="avviso"><span>${n} ${n===1?'esercizio segue':'esercizi seguono'} un altro BLK</span>
-    <button class="btn btn-ghost btn-sm" onclick="riallineaBLK()">Riporta tutti al Blocco ${S.block}</button></div>`:
-    '<div class="t2" style="margin-top:10px">Tocca un BLK per cambiarlo solo a quell\'esercizio.</div>';
+  const n=ids.filter(id=>Number(getExBLK(id))!==b).length;
+  el.innerHTML=(n?`<div class="avviso"><span>${n} ${n===1?'esercizio segue':'esercizi seguono'} un altro BLK</span></div>`:'')+
+    (n||suo?`<button class="btn btn-ghost btn-sm" style="margin-top:8px" onclick="riallineaBLK()">Riporta tutti al Blocco ${S.block}</button>`:
+    '<div class="t2" style="margin-top:10px">Tocca un blocco per cambiarlo solo a questa scheda, o un BLK per cambiarlo solo a quell\'esercizio.</div>');
 }
 function riallineaBLK(){
   if(S.exBLK) delete S.exBLK[exKey()];
@@ -1666,7 +1695,8 @@ function renderSchedaContent(){
   lastSchedaKey=exKey();
 
   let html=`<div class="card">
-    <div class="blocco-ora">${discoFaccia(S.block)}<div><b>Blocco ${S.block}</b><div class="t2">Si cambia per tutti da Setup</div></div></div>
+    <div class="blocco-ora" id="blkOra"></div>
+    <div class="sch-blk" role="group" aria-label="Blocco di questa scheda">${[1,2,3,4].map(b=>`<button onclick="setBlkScheda(${b})" aria-label="Blocco ${b}, solo questa scheda">BLK${b}</button>`).join('')}</div>
     <div class="t2" style="margin-top:10px">${esc(sub.desc)}</div>
     <div id="blkEcc"></div>
   </div>`;
@@ -1712,23 +1742,15 @@ function toggleNote(btn,id){btn.parentElement.nextElementSibling.hidden=!apriChi
 // ══════════════════════════════════════════════════════════
 //  LOG
 // ══════════════════════════════════════════════════════════
+// I giorni della scheda scelta sopra, col disco del blocco a cui li faresti.
 function buildSessionTypeList(){
   const el=document.getElementById('stList'); el.innerHTML='';
-  // Raggruppa per categoria
-  const groups=[
-    {label:"Bodybuilding",items:SESSION_TYPES.filter(t=>t.key.startsWith('bb'))},
-    {label:"CrossFit",items:SESSION_TYPES.filter(t=>t.key.startsWith('cf'))},
-    {label:"TacFit e Clubbell",items:SESSION_TYPES.filter(t=>t.key.startsWith('tf'))},
-  ];
-  groups.forEach(gr=>{
-    const sep=document.createElement('div');
-    sep.className='gruppo'; sep.textContent=gr.label; el.appendChild(sep);
-    gr.items.forEach(t=>{
-      const d=document.createElement('div'); d.className='sess-item';
-      d.innerHTML=`<div><div class="t1">${esc(nomeSess(t))}</div><div class="t2">${esc(t.desc)}</div></div>${icona('dx')}`;
-      d.onclick=()=>startLog(t);
-      el.appendChild(d);
-    });
+  SCHEDE[curTopTab].subs[curSubTab].giorni.forEach(g=>{
+    const t=SESSION_TYPES.find(x=>x.key===g.sessione); if(!t) return;
+    const d=document.createElement('div'), b=bloccoDi(LOG_PRESETS[t.key]||idsGiorno(g),id=>blkLog(id,t.key)); d.className='sess-item'; d.dataset.key=t.key;
+    d.innerHTML=`<span class="voce-tondo disco" role="img" aria-label="Blocco ${b}">${discoFaccia(b)}</span><div><div class="t1">${esc(nomeGiorno(g.giorno))}</div><div class="t2">${esc(t.desc)}</div></div>${icona('dx')}`;
+    d.onclick=()=>startLog(t);
+    el.appendChild(d);
   });
 }
 
@@ -1872,9 +1894,9 @@ function contaSel(){
 // Nel Log comanda l'eccezione impostata sulla scheda di provenienza; se
 // non c'e', comanda il blocco globale. Prima il Log ignorava le eccezioni
 // e chiedeva sempre le serie del blocco globale.
-function blkLog(exId){
+function blkLog(exId,tipo=LS.type){
   const da=EX_SCHEDE[exId]||[];
-  const k=da.includes(LOG_SCHEDA[LS.type])?LOG_SCHEDA[LS.type]:da[0];
+  const k=da.includes(LOG_SCHEDA[tipo])?LOG_SCHEDA[tipo]:da[0];
   const b=k && S.exBLK && S.exBLK[k];
   return String((b && b[exId]) || S.block || 1);
 }
@@ -2988,6 +3010,12 @@ function graficoStats(da,a,schede){
 // Automatico segue il telefono. La scelta sta in tls3_tema, fuori dal backup.
 function cambiaTema(v){tema.cambia(v);mostraTema();}
 function mostraTema(){document.querySelectorAll('#cfgTema button').forEach(b=>{const on=b.dataset.v===tema.scelta();b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});}
+// Le schede con almeno un esercizio che non segue il blocco di Setup.
+function schedeDiverse(){
+  return Object.keys(SCHEDE).flatMap(t=>Object.keys(SCHEDE[t].subs).filter(s=>{
+    const e=(S.exBLK||{})[t+' | '+s]||{}; return SCHEDE[t].subs[s].giorni.flatMap(idsGiorno).some(id=>e[id]);
+  }).map(s=>Object.keys(SCHEDE[t].subs).length>1?s:t.split('/')[0]));
+}
 // tieni: cambiando blocco o target, una data scelta e non ancora impostata resta li'.
 function renderSettings(tieni){
   mostraTema();
@@ -2999,6 +3027,8 @@ function renderSettings(tieni){
   document.getElementById('cfgBlocchi').innerHTML=Object.entries(BLOCCHI).map(([b,x])=>{const on=Number(b)===S.block;
     return `<button class="voce blk-opt${on?' sel':''}" data-b="${b}" aria-pressed="${on}" onclick="setBlock(${b})"><span class="voce-tondo disco">${discoFaccia(b)}</span><div><div class="t1">Blocco ${b}</div><div class="t2">${x.serie} · RIR ${x.rir} · sett. ${x.sett}</div></div></button>`;}).join('');
   document.getElementById('blkNote').textContent=BLOCCHI[S.block].nota;
+  const diverse=schedeDiverse(), dv=document.getElementById('blkDiverse');
+  dv.hidden=!diverse.length; dv.textContent=diverse.length?'Con un BLK diverso: '+diverse.join(', ')+'. Si cambia da Schede':'';
   let rotto=false; try{rotto=!!localStorage.getItem(ROTTO);}catch(e){}
   document.getElementById('ioRotto').innerHTML=rotto?'<button class="btn btn-ghost btn-sm" onclick="copiaRotto()">Copia i dati illeggibili</button><button class="btn btn-danger btn-sm" onclick="buttaRotto()">Butta</button>':'';
   document.getElementById('versione').textContent='Versione '+VERSIONE;

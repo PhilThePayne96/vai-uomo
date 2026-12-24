@@ -198,6 +198,10 @@ si fondono per data. Un segno tolto resta tolto.
 
 ## Mentre registri
 
+**Quale seduta.** Il Log ha le stesse linguette di Schede (Bodybuilding, CrossFit,
+TacFit, poi Singolo o Doppio) e si apre su quella che guardavi. Il disco di ogni
+giorno e' il blocco a cui la faresti.
+
 **Una serie aperta alla volta.** Le altre sono una riga con quello che hai
 scritto: spunta verde se e' fatta, arancione se manca qualcosa (`16 kg × ?`),
 "da fare" se e' vuota. Si apre toccandola.
@@ -251,7 +255,14 @@ CrossFit l'etichetta arancione dice i giorni in cui le gambe vanno leggere.
 ## Il blocco BLK: globale e per esercizio
 
 Il blocco globale si sceglie in Setup, una riga per blocco con il suo disco: quella
-scelta ha il bordo oro. Vale per tutti. Nelle Schede puoi
+scelta ha il bordo oro. Vale per tutti.
+
+Una **scheda sola** si cambia dai quattro tasti BLK in alto nelle Schede: BB Singolo
+al 2 e BB Doppio al 3, senza toccare le altre. Vale finche' non la riporti al blocco
+generale, e sostituisce le eccezioni sui suoi esercizi. Setup dice quali schede hanno
+un BLK diverso.
+
+Per **un esercizio solo**, sempre nelle Schede, puoi
 toccare `BLK1..BLK4` su un singolo esercizio per fargli un'eccezione, e
 **l'eccezione comanda anche nel Log**: quell'esercizio ti chiedera' le sue
 serie, gli altri quelle del blocco globale. Quando succede, la schermata
