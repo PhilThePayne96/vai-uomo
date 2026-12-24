@@ -53,6 +53,8 @@ nell'app e arriva da sola sul telefono con l'aggiornamento.
   una al giorno. In `S.days` la prima sta sul giorno (`cosa`, `nota`, `km`, `min`) e le
   altre in `altre`: i giorni e i backup vecchi si leggono senza convertirli. Si leggono
   sempre con `attivitaDi`. Km e minuti vanno online, note e nomi liberi no
+- **Mini circuiti nelle pause** (curl, skull crusher, gambe): non si segnano, deciso il 24
+  dicembre 2026
 - **Superset**: restano un esercizio solo. Plank e Crunch sono due
 - **Conferme disegnate dall'app**, non `confirm()`: nei browser interni la
   finestra puo' non comparire
@@ -84,7 +86,9 @@ nell'app e arriva da sola sul telefono con l'aggiornamento.
 Le altre proposte del 24 dicembre 2026 sono applicate: numeri in
 `RICERCA.md`, sezione 20.
 
-- **Mini circuiti nelle pause** (curl, skull crusher, gambe): per ora non si segnano
+
+- **"Altro" fra le attivita'**: idea di allargarlo con altre attivita' pronte. Oggi si
+  scrive il nome a mano, e in Statistiche ha gia' la sua riga
 
 ## Da provare su un iPhone vero
 
