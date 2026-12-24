@@ -211,7 +211,7 @@ label{font-size:13px;color:var(--muted);margin-bottom:4px;display:block;font-wei
 .day-tile.today:not(.done):not(.act):not(.rest) .day-ico{border:2px dashed var(--forte);color:var(--forte)}
 .day-tile.future.act .day-ico,.day-tile.future.rest .day-ico{background:none;border:2px dashed var(--muted)}
 .day-lbl{font-size:11.5px;line-height:1.2;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media(max-width:360px){.day-ico,.day-tile.done .day-ico svg{width:34px;height:34px}.day-lbl{font-size:10.5px}.stat-lbl{font-size:11.5px}}
+@media(max-width:360px){.day-ico,.day-tile.done .day-ico svg{width:34px;height:34px}.day-lbl{font-size:10.5px;letter-spacing:-.4px}.stat-lbl{font-size:11.5px}}
 .act-chip{display:inline-flex;align-items:center;gap:7px;background:var(--bg3);border:0;color:var(--text);border-radius:22px;min-height:44px;padding:6px 14px;font:600 14px var(--font);cursor:pointer}
 .act-chip.on{background:var(--accent);color:var(--accink);font-weight:700}
 .ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;display:block;flex:none}
@@ -1080,7 +1080,7 @@ const EX_SCHEDE = (()=>{
 // mod: quando hai cambiato blocco, target, inizio, eccezioni. Fra telefono,
 // backup e PC vince il cambio piu' recente.
 let S={block:1,week:1,target:4,inizio:'',sessions:[],exBLK:{},deleted:[],days:{},mod:{},corpo:{}};
-const VERSIONE='2026-12-24.26';   // la aggiorna  node controlla.js --versione
+const VERSIONE='2026-12-24.27';   // la aggiorna  node controlla.js --versione
 const IMPOSTAZIONI=['block','target','inizio','exBLK'];
 const LIM={block:[1,4],target:[1,8]};
 function valida(k,v){return LIM[k]?Number.isInteger(v)&&v>=LIM[k][0]&&v<=LIM[k][1]:k==='inizio'?dataValida(v):!!v&&typeof v==='object'&&!Array.isArray(v);}
@@ -1259,7 +1259,7 @@ function conNote(g,prima){
 // posto se non ne manca nessuna, poi il nome. Cosi' tolta una corsa la sua nota non
 // passa all'altra, e correggendone una le note non si scambiano. Uguale in storico.js.
 function abbina(l,v){
-  const libera=x=>!!x.cosa&&!ATTIVITA.concat('Stretching','CrossFit').includes(x.cosa), esito=l.map(()=>null), usate=new Set();
+  const libera=x=>!!x.cosa&&!ATTIVITA.includes(x.cosa), esito=l.map(()=>null), usate=new Set();
   const nome=(a,x)=>x.cosa===a.cosa, pub=(a,x)=>nome(a,x)||(a.cosa==='Altro'&&!('nota' in a)&&libera(x)), num=(a,x)=>x.km===a.km&&x.min===a.min, ha=a=>a.km||a.min;
   [(a,x,i,j)=>i===j&&pub(a,x)&&num(a,x),(a,x)=>ha(a)&&nome(a,x)&&num(a,x),(a,x)=>ha(a)&&pub(a,x)&&num(a,x),(a,x,i,j)=>i===j&&l.length>=v.length&&pub(a,x),nome,pub].forEach(f=>l.forEach((a,i)=>{
     if(esito[i]) return;
@@ -1356,6 +1356,13 @@ const ICONE={via:'<path d="M6 6l12 12M18 6L6 18"/>',attento:'<path d="M12 4L2.8 
   Calcio:'<circle cx="12" cy="12" r="9"/><path d="M12 7.5l4.3 3.1-1.6 5H9.3l-1.600-5zM12 7.5V3M16.300 10.600l4.300-1.400M14.700 15.600l2.600 3.700M9.300 15.600l-2.600 3.700M7.700 10.600L3.400 9.200"/>',
   Bici:'<circle cx="5.5" cy="16.5" r="3.800"/><circle cx="18.5" cy="16.5" r="3.800"/><path d="M5.5 16.5l4-8h5.5l3.5 8M9.5 8.5l3 8 3-6M8 8.5h3M15 8.5l-.8-3h2.300"/>',
   Nuoto:'<circle cx="17" cy="7.5" r="1.800"/><path d="M3 13l5-5 6 5.5M8 8l4-2.5M2.5 17.5c1.600 0 1.600 1.300 3.200 1.300s1.600-1.300 3.200-1.300 1.600 1.300 3.100 1.300 1.600-1.300 3.200-1.300 1.600 1.300 3.200 1.300 1.600-1.300 3.100-1.300"/>',
+  Padel:'<g transform="rotate(40 12 12)"><path d="M12 1.500a6 6 0 0 1 6 6c0 3.500-2.700 5-4.500 7.500h-3C8.700 12.500 6 11 6 7.500a6 6 0 0 1 6-6zM12 15v7M10 6.500v.1M14 6.500v.1M12 9.800v.1"/></g><circle cx="19" cy="19" r="2"/>',
+  Escursione:'<path d="M2 20L9 8.500l3.700 6 2.300-3.500 7 9zM9 8.500V3l4 1.700L9 6.400"/>',
+  Stretching:'<circle cx="14.700" cy="6.700" r="1.700"/><path d="M10.500 14c-.3-2.500.4-4.300 2-5.800M12.500 8.200C12 5 14 3 19 3.500M10.500 14L7 21.500M10.500 14l5 7.500M12 9.500l-4.500 2 2 3"/>',
+  CrossFit:'<path d="M8.700 9L7.600 5.300A1.800 1.800 0 0 1 9.300 3h5.400a1.800 1.800 0 0 1 1.700 2.300L15.300 9"/><circle cx="12" cy="14.500" r="6.500"/>',
+  'Personal CrossFit':'<path d="M7 2.500v7M17 2.500v7"/><circle cx="7" cy="14" r="4.300"/><circle cx="17" cy="14" r="4.300"/>',
+  'Personal TacFit':'<path d="M10.700 2.500h2.600l.5 7c1.700 2 2.700 4.300 2.700 7 0 3-1.900 5-4.500 5s-4.500-2-4.500-5c0-2.700 1-5 2.700-7z"/>',
+  'Personal Powerbuilding':'<circle cx="12" cy="8.500" r="1.700"/><path d="M2.500 4.500h19M5 2v5M19 2v5M8 4.500l1.500 8h5l1.500-8M9.500 12.500V16L8 21.500M14.500 12.500V16l1.500 5.500"/>',
   Altro:'<circle cx="12" cy="15" r="5.5"/><path d="M8.800 10.5L6 3h4l2 5 2-5h4l-2.800 7.5"/>'};
 function icona(k){return `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICONE[k]||ICONE.Altro}</svg>`;}
 // Un bumper visto di faccia, nel colore del blocco con cui ti sei allenato.
@@ -1456,7 +1463,10 @@ function renderDashboard(){
 // riposo si segna il mercoledi', e avanti si va quanto si vuole.
 // ACT_QUALE: l'attivita' che stai correggendo, null se ne aggiungi una.
 let HOME_WK=0, DAY_SEL=null, ACT_SCELTA=null, ACT_QUALE=null, GIORNO_VISTO='';
-const ATTIVITA=['Camminata','Corsa','Calcio','Bici','Nuoto','Altro'];
+// Lo stesso elenco sta in storico.js, e ogni nome vuole la sua icona in ICONE: lo
+// controllano le prove. Nella casella della settimana i nomi lunghi si accorciano.
+const ATTIVITA=['Camminata','Corsa','Calcio','Bici','Nuoto','Padel','Escursione','Stretching','CrossFit','Personal CrossFit','Personal TacFit','Personal Powerbuilding','Altro'];
+const ATT_CORTE={Camminata:'Camm.',Escursione:'Escurs.',Stretching:'Stretch.','Personal CrossFit':'Personal','Personal TacFit':'Personal','Personal Powerbuilding':'Personal'};
 
 // L'anno solo quando non e' quello di adesso: da gennaio "22 ott" era ambiguo.
 function dataBreve(x,extra){const d=new Date(x);return d.toLocaleDateString('it-IT',Object.assign({weekday:'short',day:'numeric',month:'short'},d.getFullYear()!==new Date().getFullYear()?{year:'numeric'}:{},extra||{}));}
@@ -1540,7 +1550,7 @@ function renderSettimana(){
     const futuro=d>oggi, oggiE=d.getTime()===oggi.getTime();
     let ico=oggiE?icona('piu'):'', lbl=oggiE?'Oggi':'', cls='';
     if(ss.length){const b=Number(ss[ss.length-1].block);ico=discoFaccia(b>=1&&b<=4?b:1);lbl=ss.length>1?ss.length+' sess.':nomeBreve(ss[0]);cls=' done';}
-    else if(seg&&seg.tipo==='attivita'){const n=attivitaDi(seg).length;ico=iconaAttivita(seg.cosa);lbl=n>1?n+' att.':seg.cosa||'Attività';cls=' act';}
+    else if(seg&&seg.tipo==='attivita'){const n=attivitaDi(seg).length;ico=iconaAttivita(seg.cosa);lbl=n>1?n+' att.':(Object.hasOwn(ATT_CORTE,seg.cosa)?ATT_CORTE[seg.cosa]:seg.cosa)||'Attività';cls=' act';}
     else if(seg&&seg.tipo==='riposo'){ico=icona('luna');lbl='Riposo';cls=' rest';}
     const t=document.createElement('div');
     t.className='day-tile'+cls+(futuro?' future':'')+(oggiE?' today':'')+(DAY_SEL===k?' sel':'');
@@ -1583,7 +1593,7 @@ function renderGiorno(){
   h+=`<div style="display:flex;gap:6px;flex-wrap:wrap">${scelte.map(n=>`<button class="act-chip${sc===n?' on':''}" onclick="sceltaAttivita('${n}')">${icona(n==='Riposo'?'luna':n)}${n}</button>`).join('')}</div>`;
   if(sc&&sc!=='Riposo'){
     const v=suo||{}, campo=(id,nome,val,altro)=>`<div><label for="${id}">${nome}</label><input type="text" id="${id}" value="${esc(val)}" autocomplete="off" ${altro}></div>`;
-    if(sc==='Altro') h+='<div style="margin-top:10px">'+campo('actCosa','Che attività',v.cosa&&!attivitaPreset(v.cosa)&&v.cosa!=='Altro'?v.cosa:'','placeholder="es. Padel, Tennis, Escursione"')+'</div>';
+    if(sc==='Altro') h+='<div style="margin-top:10px">'+campo('actCosa','Che attività',v.cosa&&!attivitaPreset(v.cosa)&&v.cosa!=='Altro'?v.cosa:'','placeholder="es. Tennis, Sci, Yoga"')+'</div>';
     h+='<div class="row" style="margin-top:10px">'+campo('actKm','Km (opzionale)',v.km?String(v.km).replace('.',','):'','inputmode="decimal" placeholder="es. 5,2"')+
       campo('actMin','Minuti (opzionale)',v.min||'','inputmode="numeric" placeholder="es. 40"')+'</div>'+
       '<div style="margin-top:10px">'+campo('actNota','Nota (opzionale)',v.nota||'','placeholder="es. partita intera"')+'</div>';

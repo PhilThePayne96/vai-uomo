@@ -6,7 +6,8 @@
 const fs = require('fs'), path = require('path');
 const APERTURA = '<script id="seed" type="application/json">', CHIUSURA = '</' + 'script>';
 const PUBBLICHE = JSON.parse(fs.readFileSync(path.join(__dirname, 'note-pubbliche.json'), 'utf8'));
-const ATTIVITA = ['Camminata', 'Corsa', 'Calcio', 'Bici', 'Nuoto', 'Stretching', 'CrossFit', 'Altro'];
+// Uguale in index.html: questi nomi vanno online, gli altri diventano "Altro".
+const ATTIVITA = ['Camminata', 'Corsa', 'Calcio', 'Bici', 'Nuoto', 'Padel', 'Escursione', 'Stretching', 'CrossFit', 'Personal CrossFit', 'Personal TacFit', 'Personal Powerbuilding', 'Altro'];
 // Quello che si scrive davvero in Reps / Durata: "7 round", "12xlato", "20
 // minuti", "7 round + 6 swing".
 const PAROLE_OK = /^(sec|secondi|min|minuti|reps?|rip|ripetizioni|x?lato|per|corpo|libero|myo|max|rounds?|gir[io]|blocc(o|hi)|serie|superset|cedimento|completat[oi]|fatt[oi]|mezzo|scala|swing|goblet|squat|push|press|thruster|burpees?|row|clean|snatch|affond[io]|hollow|swipe|cast|curl|alzat[ae]|lateral[ie]|stacc(o|hi)|rumen[io]|bulgar[io]|tabata|barbarian|shoulder|park|snatches|swings|cap|solo|stretch(ing)?|mobility|plank|crunch|chipper|emom|amrap|renegade)$/i;

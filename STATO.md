@@ -53,6 +53,9 @@ nell'app e arriva da sola sul telefono con l'aggiornamento.
   una al giorno. In `S.days` la prima sta sul giorno (`cosa`, `nota`, `km`, `min`) e le
   altre in `altre`: i giorni e i backup vecchi si leggono senza convertirli. Si leggono
   sempre con `attivitaDi`. Km e minuti vanno online, note e nomi liberi no
+- **Attivita' pronte** (24 dicembre 2026): aggiunte Padel, Escursione, Stretching,
+  CrossFit e tre Personal (CrossFit, TacFit, Powerbuilding). L'elenco `ATTIVITA` e'
+  uguale in `index.html` e `storico.js`, lo controlla una prova. Questi nomi vanno online
 - **Mini circuiti nelle pause** (curl, skull crusher, gambe): non si segnano, deciso il 24
   dicembre 2026
 - **Superset**: restano un esercizio solo. Plank e Crunch sono due
@@ -86,9 +89,6 @@ nell'app e arriva da sola sul telefono con l'aggiornamento.
 Le altre proposte del 24 dicembre 2026 sono applicate: numeri in
 `RICERCA.md`, sezione 20.
 
-
-- **"Altro" fra le attivita'**: idea di allargarlo con altre attivita' pronte. Oggi si
-  scrive il nome a mano, e in Statistiche ha gia' la sua riga
 
 - **Backup automatico: rimandato** (24 dicembre 2026). Se ne riparla se l'app andra' su
   un server. Fino ad allora resta Copia, e vale "niente dati verso un server"

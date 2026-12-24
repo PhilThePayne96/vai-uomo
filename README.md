@@ -167,9 +167,11 @@ Toccando un giorno si apre: le sessioni di quel giorno (toccane una e si
 apre nello storico), e i pulsanti per **segnare il giorno**:
 
 - Riposo, se non ti sei allenato
-- Un'attivita' fuori scheda: camminata, corsa, calcio, bici, nuoto, o
-  `Altro` con il nome che vuoi (padel, escursione...), con km, minuti e nota,
-  tutti facoltativi
+- Un'attivita' fuori scheda: camminata, corsa, calcio, bici, nuoto, padel,
+  escursione, stretching, CrossFit, una seduta col personal (CrossFit, TacFit o
+  Powerbuilding), o `Altro` con il nome che vuoi (tennis, sci...), con km, minuti
+  e nota, tutti facoltativi. L'elenco sta in `ATTIVITA`, uguale in `index.html` e
+  `storico.js`: un nome nuovo va in tutti e due, con la sua icona in `ICONE`
 
 In un giorno ci stanno piu' attivita', anche due uguali, e anche insieme a un
 allenamento: la casella scrive `2 att.`. Toccandone una nell'elenco si corregge o
