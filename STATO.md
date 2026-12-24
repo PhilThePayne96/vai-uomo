@@ -90,6 +90,9 @@ Le altre proposte del 24 dicembre 2026 sono applicate: numeri in
 - **"Altro" fra le attivita'**: idea di allargarlo con altre attivita' pronte. Oggi si
   scrive il nome a mano, e in Statistiche ha gia' la sua riga
 
+- **Backup automatico: rimandato** (24 dicembre 2026). Se ne riparla se l'app andra' su
+  un server. Fino ad allora resta Copia, e vale "niente dati verso un server"
+
 ## Da provare su un iPhone vero
 
 Icona nuova messa e prime prove fatte il 24 dicembre 2026, tutto bene.
