@@ -39,6 +39,11 @@ nell'app e arriva da sola sul telefono con l'aggiornamento.
   si scarta
 - **Altezza e peso** mai in questo repo: `storico.js` li toglie,
   `controlla.js` ferma il commit
+- **Statistiche** (24 dicembre 2026): il warm-up conta nei totali, con una riga
+  che dice quanto pesa. AMRAP, EMOM e tempi fuori da ripetizioni e kg, plank in
+  secondi. Il CrossFit fatto fuori casa e' un'attivita' della Home, senza serie.
+  Ottobre 2026 contato a mano: 6 allenamenti, 43 esercizi, 88 serie, 1.048
+  ripetizioni, 10.892 kg, di cui 2.560 di warm-up
 - **Superset**: restano un esercizio solo. Plank e Crunch sono due
 - **Conferme disegnate dall'app**, non `confirm()`: nei browser interni la
   finestra puo' non comparire
@@ -59,7 +64,9 @@ Le altre proposte del 24 dicembre 2026 sono applicate: numeri in
 ## Da provare su un iPhone vero
 
 - Tastiera: gli apici nelle durate, e nessuno zoom toccando un campo
-- Swipe fra le pagine, e fra le settimane sulle caselle della Home
+- Swipe fra le pagine, fra le settimane sulle caselle della Home e fra i periodi
+  sulla riga delle date di Statistiche
+- Statistiche: sei voci leggibili in basso, e le barre strette del mese si toccano
 - La sessione in corso si ritrova dopo aver chiuso l'app
 - Campo data in Setup e nel Riepilogo
 - Uso senza rete dall'icona

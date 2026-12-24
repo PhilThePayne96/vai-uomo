@@ -215,6 +215,23 @@ label{font-size:12px;color:var(--muted);margin-bottom:4px;display:block;font-wei
 .hist-item{padding:10px 0;border-bottom:1px solid var(--border)}
 .hist-item:last-child{border-bottom:none}
 
+/* STATISTICHE */
+.st-tipi{display:flex;gap:6px;margin-bottom:12px}
+.st-tipi .sub-tab{flex:1;padding:8px 2px;text-align:center;font-family:var(--font)}
+#page-stats .wk-nav h3{color:var(--text);font-size:13px;text-transform:none;letter-spacing:0}
+#stNext:disabled{opacity:.3;cursor:default}
+.st-num{font-family:var(--font);color:var(--text);cursor:pointer;min-width:0;padding:12px 3px}
+.st-num .stat-num{font-size:22px}
+.st-num.on{border-color:var(--accent)}
+.st-vol{display:block;width:100%;text-align:left;padding:14px 16px;margin-bottom:8px}
+.st-vol .stat-num{font-size:30px}
+.st-var{font-size:11px;color:#9a9a9a;margin-top:3px}
+.st-var:empty{display:none}
+.st-riga{font-size:13px;line-height:1.5;padding:7px 0;border-bottom:1px solid var(--border)}
+.st-riga:last-child{border-bottom:none}
+.st-riga span{color:#9a9a9a}
+.st-leg{display:inline-block;width:9px;height:9px;border-radius:2px;margin:0 5px 0 0}
+
 /* SETTINGS */
 .blk-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px}
 .blk-opt{border:2px solid var(--border);border-radius:9px;padding:12px;cursor:pointer;text-align:center;transition:border-color .15s}
@@ -272,11 +289,14 @@ label{font-size:12px;color:var(--muted);margin-bottom:4px;display:block;font-wei
   <button onclick="goPage('schede')" data-p="schede">
     <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>Schede
   </button>
-  <button onclick="goPage('log')" data-p="log">
-    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>Log
-  </button>
   <button onclick="goPage('progress')" data-p="progress">
     <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Progressi
+  </button>
+  <button onclick="goPage('stats')" data-p="stats">
+    <svg viewBox="0 0 24 24"><path d="M5 21v-9M12 21V4M19 21v-6"/></svg>Statistiche
+  </button>
+  <button onclick="goPage('log')" data-p="log">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>Log
   </button>
   <button onclick="goPage('settings')" data-p="settings">
     <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>Setup
@@ -376,6 +396,18 @@ label{font-size:12px;color:var(--muted);margin-bottom:4px;display:block;font-wei
     <div id="progHist"></div>
   </div>
   <div class="card"><h2>Storico</h2><div style="font-size:11px;color:var(--muted);margin:-4px 0 6px">Sessioni, riposi e attività fuori scheda. Tocca una sessione per rileggerla: serie, note, rating. Tocca un giorno segnato per cambiarlo dalla Home.</div><div id="recentList"></div></div>
+</div>
+
+<!-- STATISTICHE -->
+<div id="page-stats" class="page">
+  <h1 style="margin-bottom:16px">Statistiche</h1>
+  <div class="st-tipi" id="stTipi"></div>
+  <div class="wk-nav">
+    <button class="wk-btn" onclick="cambiaPeriodo(-1)" aria-label="Periodo precedente">‹</button>
+    <h3 id="stTitolo"></h3>
+    <button class="wk-btn" id="stNext" onclick="cambiaPeriodo(1)" aria-label="Periodo successivo">›</button>
+  </div>
+  <div id="stCorpo"></div>
 </div>
 
 <!-- SETTINGS -->
@@ -830,7 +862,7 @@ const EX_SCHEDE = (()=>{
 // mod: quando hai cambiato blocco, target, inizio, eccezioni. Fra telefono,
 // backup e PC vince il cambio piu' recente.
 let S={block:1,week:1,target:4,inizio:'',sessions:[],exBLK:{},deleted:[],days:{},mod:{},corpo:{}};
-const VERSIONE='2026-12-24.7';   // la aggiorna  node controlla.js --versione
+const VERSIONE='2026-12-24.8';   // la aggiorna  node controlla.js --versione
 const IMPOSTAZIONI=['block','target','inizio','exBLK'];
 const LIM={block:[1,4],target:[1,8]};
 function valida(k,v){return LIM[k]?Number.isInteger(v)&&v>=LIM[k][0]&&v<=LIM[k][1]:k==='inizio'?dataValida(v):!!v&&typeof v==='object'&&!Array.isArray(v);}
@@ -1038,6 +1070,7 @@ function goPage(id){
   // Il grafico restava quello di prima: una sessione nuova, un import o
   // Cancella log non si vedevano finche' non riscegli l'esercizio.
   if(id==='progress'){buildProgSelect();loadChart();renderRecent();}
+  if(id==='stats') renderStats();
   if(id!==prima) m.scrollTop=PUNTO[id]||0;
 }
 
@@ -2265,6 +2298,211 @@ function eliminaSess(id,s){
 function apriSessione(id){HIST_OPEN=id;if(!storicoCorto(vociStorico()).some(x=>x.sess&&Number(x.sess.id)===id))HIST_ALL=true;goPage('progress');document.getElementById('recentList').scrollIntoView({block:'start'});}
 
 // ══════════════════════════════════════════════════════════
+//  STATISTICHE
+// ══════════════════════════════════════════════════════════
+// Quanto hai lavorato in un giorno, una settimana, un mese o un anno. Contano
+// solo le serie scritte. Il volume e' quello di Progressi (volumeSerie). Il
+// warm-up e' lavoro fatto: sta nei totali, e una riga dice quanto pesa.
+// Secondi e ripetizioni non si sommano mai, e un risultato ("7 round + 6
+// swing", "12:30") resta scritto com'e': ne' reps ne' kg.
+const ST_TIPI=[['giorno','Giorno'],['settimana','Settimana'],['mese','Mese'],['anno','Anno']];
+const ST_VOCI={vol:'Volume',sess:'Allenamenti',ex:'Esercizi',serie:'Serie',reps:'Ripetizioni',attivi:'Giorni attivi',riposi:'Riposi'};
+// ST_GIORNO: un giorno del periodo che guardi. null e' oggi, cosi' con l'app
+// lasciata aperta il periodo in corso va avanti da solo.
+// ST_MEMO: dov'eri prima di allargare. Da ottobre ad Anno e di nuovo a Mese si
+// torna a ottobre, non al mese di oggi. Con le frecce o una barra si riparte.
+let ST_TIPO='settimana', ST_GIORNO=null, ST_VOCE='vol', ST_MEMO=null;
+
+const ST_RISULTATO=/amrap|emom|tabata|for time|chipper|\bwod\b|20\/10|mobility|^(?:warm-up|cool-down) \d/i;
+function eWarmup(e){return /^warm-up/i.test(e.name||'')||/(?:^|_)wup(?:_|$)/.test(e.id);}
+// Un "45" senza apici nel plank sono secondi: lo dice la scheda ("2×30''").
+function eATempo(e,sch){return sch?Object.values(sch.blk||{}).some(b=>/×\s*\d+''/.test(b)):/plank|hollow hold/i.test(e.name||'');}
+// Una serie scritta: ripetizioni, secondi, oppure un risultato da rileggere.
+function leggiSerie(e,x,sch){
+  const r={reps:0,sec:0,ris:''}, t=apici(x.reps==null?'':x.reps).replace(/"/g,"''").trim();
+  if(!t) return r;
+  if(ST_RISULTATO.test(e.name||'')||(sch&&aTempo(sch))||/round|\bgir[io]\b|blocc/i.test(t)){r.ris=t;return r;}
+  const tempo=eATempo(e,sch);
+  t.toLowerCase().split('+').forEach(p=>{
+    if(/^\s*\d+(?:[.,]\d+)?\s*(?:'|:|min|m\s*\d|s(?:ec\w*)?\b)/.test(p)||(tempo&&!/rip|rep/.test(p)))
+      r.sec+=repsNum(p.replace(/(\d)\s*(?:min\w*\.?|m(?=\s*\d)|'(?!'))(?:\s*e\b)?/g,"$1'").replace(/(\d)\s*s(?:ec\w*)?\b\.?/g,"$1''"));
+    else r.reps+=repsNum(p);
+  });
+  return r;
+}
+// Tutti i numeri dal giorno "da" al giorno "a" escluso. Un giorno segnato in
+// anticipo non conta finche' non arriva.
+function contaPeriodo(da,a,schede){
+  const zero=()=>({ex:0,serie:0,reps:0,sec:0,vol:0});
+  const r=Object.assign(zero(),{sess:0,vuote:0,attivi:0,riposi:0,fuori:0,cose:{},ris:[],w:zero()});
+  const giorni=new Set();
+  S.sessions.forEach(s=>{
+    if(s.ts<da.getTime()||s.ts>=a.getTime()) return;
+    r.sess++; giorni.add(chiaveGiorno(new Date(s.ts)));
+    let scritte=0;
+    (s.exercises||[]).forEach(e=>{
+      const ser=(e.series||[]).filter(scritta); if(!ser.length) return;
+      const sch=schede[e.id], lette=ser.map(x=>leggiSerie(e,x,sch)), w=eWarmup(e);
+      const n={ex:1,serie:ser.length,reps:0,sec:0,vol:volumeSerie(ser.map((x,i)=>({peso:x.peso,reps:lette[i].reps})),true)};
+      lette.forEach(l=>{n.reps+=l.reps;n.sec+=l.sec;});
+      Object.keys(n).forEach(k=>{r[k]+=n[k];if(w)r.w[k]+=n[k];});
+      scritte+=ser.length;
+      const ris=lette.map(l=>l.ris).filter(Boolean);
+      if(ris.length&&!w&&!/^cool-down/i.test(e.name||'')) r.ris.push({ts:s.ts,nome:e.name,t:ris.join(' · ')});
+    });
+    if(!scritte) r.vuote++;
+  });
+  const k0=chiaveGiorno(da), k1=chiaveGiorno(a), oggi=chiaveGiorno(new Date()), riposi=[];
+  Object.keys(S.days||{}).forEach(k=>{
+    const g=S.days[k]; if(!g||!g.tipo||!dataValida(k)||k<k0||k>=k1||k>oggi) return;
+    if(g.tipo==='riposo'){riposi.push(k);return;}
+    const c=g.cosa||'Altro'; r.fuori++; r.cose[c]=(r.cose[c]||0)+1; giorni.add(k);
+  });
+  r.attivi=giorni.size;
+  r.riposi=riposi.filter(k=>!giorni.has(k)).length;   // smentito da una sessione
+  return r;
+}
+
+// Le date si fanno con anno, mese e giorno, mai sommando millisecondi: nel
+// giorno del cambio dell'ora ce ne sono 23 o 25, di ore.
+function piuGiorni(d,n){return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);}
+function periodoDi(tipo,x){
+  const y=x.getFullYear(), m=x.getMonth();
+  if(tipo==='giorno') return [piuGiorni(x,0),piuGiorni(x,1)];
+  if(tipo==='settimana') return [lunediDi(x),piuGiorni(lunediDi(x),7)];
+  return tipo==='mese'?[new Date(y,m,1),new Date(y,m+1,1)]:[new Date(y,0,1),new Date(y+1,0,1)];
+}
+// Il periodo prima. Se quello che guardi e' ancora in corso, solo gli stessi
+// giorni: una settimana al mercoledi' contro una intera perdeva sempre.
+function periodoPrima(tipo,da,a){
+  const [pda,pa]=periodoDi(tipo,piuGiorni(da,-1)), oggi=piuGiorni(new Date(),0), domani=piuGiorni(oggi,1);
+  if(oggi<da||domani>=a) return [pda,pa,false];
+  if(tipo==='settimana') return [pda,piuGiorni(pda,(oggi.getDay()+6)%7+1),true];
+  const m=tipo==='mese'?pda.getMonth():oggi.getMonth(), y=pda.getFullYear();
+  // Il 30 marzo non c'e' un 30 febbraio: ci si ferma a fine mese.
+  return [pda,new Date(Math.min(new Date(y,m,oggi.getDate()+1),new Date(y,m+1,1))),true];
+}
+function nomePeriodo(tipo,da,a){
+  const f=(d,o)=>d.toLocaleDateString('it-IT',o), z=piuGiorni(a,-1), gma={day:'numeric',month:'short',year:'numeric'};
+  if(tipo==='giorno') return f(da,{weekday:'short',day:'numeric',month:'long',year:'numeric'});
+  if(tipo==='mese') return f(da,{month:'long',year:'numeric'});
+  if(tipo==='anno') return String(da.getFullYear());
+  if(+da===+z) return f(da,gma);
+  if(da.getFullYear()!==z.getFullYear()) return f(da,gma)+' - '+f(z,gma);
+  return (da.getMonth()===z.getMonth()?da.getDate()+'-':f(da,{day:'numeric',month:'short'})+' - ')+f(z,gma);
+}
+function migliaia(n){return String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g,'.');}
+function durata(s){
+  s=Math.round(s); const h=Math.floor(s/3600), m=Math.floor(s%3600/60), r=s%60;
+  return h?h+' h '+m+' min':m?m+"'"+(r?String(r).padStart(2,'0')+"''":''):r+"''";
+}
+function quante(n,una,tante){return migliaia(n)+' '+(Math.round(n)===1?una:tante);}
+
+function scegliTipo(t){
+  // Da ottobre a Settimana si va all'ultima settimana di ottobre in cui c'e'
+  // qualcosa, non a quella di oggi.
+  const [da,a]=periodoDi(ST_TIPO,ST_GIORNO||new Date());
+  if(ST_MEMO&&ST_MEMO>=da&&ST_MEMO<a) ST_GIORNO=ST_MEMO;
+  else if(ST_GIORNO){
+    const k0=chiaveGiorno(da), k1=chiaveGiorno(a);
+    const k=S.sessions.map(s=>chiaveGiorno(new Date(s.ts))).concat(Object.keys(S.days||{}).filter(k=>dataValida(k)&&S.days[k]&&S.days[k].tipo)).filter(k=>k>=k0&&k<k1).sort().pop();
+    if(k){const [y,m,g]=k.split('-').map(Number);ST_GIORNO=new Date(y,m-1,g);}
+  }
+  ST_MEMO=ST_GIORNO; ST_TIPO=t; renderStats();
+}
+function scegliVoce(k){ST_VOCE=k;renderStats();}
+function vaiPeriodo(tipo,ts){ST_TIPO=tipo;ST_GIORNO=new Date(ts);ST_MEMO=null;renderStats();}
+function cambiaPeriodo(n){
+  const [da,a]=periodoDi(ST_TIPO,ST_GIORNO||new Date());
+  if(n>0&&a>new Date()) return;   // il futuro non ha ancora numeri
+  ST_GIORNO=n>0?a:piuGiorni(da,-1); ST_MEMO=null;
+  renderStats();
+}
+
+function renderStats(){
+  const ora=new Date(), schede=getAllEx();
+  let [da,a]=periodoDi(ST_TIPO,ST_GIORNO||ora);
+  if(da>ora){ST_GIORNO=null;[da,a]=periodoDi(ST_TIPO,ora);}
+  const inCorso=a>ora; if(inCorso) ST_GIORNO=null;
+  document.getElementById('stTipi').innerHTML=ST_TIPI.map(([k,n])=>`<button class="sub-tab${k===ST_TIPO?' active':''}" data-t="${k}" aria-pressed="${k===ST_TIPO}" onclick="scegliTipo('${k}')">${n}</button>`).join('');
+  document.getElementById('stTitolo').textContent=nomePeriodo(ST_TIPO,da,a);
+  document.getElementById('stNext').disabled=inCorso;
+
+  const r=contaPeriodo(da,a,schede), [pda,pa,parziale]=periodoPrima(ST_TIPO,da,a), p=contaPeriodo(pda,pa,schede);
+  const vuoto=x=>!x.attivi&&!x.riposi, prima=!vuoto(p);
+  const nomeP=nomePeriodo(parziale?'settimana':ST_TIPO,pda,pa);
+  const contro=!prima?'Niente segnato nel periodo prima ('+nomeP+')':parziale?'In corso: confronto con gli stessi giorni, '+nomeP:'Confronto con '+nomeP;
+  const diff=(k,f)=>{const d=Math.round(r[k])-Math.round(p[k]);return !prima?'':d?(d>0?'+':'-')+(f||migliaia)(Math.abs(d)):'=';};
+  const num=(k,cls,testo,sotto)=>`<button class="stat-card st-num${cls}${ST_VOCE===k?' on':''}" data-k="${k}" aria-pressed="${ST_VOCE===k}" onclick="scegliVoce('${k}')"><div class="stat-num">${testo}</div><div class="stat-lbl">${ST_VOCI[k]}</div><div class="st-var">${sotto}</div></button>`;
+  let h='';
+  if(vuoto(r)){
+    const u=S.sessions.filter(s=>s.ts<da.getTime()).pop();
+    h+=`<div class="card" id="stVuoto"><div style="font-size:14px;font-weight:700">Niente segnato ${inCorso?'finora':'in questo periodo'}</div>
+      <div style="font-size:12px;color:#9a9a9a;margin-top:4px;line-height:1.5">${prima?'Prima, '+esc(nomeP)+': '+quante(p.sess,'allenamento','allenamenti')+', '+migliaia(p.vol)+' kg.':'Qui finiscono le sessioni del Log e i giorni segnati sulla Home.'}</div>
+      ${u?`<button class="btn btn-ghost btn-sm" style="margin-top:10px" onclick="vaiPeriodo('${ST_TIPO}',${Number(u.ts)})">Ultimo allenamento: ${esc(dataBreve(u.ts))} →</button>`:''}</div>`;
+  } else {
+    const pc=prima&&p.vol>0?Math.round(Math.abs(r.vol-p.vol)/p.vol*100):0, perc=pc?' ('+(r.vol>p.vol?'+':'-')+migliaia(pc)+'%)':'';
+    h+=`<div style="font-size:12px;color:#9a9a9a;margin-bottom:8px" id="stContro">${esc(contro)}</div>`+
+      num('vol',' st-vol',migliaia(r.vol)+' <span style="font-size:15px">kg</span>',prima?(diff('vol')==='='?'=':diff('vol')+' kg'+perc):'')+
+      '<div class="stat-row">'+['sess','ex','serie','reps','attivi','riposi'].map(k=>num(k,'',migliaia(r[k]),diff(k))).join('')+'</div>';
+  }
+  h+=graficoStats(da,a,schede);
+  if(!vuoto(r)) h+=righeStats(r,p,da,a,prima,diff);
+  document.getElementById('stCorpo').innerHTML=h;
+}
+// Quello che nei riquadri non si legge: quanto e' warm-up, i secondi, che
+// attivita', i risultati dei WOD, i giorni lasciati vuoti.
+function righeStats(r,p,da,a,prima,diff){
+  const v=[], riga=(k,t,x)=>v.push(`<div class="st-riga" data-r="${k}"><strong>${t}</strong> <span>${x}</span></div>`);
+  const conPrima=(k,f)=>prima?' · '+(diff(k,f)==='='?'come prima':diff(k,f)+' sul periodo prima'):'';
+  if(r.w.serie) riga('warmup','Di cui warm-up',quante(r.w.serie,'serie','serie')+(r.w.reps?', '+migliaia(r.w.reps)+' reps':'')+(r.w.vol?', '+migliaia(r.w.vol)+' kg: il '+migliaia(r.w.vol/r.vol*100)+'% del volume':''));
+  if(r.sec||p.sec) riga('tenuta','Tenuta '+durata(r.sec),'plank e altri esercizi a tempo'+conPrima('sec',durata));
+  riga('fuori','Fuori scheda '+r.fuori,(r.fuori?esc(Object.entries(r.cose).sort((x,y)=>y[1]-x[1]).map(([c,n])=>c+(n>1?' ×'+n:'')).join(', ')):'nessuna attività')+conPrima('fuori'));
+  if(r.ris.length) riga('risultati','Risultati',r.ris.slice(-8).reverse().map(x=>'<br>'+esc(dataBreve(x.ts)+' · '+x.nome+': ')+'<strong style="color:var(--text)">'+esc(x.t)+'</strong>').join('')+(r.ris.length>8?'<br>e altri '+(r.ris.length-8)+': scegli un periodo più corto':''));
+  if(r.vuote) riga('vuote','Senza serie scritte '+r.vuote,r.vuote===1?'un allenamento salvato senza numeri':'allenamenti salvati senza numeri');
+  // I giorni prima che cominciassi a segnare non sono giorni saltati. Oggi nemmeno.
+  const k=S.sessions.map(s=>chiaveGiorno(new Date(s.ts))).concat(Object.keys(S.days||{}).filter(x=>dataValida(x)&&S.days[x]&&S.days[x].tipo)).sort()[0];
+  const con=new Set(S.sessions.map(s=>chiaveGiorno(new Date(s.ts))));   // rileggerle per ogni giorno era lento
+  let buchi=0; const oggi=chiaveGiorno(new Date());
+  for(let d=da;d<a&&chiaveGiorno(d)<oggi;d=piuGiorni(d,1)) if(chiaveGiorno(d)>=k&&!con.has(chiaveGiorno(d))&&!giornoSegnato(d)) buchi++;
+  if(buchi) riga('buchi','Giorni vuoti '+buchi,'né allenamento né riposo segnato');
+  return '<div class="card" style="padding:8px 16px">'+v.join('')+'</div>';
+}
+
+// Barre in SVG: i giorni della settimana o del mese, i mesi dell'anno. Il
+// giorno mostra la sua settimana. Toccando una barra si apre quel giorno o mese.
+function graficoStats(da,a,schede){
+  const anno=ST_TIPO==='anno', mese=ST_TIPO==='mese', b=[], ora=new Date();
+  const [i0,i1]=ST_TIPO==='giorno'?periodoDi('settimana',da):[da,a];
+  for(let d=i0;d<i1;){const z=anno?new Date(d.getFullYear(),d.getMonth()+1,1):piuGiorni(d,1);b.push({da:d,a:z,r:contaPeriodo(d,z,schede)});d=z;}
+  const val=x=>x.r[ST_VOCE], max=Math.max(...b.map(val)), nome=ST_VOCI[ST_VOCE]+(ST_VOCE==='vol'?' in kg':'')+(anno?' per mese':' per giorno');
+  const titolo=`<div style="font-size:13px;font-weight:700">${nome}</div>`;
+  if(!(max>0)) return vuotoGrafico();
+  function vuotoGrafico(){return ST_TIPO==='giorno'||!b.some(x=>x.r.attivi||x.r.riposi)?'':`<div class="card" id="stGrafico">${titolo}<div style="font-size:12px;color:#9a9a9a;margin-top:6px">Tutto a zero in questo periodo.</div></div>`;}
+  // Il primo numero tondo sopra la barra piu' alta.
+  const e=Math.pow(10,Math.floor(Math.log10(max))), alto=[1,1.5,2,3,4,5,6,8,10].map(x=>x*e).find(x=>x>=max&&(max>=10||Number.isInteger(x)));
+  const W=340,H=176,pl=46,pt=18,pb=22,q=x=>Math.round(x*10)/10, passo=(W-pl)/b.length, largo=Math.min(28,passo-2), Y=v=>pt+(H-pt-pb)*(1-v/alto);
+  let g='';
+  [0,alto/2,alto].forEach(v=>{if(Number.isInteger(v))g+=`<line x1="${pl}" x2="${W}" y1="${q(Y(v))}" y2="${q(Y(v))}" stroke="#262626"/><text x="${pl-6}" y="${q(Y(v)+3.5)}" text-anchor="end">${migliaia(v)}</text>`;});
+  let conW=false;
+  b.forEach((x,i)=>{
+    const v=val(x), w=x.r.w[ST_VOCE]||0, cx=pl+passo*(i+.5), x0=q(cx-largo/2), spento=ST_TIPO==='giorno'&&+x.da!==+da;
+    const barra=(da0,a0,c)=>`<rect data-b="${i}" x="${x0}" width="${q(largo)}" y="${q(Y(a0))}" height="${q(Math.max(1,Y(da0)-Y(a0)))}" rx="${largo>8?2:1}" fill="${c}"/>`;
+    // Gli altri giorni in grigio: piu' scuri e basta sembravano warm-up.
+    if(w){g+=barra(0,w,spento?'#3d3d3d':'#6b7d14');conW=conW||!spento;}
+    if(v>w) g+=barra(w,v,spento?'#5c5c5c':'#d4ff00');
+    if(v>0&&!mese&&(!anno||alto<1e4)) g+=`<text x="${q(cx)}" y="${q(Y(v)-5)}" text-anchor="middle" fill="#e6e6e6">${migliaia(v)}</text>`;
+    const l=anno?'GFMAMGLASOND'[i]:mese?(i===0||(i+1)%5===0?i+1:''):'LMMGVSD'[i];
+    if(l!=='') g+=`<text x="${q(cx)}" y="${H-6}" text-anchor="middle"${spento||mese||anno?'':' fill="#e6e6e6"'}>${l}</text>`;
+    if(x.da<=ora) g+=`<rect data-t="${i}" x="${q(cx-passo/2)}" y="0" width="${q(passo)}" height="${H}" fill="transparent" style="cursor:pointer" onclick="vaiPeriodo('${anno?'mese':'giorno'}',${x.da.getTime()})"/>`;
+  });
+  const letto=b.filter(x=>val(x)>0).map(x=>nomePeriodo(anno?'mese':'giorno',x.da,x.a)+': '+migliaia(val(x))).join('; ');
+  const leg=(c,t)=>`<span style="margin-right:14px"><i class="st-leg" style="background:${c}"></i>${t}</span>`;
+  return `<div class="card" id="stGrafico">${titolo}<div style="font-size:11px;color:#9a9a9a;margin-top:3px">${conW?leg('#6b7d14','Warm-up')+leg('#d4ff00','Resto'):''}Tocca una barra per aprirla</div>
+    <div class="chart-wrap" style="margin-bottom:0"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(nome+'. '+letto)}" font-size="10.5" fill="#9a9a9a">${g}</svg></div></div>`;
+}
+
+// ══════════════════════════════════════════════════════════
 //  SETTINGS
 // ══════════════════════════════════════════════════════════
 function renderSettings(){
@@ -2546,9 +2784,9 @@ document.addEventListener('touchstart',()=>{},{passive:true});
 
 // Swipe: verso sinistra si va alla pagina dopo, verso destra a quella prima,
 // nell'ordine della barra in basso. Sulla striscia della settimana, in Home,
-// cambia invece la settimana. Non parte dal campo in cui stai scrivendo, dal
+// cambia invece la settimana, e sulla riga delle date, in Statistiche, il periodo. Non parte dal campo in cui stai scrivendo, dal
 // cursore del RIR con la sua riga, ne' da una fila che scorre gia' di lato.
-const PAGINE=['dashboard','schede','log','progress','settings'];
+const PAGINE=['dashboard','schede','progress','stats','log','settings'];
 function paginaOra(){return document.querySelector('.page.active').id.slice(5);}
 // Scritto e non salvato in un campo che cambiando pagina si ridisegna: uno
 // swipe per sbaglio lo buttava. Log e note dello storico si tengono da soli.
@@ -2582,7 +2820,7 @@ zonaSwipe.addEventListener('touchend',ev=>{
   const n=dx<0?1:-1, v=PAGINE[PAGINE.indexOf(paginaOra())+n];
   if(!da.sett&&!v) return;
   const avviso=scrittoAMeta(); if(avviso){toast(avviso);return;}
-  if(da.sett) cambiaSettimana(n); else goPage(v);
+  if(!da.sett) goPage(v); else if(paginaOra()==='stats') cambiaPeriodo(n); else cambiaSettimana(n);
 },{passive:true});
 
 // Sull'iPhone l'app resta aperta per giorni: tornandoci il lunedi' mostrava
@@ -2594,6 +2832,7 @@ function risveglia(){
   const c=document.activeElement;
   if(!(c&&/^(INPUT|TEXTAREA)$/.test(c.tagName))) renderSettings();
   document.getElementById('lsData').max=chiaveGiorno(new Date());
+  if(paginaOra()==='stats') renderStats();
 }
 ['visibilitychange','focus','pageshow'].forEach(e=>(e==='visibilitychange'?document:window).addEventListener(e,risveglia));
 setInterval(risveglia,60000);

@@ -1,7 +1,8 @@
 # Vai Uomo! — Training Log
 
 App di allenamento a casa: schede Bodybuilding / CrossFit / TacFit con
-progressione a blocchi (MEV -> MAV), log delle sessioni e grafici dei progressi.
+progressione a blocchi (MEV -> MAV), log delle sessioni, grafici dei progressi e
+statistiche per giorno, settimana, mese e anno.
 
 Un unico file, `index.html`. Non chiede niente a nessuno: nessuna CDN,
 nessun font remoto, nessuna rete. Aperto in aereo funziona uguale.
@@ -80,6 +81,31 @@ RIR e la nota dell'esercizio se l'avevi scritta.
   grafico conta le ripetizioni, cosi' ci sono tutte le sedute.
 - Nel menu vengono prima gli esercizi che hai gia' registrato.
 
+## Cosa conta la pagina Statistiche
+
+Quanto hai lavorato in un giorno, una settimana (dal lunedi'), un mese o un
+anno: volume, allenamenti, esercizi, serie, ripetizioni, giorni attivi, riposi e
+attivita' fuori scheda. Toccando un numero il grafico mostra quello, toccando una
+barra si apre quel giorno o quel mese.
+
+- **Solo le serie scritte.** "Esercizi" somma quelli di ogni seduta: lo stesso
+  fatto due volte vale due
+- **Il volume e' quello di Progressi**, kg x reps
+- **Il warm-up e' dentro i totali.** Una riga dice quanto pesa ("Di cui
+  warm-up"), e nel grafico e' la parte scura della barra
+- **Plank e Hollow Hold** contano come serie, e i secondi stanno in "Tenuta":
+  mai sommati alle ripetizioni. Un `45` senza apici vale 45 secondi
+- **AMRAP, EMOM, Tabata e for time**: contano allenamento, esercizio e serie. Il
+  risultato ("7 round + 6 swing", "12:30") si legge com'e' scritto e resta fuori
+  da ripetizioni e kg. Progressi invece ne fa un numero, quindi su questi le due
+  pagine non coincidono
+- **CrossFit fatto altrove**: si segna sulla Home come attivita', e conta come
+  giorno attivo e fuori scheda
+- **Il confronto** e' col periodo prima. Se quello che guardi e' ancora in corso,
+  solo con gli stessi giorni: 1-24 dicembre contro 1-24 novembre
+- **Riposi e attivita' segnati in anticipo** contano quando arriva il giorno. I
+  giorni senza niente stanno a parte, contati dalla prima cosa segnata
+
 ## Lo storico: rileggere, annotare, eliminare
 
 In Progressi -> **Storico** c'e' tutto, in ordine di data: le sessioni e
@@ -116,8 +142,9 @@ Si segnano anche i giorni che devono ancora venire: il mercoledi' puoi
 gia' mettere il sabato come riposo. Con `‹ ›`, o con uno **swipe** sulle
 caselle, si va indietro e avanti di quante settimane vuoi.
 
-In tutto il resto dell'app lo swipe cambia pagina, nell'ordine della barra in
-basso: Home, Schede, Log, Progressi, Setup. La seduta che stai scrivendo resta
+In Statistiche lo swipe sulla riga delle date cambia periodo. In tutto il resto
+dell'app cambia pagina, nell'ordine della barra in basso: Home, Schede,
+Progressi, Statistiche, Log, Setup. La seduta che stai scrivendo resta
 dov'era; se c'e' qualcosa di non salvato in Home o in Setup l'app avvisa.
 
 In Home la casella di un giorno segnato in anticipo ha il bordo

@@ -38,7 +38,7 @@ const inciso = seed.sessions || [];
 if (!process.argv[2]) {
   console.log('\n  Storico: ' + riassunto(inciso));
   console.log('  blocco ' + seed.block + ', ' + settimana(seed.inizio) + ', target ' + seed.target +
-    ', eliminate ' + (seed.deleted || []).length + ', giorni segnati ' + Object.keys(seed.days || {}).length);
+    ', eliminate ' + (seed.deleted || []).length + ', giorni segnati ' + Object.values(seed.days || {}).filter(g => g && g.tipo).length);   // un segno tolto resta con tipo ''
   console.log('\n  Per aggiornarlo:  node bake.js <file-esportato-dal-telefono.json>\n');
   process.exit(0);
 }
