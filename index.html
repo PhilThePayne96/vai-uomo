@@ -36,8 +36,8 @@ window.tema=(function(){
 })();
 </script>
 
-<!-- Se JavaScript non gira, l'app non e' l'app: e' una Home vuota con dei
-     trattini. Meglio dirlo. Questo blocco sta da solo, in cima a tutto,
+<!-- Se JavaScript non gira, l'app non e' l'app: e' una Home vuota.
+     Meglio dirlo. Questo blocco sta da solo, in cima a tutto,
      cosi' intercetta anche un errore di sintassi negli script che seguono. -->
 <script>
 (function(){
@@ -47,26 +47,24 @@ window.tema=(function(){
       d=document.createElement('div'); d.id='crash';
       (document.body||document.documentElement).insertBefore(d,(document.body||document.documentElement).firstChild);
     }
-    d.style.cssText='background:#2a0d0d;border:1px solid #ff4444;color:#ffbdbd;padding:12px 14px;margin:12px;border-radius:10px;font:13px/1.55 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;white-space:pre-wrap;position:relative;z-index:400'+
-      // A pagina scrollata in fondo, un riquadro in cima alla pagina non si vede.
-      (window.__initOk?';position:fixed;top:max(12px,env(safe-area-inset-top));left:0;right:0;margin:0 12px':'');
-    d.textContent=t+(window.__initOk?'\n(tocca per chiudere)':'');
+    d.className=window.__initOk?'fisso':''; d.setAttribute('role','alert');
+    d.textContent=t+(window.__initOk?'\nTocca per chiudere.':'');
     d.onclick=window.__initOk?function(){d.remove();}:null;
   }
   // Dopo l'avvio un errore non vuol dire che l'app non e' partita: vuol
   // dire che un tasto non ha finito il suo lavoro. Va detto subito, in alto
   // e sullo schermo che stai guardando, non lasciando il tasto muto.
   function errore(msg,riga){
-    if(window.__initOk){
-      banner("\u26a0\ufe0f Qualcosa non ha funzionato: "+msg+(riga?'  (riga '+riga+')':'')+"\nQuello che hai scritto non e' perso: riprova, e se si ripete dillo al PC.");
-      if(window.toast) try{window.toast('\u26a0\ufe0f Errore: '+msg);}catch(x){}
-    } else banner("\u26a0\ufe0f L'app non e' partita.\n"+msg+(riga?'  (riga '+riga+')':''));
+    riga=riga?' (riga '+riga+')':'';
+    if(window.__initOk) banner("Qualcosa non ha funzionato: "+msg+riga+"\nQuello che hai già salvato non è perso. Riprova, e se si ripete dillo a Claude.");
+    else banner("L'app non è partita.\n"+msg+riga);
   }
   window.addEventListener('error',function(e){errore(e.message||e.type,e.lineno);});
   window.addEventListener('unhandledrejection',function(e){errore((e.reason&&e.reason.message)||String(e.reason));});
   window.addEventListener('load',function(){
     setTimeout(function(){
-      if(!window.__initOk) banner("\u26a0\ufe0f L'app non si e' avviata: schede, log e progressi non funzioneranno.\nAprila con un browser vero \u2014 vedi README.");
+      // Se l'errore vero e' gia' scritto, resta quello.
+      if(!window.__initOk&&!document.getElementById('crash')) banner("L'app non si è avviata: schede, log e progressi non funzionano.\nChiudila e riaprila, con Safari o Chrome.");
     },300);
   });
 })();
@@ -87,6 +85,7 @@ window.tema=(function(){
   --kt1:#7FDCA6;--kt2:#A3C4FF;--kt3:#FFD46B;--kt4:#FFA3A0;
   --kb1:#15301F;--kb2:#182B4E;--kb3:#3A2D0E;--kb4:#43191A;
   --discoink:#0B0706;   /* scritte sopra un disco pieno */
+  --velo:rgba(0,0,0,.72);  /* dietro le finestre */
   --ferro:#C9CED8;--ferro2:#7D8493;
   --r:16px;--font:Outfit,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--num:'Barlow Condensed',Outfit,-apple-system,sans-serif;
   color-scheme:dark;
@@ -156,14 +155,18 @@ button:active,a:active,.sess-item:active,.ex-sel:active,.day-tile:active,.blk-op
 /* Finestra di conferma disegnata dall'app: confirm() dentro le app con un
    browser interno (Documents) puo' rispondere "Annulla" da solo, senza
    mostrare niente, e il tasto sembrava morto. */
-.dlg{position:fixed;top:0;left:0;right:0;bottom:0;z-index:350;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+.dlg{position:fixed;top:0;left:0;right:0;bottom:0;z-index:350;background:var(--velo);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
 .dlg[hidden]{display:none}
-.dlg-box{background:var(--bg2);border:1px solid var(--border);border-radius:20px;padding:18px;width:100%;max-width:420px}
-.dlg-txt{font-size:15.5px;line-height:1.55;white-space:pre-line;margin-bottom:14px}
-.dlg-btns{display:flex;flex-direction:column;gap:8px}
+.dlg-box{background:var(--bg2);border:1px solid var(--border);border-radius:20px;padding:18px;width:100%;max-width:420px;max-height:100%;display:flex;flex-direction:column}
+/* Un elenco lungo scorre, i tasti restano a schermo. */
+.dlg-txt{font-size:15.5px;line-height:1.5;color:var(--text2);white-space:pre-line;overflow-wrap:anywhere;margin-bottom:16px;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.dlg-txt b{color:var(--text);font-size:18px;line-height:1.35}
+.dlg-btns{display:flex;flex-direction:column;gap:8px;flex:none}
+.dlg-btns .btn{min-height:50px;font:700 16px/1.25 var(--font)}
 
 /* 16px: sotto, Safari su iPhone ingrandisce la pagina quando tocchi un campo. */
 input,select,textarea{background:var(--bg3);border:1px solid var(--border);border-radius:12px;color:var(--text);font-family:var(--font);font-size:16px;padding:10px 12px;width:100%;outline:none;transition:border-color .15s}
+::placeholder{color:var(--muted);opacity:1}
 input:focus,select:focus,textarea:focus{border-color:var(--forte)}
 /* Il campo data di iOS ignora la larghezza e usciva dal bordo. */
 input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;min-height:42px;text-align:left}
@@ -195,7 +198,6 @@ label{font-size:13px;color:var(--muted);margin-bottom:4px;display:block;font-wei
 .righe .stat-card:nth-child(3n+1){border-left:0;padding-left:2px}
 .wk-nav{display:flex;align-items:center;gap:8px;margin:18px 0 10px}
 .wk-nav h3{flex:1;margin:0;text-align:center;font-size:15px;color:var(--text)}
-.wk-btn{background:var(--bg3);border:0;color:var(--text);border-radius:50%;width:44px;height:44px;font:600 22px/1 var(--font);cursor:pointer}
 .day-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-bottom:10px}
 .day-tile{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0;border-radius:14px;cursor:pointer;min-width:0;color:var(--muted)}
 .day-tile.today{background:var(--bg3);color:var(--text)}
@@ -392,20 +394,48 @@ label{font-size:13px;color:var(--muted);margin-bottom:4px;display:block;font-wei
 .seg{display:flex;gap:4px;background:var(--bg3);border-radius:14px;padding:4px}
 .seg button{flex:1;min-height:44px;border:0;border-radius:11px;background:none;color:var(--muted);font:600 15px var(--font);cursor:pointer}
 .seg button.on{background:var(--accent);color:var(--accink)}
-.blk-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px}
-.blk-opt{border:2px solid var(--border);border-radius:9px;padding:12px;cursor:pointer;text-align:center;transition:border-color .15s}
+/* Le quattro righe del blocco: quella scelta ha il bordo oro. */
+.blk-opt{width:100%;min-height:62px;padding:8px 12px;border:2px solid transparent;border-radius:14px;background:none;color:var(--text);font-family:var(--font);text-align:left}
 .blk-opt.sel{border-color:var(--forte);background:var(--tinta)}
-.blk-name{font-size:13px;font-weight:700}
-.blk-desc{font-size:11px;color:var(--muted);margin-top:3px}
+#cfgBlocchi{margin:-8px -8px 8px}
+#blkNote{padding:0 2px}
+#cfgTema button{flex:1 0 auto;padding:0 4px}
+.cfg-riga{display:flex;gap:9px}
+.cfg-riga .btn{flex:1;min-width:0;min-height:54px;padding:0 6px;justify-content:center}
+.cfg-riga .btn-accent{font:700 21px var(--num)}
+.cfg-riga input{flex:1.5;min-width:0}
+#ioTasti .btn-accent{flex:1.5}
+input.grande{height:54px;font-size:18px;font-weight:600}
+input.grande:not([type=date]){font:700 26px var(--num)}
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.btn:disabled{opacity:.4;cursor:default}
+#page-settings .t2 strong{color:var(--text)}
+#cfgSett,#corpoStato,#ioOrigine,#ioStatus{margin-top:9px}
+#corpoSalva,#ioTasti,#cfgCancella,#ioBox{margin-top:12px}
+#ioBox{display:block;min-height:110px;resize:vertical;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+#ioRotto:not(:empty){display:flex;gap:9px;margin-top:12px}
+#ioRotto .btn:first-child{flex:1;justify-content:center}
+#versione{margin:4px 2px 0}
+.peso-riga{display:flex;align-items:center;gap:10px;padding:6px 0}
+.peso-riga>div{flex:1;min-width:0}
+.peso-riga b{font:700 22px/1.2 var(--num);white-space:nowrap}
+#corpoLista:not(:empty){margin-top:8px}
 
 /* AVVISI */
-#warn{display:none;background:var(--tinta);border:1px solid var(--orange);color:var(--text);border-radius:var(--r);padding:12px 14px;margin:12px 16px 0;font-size:12.5px;line-height:1.6;max-width:680px}
-.nojs{background:var(--bg2);border:1px solid var(--accent);border-radius:var(--r);padding:20px;margin:16px;color:var(--text);font-size:14px;line-height:1.65;max-width:620px}
-.nojs h1{font-size:19px;margin-bottom:10px}
-.nojs code{background:var(--bg4);padding:1px 5px;border-radius:4px;font-size:12.5px}
+#warn{display:none;background:var(--tinta);border:1px solid var(--orange);color:var(--text);border-radius:var(--r);padding:12px 14px;margin:12px 16px 0;font-size:14px;line-height:1.5;max-width:680px}
+#warn .voce-warn{display:flex;gap:11px}
+#warn .ico{color:var(--orange)}
+/* Il riquadro di un errore: lo disegna lo script in cima al file. */
+#crash{background:var(--kb4);border:1px solid var(--kt4);color:var(--kt4);padding:12px 14px;margin:12px;border-radius:var(--r);font:500 14px/1.5 var(--font);white-space:pre-wrap;overflow-wrap:anywhere;position:relative;z-index:400}
+/* A pagina scesa in fondo, un riquadro in cima non si vede. */
+#crash.fisso{position:fixed;top:max(12px,env(safe-area-inset-top));left:0;right:0;margin:0 12px}
+.nojs{background:var(--bg2);border:1px solid var(--forte);border-radius:var(--r);padding:20px;margin:16px;color:var(--text);font-size:15px;line-height:1.6;max-width:620px}
+.nojs h1{font-size:28px;margin-bottom:10px}
+.nojs a{color:var(--forte)}
 .nojs ol{margin:10px 0 0 20px}.nojs li{margin-bottom:7px}
 
-.toast{position:fixed;top:max(24px,calc(env(safe-area-inset-top) + 10px));left:50%;transform:translateX(-50%) translateY(-8px);background:var(--text);color:var(--bg);padding:12px 20px;border-radius:14px;font-size:14.5px;font-weight:700;z-index:300;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none}
+.toast{position:fixed;width:max-content;max-width:calc(100% - 32px);text-align:center;line-height:1.35;top:max(24px,calc(env(safe-area-inset-top) + 10px));left:50%;transform:translateX(-50%) translateY(-8px);background:var(--text);color:var(--bg);padding:12px 20px;border-radius:14px;font-size:14.5px;font-weight:700;z-index:300;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
 @media(min-width:680px){
@@ -431,18 +461,15 @@ label{font-size:13px;color:var(--muted);margin-bottom:4px;display:block;font-wei
   <style>nav,.page,.toast{display:none!important}html,body{height:auto!important;overflow:auto!important}</style>
   <div class="nojs">
     <h1>Questa pagina ha bisogno di JavaScript</h1>
-    Le schede, il log e i progressi vengono costruiti dal browser: senza
-    JavaScript resta solo questa riga. Non e' il file a essere rotto.
+    Schede, log e progressi li costruisce il browser: senza JavaScript resta
+    solo questa pagina. I dati salvati non sono persi.
     <ol>
-      <li><strong>iPhone — app File:</strong> toccando il file parte
-      l'<em>anteprima</em> (Quick Look), che disegna la pagina ma non esegue
-      JavaScript. Safari, su iOS, non apre i file locali. Serve un'app con un
-      browser interno — per esempio <strong>Documents</strong> di Readdle,
-      gratis: copia dentro il file e aprilo da li'.</li>
-      <li><strong>Android:</strong> apri il file con <strong>Chrome</strong>,
-      non con l'anteprima del file manager.</li>
-      <li><strong>PC:</strong> doppio clic, o trascinalo nella finestra del
-      browser.</li>
+      <li><strong>iPhone:</strong> apri con <strong>Safari</strong>
+      <a href="https://philthepayne96.github.io/vai-uomo/">philthepayne96.github.io/vai-uomo</a>.
+      L'anteprima dell'app File mostra la pagina ma non la fa funzionare</li>
+      <li><strong>Android:</strong> apri lo stesso indirizzo con <strong>Chrome</strong></li>
+      <li><strong>PC:</strong> doppio clic sul file, o trascinalo nella finestra
+      del browser</li>
     </ol>
   </div>
 </noscript>
@@ -475,15 +502,15 @@ label{font-size:13px;color:var(--muted);margin-bottom:4px;display:block;font-wei
 <div id="page-dashboard" class="page active">
   <div class="week-banner">
     <div class="wlabel" id="wLabel">Mesociclo in corso</div>
-    <div class="wbig" id="wBig">—</div>
+    <div class="wbig" id="wBig"></div>
     <div id="wBil"></div>
-    <div class="wsub" id="wSub">—</div>
+    <div class="wsub" id="wSub"></div>
   </div>
   <button class="btn btn-accent btn-full" id="homeLog" onclick="goPage('log')">Registra sessione</button>
   <div class="wk-nav">
-    <button class="wk-btn" onclick="cambiaSettimana(-1)" aria-label="Settimana precedente">‹</button>
+    <button class="tondo" onclick="cambiaSettimana(-1)" aria-label="Settimana precedente"><svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
     <h3 id="wkTitle">Settimana corrente</h3>
-    <button class="wk-btn" id="wkNext" onclick="cambiaSettimana(1)" aria-label="Settimana successiva">›</button>
+    <button class="tondo" id="wkNext" onclick="cambiaSettimana(1)" aria-label="Settimana successiva"><svg class="ico" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
   </div>
   <div class="day-grid" id="dayGrid"></div>
   <div id="dayPanel"></div>
@@ -591,61 +618,60 @@ label{font-size:13px;color:var(--muted);margin-bottom:4px;display:block;font-wei
 
 <!-- SETTINGS -->
 <div id="page-settings" class="page">
-  <h1 style="margin-bottom:16px">Setup</h1>
-  <div style="margin-bottom:22px">
-    <h3>Aspetto</h3>
+  <h1>Setup</h1>
+  <h2 class="gruppo">Aspetto</h2>
+  <div class="card">
     <div class="seg" id="cfgTema" role="group" aria-label="Aspetto">
       <button data-v="scuro" onclick="cambiaTema('scuro')">Scuro</button><button data-v="chiaro" onclick="cambiaTema('chiaro')">Chiaro</button><button data-v="auto" onclick="cambiaTema('auto')">Automatico</button>
     </div>
   </div>
-  <div style="margin-bottom:22px">
-    <h3>Blocco corrente (Israetel)</h3>
-    <div class="blk-grid">
-      <div class="blk-opt" data-b="1" onclick="setBlock(1)"><div class="blk-name" style="color:var(--kt1)">Blocco 1</div><div class="blk-desc">Sett. 1-2 · 2 serie · RIR 4-5</div></div>
-      <div class="blk-opt" data-b="2" onclick="setBlock(2)"><div class="blk-name" style="color:var(--kt2)">Blocco 2</div><div class="blk-desc">Sett. 3-4 · 3 serie · RIR 2-3</div></div>
-      <div class="blk-opt" data-b="3" onclick="setBlock(3)"><div class="blk-name" style="color:var(--kt3)">Blocco 3</div><div class="blk-desc">Sett. 5-6 · 3 serie · RIR 1-2</div></div>
-      <div class="blk-opt" data-b="4" onclick="setBlock(4)"><div class="blk-name" style="color:var(--kt4)">Blocco 4</div><div class="blk-desc">Sett. 7-8 · 3 serie + myo · RIR 1</div></div>
-    </div>
-    <div id="blkNote" style="font-size:12px;color:var(--muted)"></div>
+  <h2 class="gruppo">Blocco</h2>
+  <div class="card">
+    <div id="cfgBlocchi" role="group" aria-label="Blocco"></div>
+    <div class="t2" id="blkNote"></div>
   </div>
-  <div style="margin-bottom:22px">
-    <h3>Mesociclo</h3>
-    <label>Lunedì di inizio</label>
-    <div class="row"><div style="flex:2"><input type="date" id="cfgInizio" oninput="mostraInizio()"></div>
-      <button class="btn btn-ghost btn-sm" id="cfgInizioBtn" style="flex:1;justify-content:center" onclick="salvaInizio()">Imposta</button></div>
-    <div id="cfgSett" style="font-size:12px;color:var(--muted);margin:6px 0 12px;line-height:1.5"></div>
-    <label>Target sess./sett.</label><input type="number" id="cfgTarget" min="1" max="8" onchange="saveCfg()">
+  <h2 class="gruppo">Mesociclo</h2>
+  <div class="card">
+    <label for="cfgInizio">Lunedì di inizio</label>
+    <div class="cfg-riga"><input type="date" id="cfgInizio" class="grande" oninput="mostraInizio()"><button class="btn btn-accent" id="cfgInizioBtn" onclick="salvaInizio()">Imposta</button></div>
+    <div class="t2" id="cfgSett"></div>
+    <div class="campo"><label for="cfgTarget">Sessioni a settimana, il tuo target</label>
+    <div class="pas"><button id="cfgMeno" aria-label="Una sessione in meno" onclick="passoTarget(-1)"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><input type="number" inputmode="numeric" id="cfgTarget" min="1" max="8" onchange="saveCfg()"><button id="cfgPiu" aria-label="Una sessione in più" onclick="passoTarget(1)"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div></div>
   </div>
-  <div style="margin-bottom:22px">
-    <h3>Altezza e peso</h3>
+  <h2 class="gruppo">Altezza e peso</h2>
+  <div class="card">
     <div class="row">
-      <div><label>Altezza (cm)</label><input type="text" inputmode="decimal" id="cfgAltezza" placeholder="es. 175"></div>
-      <div><label>Peso (kg)</label><input type="text" inputmode="decimal" id="cfgPeso" placeholder="es. 75,5"></div>
+      <div><label for="cfgAltezza">Altezza (cm)</label><input type="text" inputmode="decimal" id="cfgAltezza" class="grande" placeholder="es. 175"></div>
+      <div><label for="cfgPeso">Peso (kg)</label><input type="text" inputmode="decimal" id="cfgPeso" class="grande" placeholder="es. 75,5"></div>
     </div>
-    <button class="btn btn-accent btn-sm btn-full" style="margin-top:8px" onclick="salvaCorpo()">💾 Salva</button>
-    <div id="corpoStato" style="font-size:12px;color:var(--muted);margin-top:6px">Restano su questo telefono e nel backup, non vanno online.</div>
+    <button class="btn btn-accent btn-full" id="corpoSalva" onclick="salvaCorpo()">Salva</button>
+    <div class="t2" id="corpoStato" aria-live="polite">Restano su questo telefono e nel backup, non vanno online.</div>
     <div id="corpoLista"></div>
   </div>
-  <div style="margin-bottom:22px">
-    <h3>Backup e trasferimento</h3>
-    <div class="card" style="background:var(--bg3)"><div style="font-size:12px;color:var(--muted);line-height:1.7">Quello che segni in palestra resta su <strong style="color:var(--text)">questo dispositivo</strong>. Lo storico piu vecchio arriva <strong style="color:var(--text)">inciso nell'app</strong>, e gli aggiornamenti non toccano quello che hai segnato.<br><br>Ogni tanto fai un backup: <strong style="color:var(--text)">Copia</strong>, poi incollalo a Claude. Se togli l'icona dalla Home o cambi telefono, quello che non hai copiato si perde.</div>
-    <div id="ioOrigine" style="font-size:11px;color:var(--muted);margin-top:8px"></div></div>
-    <div style="margin-top:10px;display:flex;gap:8px">
-      <button class="btn btn-accent btn-sm" onclick="exportData()">Esporta</button>
-      <button class="btn btn-ghost btn-sm" onclick="copiaData()">Copia</button>
-      <button class="btn btn-ghost btn-sm" onclick="importData()">Importa</button>
+  <h2 class="gruppo">Backup</h2>
+  <div class="card">
+    <div class="t2">Quello che segni resta su <strong>questo telefono</strong>, e gli aggiornamenti dell'app non lo toccano. Se togli l'icona dalla Home o cambi telefono, quello che non hai copiato si perde: ogni tanto premi <strong>Copia</strong> e incollalo a Claude.</div>
+    <div class="t2" id="ioOrigine"></div>
+    <div class="cfg-riga" id="ioTasti">
+      <button class="btn btn-accent" onclick="copiaData()">Copia</button>
+      <button class="btn btn-ghost" onclick="exportData()">Esporta</button>
+      <button class="btn btn-ghost" onclick="importData()">Importa</button>
     </div>
-    <textarea id="ioBox" placeholder="Premi Esporta per generare il backup, oppure incolla qui un backup e premi Importa." style="width:100%;margin-top:10px;min-height:110px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);color:var(--text);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:16px;padding:10px;resize:vertical"></textarea>
+    <div class="t2" id="ioStatus" aria-live="polite">Dati salvati su questo telefono</div>
+    <textarea id="ioBox" aria-label="Testo del backup" placeholder="Esporta scrive qui il backup. Per importarne uno, incollalo qui e premi Importa."></textarea>
     <div id="ioRotto"></div>
-    <div id="ioStatus" style="font-size:12px;margin-top:8px;color:var(--muted)">● Dati salvati su questo dispositivo</div>
   </div>
-  <div><h3>Dati</h3><button class="btn btn-danger btn-sm" onclick="clearData()">🗑 Cancella tutti i log</button></div>
-  <div id="versione" style="font-size:11px;color:var(--muted);margin-top:18px"></div>
+  <h2 class="gruppo">Dati</h2>
+  <div class="card">
+    <div class="t2">Toglie sessioni e giorni segnati da questo telefono. Prima di cancellare chiede conferma.</div>
+    <button class="btn btn-danger btn-full" id="cfgCancella" onclick="clearData()">Cancella tutti i log</button>
+  </div>
+  <div class="t2" id="versione"></div>
 </div>
 </div>
 
-<div class="toast" id="toast"></div>
-<div class="dlg" id="dlg" hidden><div class="dlg-box"><div class="dlg-txt" id="dlgTxt"></div><div class="dlg-btns" id="dlgBtns"></div></div></div>
+<div class="toast" id="toast" role="status"></div>
+<div class="dlg" id="dlg" hidden><div class="dlg-box" role="alertdialog" aria-modal="true" aria-labelledby="dlgTxt"><div class="dlg-txt" id="dlgTxt"></div><div class="dlg-btns" id="dlgBtns"></div></div></div>
 
 <!-- STORICO INCISO DAL PC — non modificare a mano: lo riscrive  node bake.js  -->
 <script id="seed" type="application/json">{"sessions":[{"id":1791820800000,"ts":1791820800000,"type":"bb_lun","label":"💪 BB Singolo — Lunedì","block":1,"week":1,"dayLabel":"Lun","exercises":[{"id":"bb_wup_lun","name":"Warm-up — Rotazioni pesi su mani","blk":1,"series":[{"peso":"16","reps":"20","rir":""},{"peso":"16","reps":"20","rir":""}],"note":""},{"id":"bb_skull_lun","name":"Skull Crasher su panca piana","blk":1,"series":[{"peso":"6","reps":"12","rir":""},{"peso":"6","reps":"12","rir":""}],"note":""},{"id":"bb_frpr_lun","name":"French Press con manubrio su panca piana","blk":1,"series":[{"peso":"16","reps":"12","rir":""},{"peso":"16","reps":"12","rir":""}],"note":""},{"id":"bb_curl70_lun","name":"Curl Bicipiti su panca 70°","blk":1,"series":[{"peso":"10","reps":"10","rir":""},{"peso":"10","reps":"10","rir":""}],"note":""},{"id":"bb_hammer_lun","name":"Curl Hammer Bicipiti in piedi alternati","blk":1,"series":[{"peso":"10","reps":"10","rir":""},{"peso":"10","reps":"10","rir":""}],"note":""},{"id":"bb_alzlat_lun","name":"Alzate Laterali sopra spalle su panca 70°","blk":1,"series":[{"peso":"6","reps":"12","rir":""},{"peso":"6","reps":"12","rir":""}],"note":""},{"id":"bb_crocinv_lun","name":"Croci Inverse su panca 30-40°","blk":1,"series":[{"peso":"6","reps":"12","rir":""},{"peso":"6","reps":"12","rir":""}],"note":""}],"notes":"Inserita dal PC: tutto come da scheda BLK1. RIR non registrato.","rating":2},{"id":1791909000000,"ts":1791909000000,"type":"bb_mar","label":"💪 BB Singolo — Martedì","block":1,"week":1,"dayLabel":"Mar","exercises":[{"id":"bb_wup_mar","name":"Warm-up — Calf Raise in piedi con DB","blk":1,"series":[{"peso":"","reps":"15","rir":""},{"peso":"","reps":"15","rir":""},{"peso":"","reps":"15","rir":""}],"note":""},{"id":"bb_spinte_mar","name":"Spinte su panca 0° (Press piana DB)","blk":1,"series":[{"peso":"16","reps":"10","rir":""},{"peso":"16","reps":"10","rir":""}],"note":""},{"id":"bb_croci_mar","name":"Croci su panca 0°/30°","blk":1,"series":[{"peso":"10","reps":"12","rir":""},{"peso":"10","reps":"12","rir":""}],"note":""},{"id":"bb_janicki_mar","name":"Janicki Fly su panca 0°","blk":1,"series":[{"peso":"6","reps":"6","rir":""},{"peso":"6","reps":"6","rir":""}],"note":""},{"id":"bb_rematore_mar","name":"Rematore DB un braccio su panca 30°","blk":1,"series":[{"peso":"16","reps":"8","rir":""},{"peso":"16","reps":"8","rir":""}],"note":"Mi e' piaciuto"},{"id":"bb_rem_bil_mar","name":"Rematore bilaterale busto inclinato (2 DB)","blk":1,"series":[{"peso":"16","reps":"10","rir":""},{"peso":"16","reps":"10","rir":""}],"note":"Mi e' piaciuto"},{"id":"bb_pullover_mar","name":"Pullover DB su panca","blk":1,"series":[{"peso":"16","reps":"10","rir":""},{"peso":"16","reps":"10","rir":""}],"note":"Non mi e' dispiaciuto"},{"id":"bb_inclfr_mar","name":"Incline Front Raise pancia su panca 60°","blk":1,"series":[{"peso":"6","reps":"8","rir":""},{"peso":"6","reps":"8","rir":""}],"note":"E' quello che sento meno"}],"notes":"Inserita dal PC: tutto come da scheda BLK1. RIR non registrato.","rating":2},{"id":1792162800000,"ts":1792162800000,"type":"bb_gio","label":"💪 BB Singolo — Giovedì","block":1,"week":1,"dayLabel":"Ven","exercises":[{"id":"bb_wup_gio","name":"Warm-up — Rotazioni pesi su mani","blk":1,"series":[{"peso":"16","reps":"20","rir":""},{"peso":"16","reps":"20","rir":""}],"note":""},{"id":"bb_press_gio","name":"Press Spalle su panca 60-70°","blk":1,"series":[{"peso":"16","reps":"10","rir":""},{"peso":"16","reps":"10","rir":""}],"note":""},{"id":"bb_alzlat2_gio","name":"Alzate Laterali in piedi","blk":1,"series":[{"peso":"6","reps":"12","rir":""},{"peso":"6","reps":"12","rir":""}],"note":""},{"id":"bb_crocinv2_gio","name":"Croci Inverse panca 30-40°","blk":1,"series":[{"peso":"6","reps":"12","rir":""},{"peso":"6","reps":"12","rir":""}],"note":""},{"id":"bb_clown_gio","name":"Clown Curl su panca","blk":1,"series":[{"peso":"6","reps":"10","rir":""},{"peso":"6","reps":"10","rir":""}],"note":""},{"id":"bb_french_gio","name":"French Press seduto su panca 90° (1 DB)","blk":1,"series":[{"peso":"10","reps":"12","rir":""},{"peso":"10","reps":"12","rir":""}],"note":""}],"rating":2},{"id":1792424435838,"ts":1792424435838,"type":"bb_lun","label":"💪 BB Singolo — Lunedì","block":1,"week":2,"dayLabel":"Lun","exercises":[{"id":"bb_wup_lun","name":"Warm-up — Rotazioni pesi su mani","blk":1,"series":[{"peso":"16","reps":"20","rir":""},{"peso":"16","reps":"20","rir":""}],"note":""},{"id":"bb_skull_lun","name":"Skull Crasher su panca piana","blk":1,"series":[{"peso":"6","reps":"12","rir":""},{"peso":"6","reps":"12","rir":""}],"note":""},{"id":"bb_frpr_lun","name":"French Press con manubrio su panca piana","blk":1,"series":[{"peso":"16","reps":"12","rir":""},{"peso":"16","reps":"12","rir":""}],"note":""},{"id":"bb_curl70_lun","name":"Curl Bicipiti su panca 70°","blk":1,"series":[{"peso":"10","reps":"10","rir":""},{"peso":"10","reps":"10","rir":""}],"note":""},{"id":"bb_hammer_lun","name":"Curl Hammer Bicipiti in piedi alternati","blk":1,"series":[{"peso":"10","reps":"10","rir":""},{"peso":"10","reps":"10","rir":""}],"note":""},{"id":"bb_alzlat_lun","name":"Alzate Laterali sopra spalle su panca 70°","blk":1,"series":[{"peso":"6","reps":"12","rir":""},{"peso":"6","reps":"12","rir":""}],"note":""},{"id":"bb_crocinv_lun","name":"Croci Inverse su panca 30-40°","blk":1,"series":[{"peso":"6","reps":"12","rir":""},{"peso":"6","reps":"12","rir":""}],"note":""},{"id":"bb_shrug_lun","name":"Shrug DB seduto su panca 70°","blk":1,"series":[{"peso":"16","reps":"12","rir":""},{"peso":"16","reps":"12","rir":""}],"note":""}],"rating":2},{"id":1792514725637,"ts":1792514725637,"type":"bb_mar","label":"💪 BB Singolo — Martedì","block":1,"week":2,"dayLabel":"Mar","exercises":[{"id":"bb_wup_mar","name":"Warm-up — Calf Raise in piedi con DB","blk":1,"series":[{"peso":"","reps":"15","rir":""},{"peso":"","reps":"15","rir":""},{"peso":"","reps":"15","rir":""}],"note":""},{"id":"bb_spinte_mar","name":"Spinte su panca 0° (Press piana DB)","blk":1,"series":[{"peso":"16","reps":"10","rir":""},{"peso":"16","reps":"10","rir":""}],"note":""},{"id":"bb_croci_mar","name":"Croci su panca 0°/30°","blk":1,"series":[{"peso":"10","reps":"12","rir":""},{"peso":"10","reps":"12","rir":""}],"note":""},{"id":"bb_rematore_mar","name":"Rematore DB un braccio su panca 30°","blk":1,"series":[{"peso":"16","reps":"8","rir":""},{"peso":"16","reps":"8","rir":""}],"note":""},{"id":"bb_rem_bil_mar","name":"Rematore bilaterale busto inclinato (2 DB)","blk":1,"series":[{"peso":"16","reps":"10","rir":""},{"peso":"16","reps":"10","rir":""}],"note":""},{"id":"bb_pullover_mar","name":"Pullover DB su panca","blk":1,"series":[{"peso":"16","reps":"10","rir":""},{"peso":"16","reps":"10","rir":""}],"note":""},{"id":"bb_alzlat_lean_mar","name":"Alzate Laterali in piedi a un braccio","blk":1,"series":[{"peso":"6","reps":"15","rir":""},{"peso":"6","reps":"15","rir":""}],"note":""}],"notes":"","rating":2},{"id":1792684244385,"ts":1792684244385,"type":"bb_gio","label":"💪 BB Singolo — Giovedì","block":1,"week":2,"dayLabel":"Gio","exercises":[{"id":"bb_wup_gio","name":"Warm-up — Rotazioni pesi su mani","blk":1,"series":[{"peso":"16","reps":"20","rir":""},{"peso":"16","reps":"20","rir":""}],"note":""},{"id":"bb_press_gio","name":"Press Spalle su panca 60-70°","blk":1,"series":[{"peso":"16","reps":"10","rir":""},{"peso":"16","reps":"10","rir":""}],"note":""},{"id":"bb_alzlat2_gio","name":"Alzate Laterali in piedi","blk":1,"series":[{"peso":"6","reps":"12","rir":""},{"peso":"6","reps":"12","rir":""}],"note":""},{"id":"bb_spinte_inc_gio","name":"Spinte su panca inclinata 30° (DB)","blk":1,"series":[{"peso":"16","reps":"10","rir":""},{"peso":"16","reps":"10","rir":""}],"note":""},{"id":"bb_crocinv2_gio","name":"Croci Inverse panca 30-40°","blk":1,"series":[{"peso":"6","reps":"12","rir":""},{"peso":"6","reps":"12","rir":""}],"note":""},{"id":"bb_clown_gio","name":"Clown Curl su panca","blk":1,"series":[{"peso":"6","reps":"10","rir":""},{"peso":"6","reps":"10","rir":""}],"note":""},{"id":"bb_french_gio","name":"French Press seduto su panca 90° (1 DB)","blk":1,"series":[{"peso":"10","reps":"12","rir":""},{"peso":"10","reps":"12","rir":""}],"note":""}],"rating":2}],"deleted":[1791907200000,1798067506005],"block":1,"target":4,"inizio":"2027-01-04","mod":{"inizio":1798066839891},"exBLK":{},"days":{"2026-10-14":{"tipo":"attivita","cosa":"Stretching"},"2026-10-15":{"tipo":"riposo"},"2026-10-17":{"tipo":"riposo"},"2026-10-18":{"tipo":"riposo"},"2026-10-21":{"tipo":"riposo"},"2026-10-23":{"tipo":"attivita","cosa":"CrossFit"},"2026-12-25":{"tipo":"","mod":1798070420326},"2026-12-23":{"tipo":"","mod":1798070420326},"2026-12-24":{"tipo":"","mod":1798070420326}}}</script>
@@ -937,28 +963,28 @@ const SCHEDE = {
           { giorno:"LUNEDÌ – Pomeriggio", sessione:"tf_lun", colore:"#0a1a0a",
             note:"Volume clave — movimenti fondamentali con due clave e con una",
             exs:[
-              {id:"swipe", name:"Swipe (cast ampio dietro)", target:"Spalle + dorsale + core", peso:"Una clava sola, impugnata a due mani: 7.5 kg (BLK1-2) / 12.5 kg (BLK3-4)", note:"Una clava impugnata con due mani. Arco ampio dietro la schiena, controllo nell'arresto. Alterna i lati: le ripetizioni sono per lato.", blk:{"1":"2×5 per lato · una clava da 7.5kg","2":"3×7 per lato · una clava da 7.5kg","3":"3×5 per lato · una clava da 12.5kg","4":"3×7 per lato · una clava da 12.5kg"}, vid:"https://www.youtube.com/results?search_query=clubbell+swipe+tecnica"},
-              {id:"cast_press", name:"Cast e Press", target:"Spalle + tricipiti", peso:"Due clave, una per mano: 5 kg (BLK1-2) / 7.5 kg (BLK3-4)", note:"Due clave insieme. Porta dietro la schiena poi estendi avanti a braccia tese.", blk:{"1":"2×5 · due clave da 5kg","2":"3×7 · due clave da 5kg","3":"3×5 · due clave da 7.5kg","4":"3×7 · due clave da 7.5kg"}, vid:"https://www.youtube.com/results?search_query=clubbell+cast+press"},
-              {id:"gamacast", name:"Gamacast centrale", target:"Core + spalle + coord.", peso:"Una clava sola, impugnata a due mani: 7.5 kg (BLK1-3) / 12.5 kg (BLK4)", note:"Una clava impugnata con due mani. Rotazione in piano frontale, controllo nel passaggio dietro. Alterna i lati: le ripetizioni sono per lato.", blk:{"1":"2×5 per lato · una clava da 7.5kg","2":"3×5 per lato · una clava da 7.5kg","3":"3×7 per lato · una clava da 7.5kg","4":"3×5 per lato · una clava da 12.5kg"}, vid:"https://www.youtube.com/results?search_query=clubbell+gamma+cast"},
+              {id:"swipe", name:"Swipe (cast ampio dietro)", target:"Spalle + dorsale + core", peso:"Una clava sola, impugnata a due mani: 7,5 kg (BLK1-2) / 12,5 kg (BLK3-4)", note:"Una clava impugnata con due mani. Arco ampio dietro la schiena, controllo nell'arresto. Alterna i lati: le ripetizioni sono per lato.", blk:{"1":"2×5 per lato · una clava da 7,5kg","2":"3×7 per lato · una clava da 7,5kg","3":"3×5 per lato · una clava da 12,5kg","4":"3×7 per lato · una clava da 12,5kg"}, vid:"https://www.youtube.com/results?search_query=clubbell+swipe+tecnica"},
+              {id:"cast_press", name:"Cast e Press", target:"Spalle + tricipiti", peso:"Due clave, una per mano: 5 kg (BLK1-2) / 7,5 kg (BLK3-4)", note:"Due clave insieme. Porta dietro la schiena poi estendi avanti a braccia tese.", blk:{"1":"2×5 · due clave da 5kg","2":"3×7 · due clave da 5kg","3":"3×5 · due clave da 7,5kg","4":"3×7 · due clave da 7,5kg"}, vid:"https://www.youtube.com/results?search_query=clubbell+cast+press"},
+              {id:"gamacast", name:"Gamacast centrale", target:"Core + spalle + coord.", peso:"Una clava sola, impugnata a due mani: 7,5 kg (BLK1-3) / 12,5 kg (BLK4)", note:"Una clava impugnata con due mani. Rotazione in piano frontale, controllo nel passaggio dietro. Alterna i lati: le ripetizioni sono per lato.", blk:{"1":"2×5 per lato · una clava da 7,5kg","2":"3×5 per lato · una clava da 7,5kg","3":"3×7 per lato · una clava da 7,5kg","4":"3×5 per lato · una clava da 12,5kg"}, vid:"https://www.youtube.com/results?search_query=clubbell+gamma+cast"},
             ] },
           { giorno:"MARTEDÌ – Pomeriggio", sessione:"tf_mar", colore:"#0a1a0a",
             note:"Skill clave — movimenti overhead + benchmark",
             exs:[
-              {id:"shoulder_park", name:"Shoulder Park", target:"Deltoide + trapezio", peso:"Una clava sola, a una mano: 12.5 kg (BLK1-3) / 20 kg (BLK4)", note:"Una clava, una mano. Swing e appoggia sulla spalla, posizione stabile prima di riprendere. Per lato: prima tutte le ripetizioni con un braccio, poi l'altro.", blk:{"1":"2×5 per lato · una clava da 12.5kg","2":"3×5 per lato · una clava da 12.5kg","3":"3×7 per lato · una clava da 12.5kg","4":"3×5 per lato · una clava da 20kg"}, vid:"https://www.youtube.com/results?search_query=clubbell+shoulder+park"},
-              {id:"barbarian", name:"Barbarian (sopra testa + teso avanti)", target:"Overhead strength + core", peso:"Una clava sola, impugnata a due mani: 7.5 kg (BLK1-2) / 12.5 kg (BLK3-4)", note:"Una clava impugnata con due mani. Sopra la testa poi tesa davanti, gomiti estesi. Inizia senza squat.", blk:{"1":"2×5 · una clava da 7.5kg","2":"3×5 · una clava da 7.5kg","3":"3×5 · una clava da 12.5kg","4":"3×7 · una clava da 12.5kg"}, vid:"https://www.youtube.com/results?search_query=clubbell+barbarian+squat"},
-              {id:"dondolio", name:"Dondolio laterale (una clava pesante)", target:"Deltoide + core laterale", peso:"Una clava sola, impugnata a due mani: 12.5 kg (BLK1-3) / 20 kg (BLK4)", note:"Una clava impugnata con due mani. Arco laterale controllato, stop netto prima di invertire. Le ripetizioni sono per lato.", blk:{"1":"2×5 per lato · una clava da 12.5kg","2":"3×7 per lato · una clava da 12.5kg","3":"3×9 per lato · una clava da 12.5kg","4":"3×5 per lato · una clava da 20kg"}, vid:"https://www.youtube.com/results?search_query=clubbell+side+swing"},
+              {id:"shoulder_park", name:"Shoulder Park", target:"Deltoide + trapezio", peso:"Una clava sola, a una mano: 12,5 kg (BLK1-3) / 20 kg (BLK4)", note:"Una clava, una mano. Swing e appoggia sulla spalla, posizione stabile prima di riprendere. Per lato: prima tutte le ripetizioni con un braccio, poi l'altro.", blk:{"1":"2×5 per lato · una clava da 12,5kg","2":"3×5 per lato · una clava da 12,5kg","3":"3×7 per lato · una clava da 12,5kg","4":"3×5 per lato · una clava da 20kg"}, vid:"https://www.youtube.com/results?search_query=clubbell+shoulder+park"},
+              {id:"barbarian", name:"Barbarian (sopra testa + teso avanti)", target:"Overhead strength + core", peso:"Una clava sola, impugnata a due mani: 7,5 kg (BLK1-2) / 12,5 kg (BLK3-4)", note:"Una clava impugnata con due mani. Sopra la testa poi tesa davanti, gomiti estesi. Inizia senza squat.", blk:{"1":"2×5 · una clava da 7,5kg","2":"3×5 · una clava da 7,5kg","3":"3×5 · una clava da 12,5kg","4":"3×7 · una clava da 12,5kg"}, vid:"https://www.youtube.com/results?search_query=clubbell+barbarian+squat"},
+              {id:"dondolio", name:"Dondolio laterale (una clava pesante)", target:"Deltoide + core laterale", peso:"Una clava sola, impugnata a due mani: 12,5 kg (BLK1-3) / 20 kg (BLK4)", note:"Una clava impugnata con due mani. Arco laterale controllato, stop netto prima di invertire. Le ripetizioni sono per lato.", blk:{"1":"2×5 per lato · una clava da 12,5kg","2":"3×7 per lato · una clava da 12,5kg","3":"3×9 per lato · una clava da 12,5kg","4":"3×5 per lato · una clava da 20kg"}, vid:"https://www.youtube.com/results?search_query=clubbell+side+swing"},
             ] },
           { giorno:"GIOVEDÌ – Pomeriggio", sessione:"tf_gio", colore:"#0a1a0a",
             note:"Protocollo TacFit — densità metabolica",
             exs:[
-              {id:"tf_2010", name:"TacFit 20/10 – 8 round", target:"Densità metabolica", peso:"Due clave, una per mano: 7.5 kg", note:"Due clave insieme. 20'' lavoro / 10'' riposo · 8 round. Il BLK dice quanti esercizi alternare. Se crolla la forma: scendi alle clave da 5 kg.", blk:{"1":"1 esercizio · due clave da 7.5kg","2":"2 esercizi · due clave da 7.5kg","3":"2 esercizi · due clave da 7.5kg","4":"3 esercizi · due clave da 7.5kg"}, vid:"https://www.youtube.com/results?search_query=tacfit+clubbell+20+10"},
-              {id:"clean_front", name:"Clean + Frontale + Appoggio", target:"Full shoulder + potenza", peso:"Una clava sola, a una mano: 7.5 kg (BLK1-2) / 12.5 kg (BLK3-4)", note:"Una clava, una mano. Clean dal basso · avanti a braccio teso · appoggia a spalla. No pausa tra fasi. Per lato: prima tutte le ripetizioni con un braccio, poi l'altro.", blk:{"1":"2×5 per lato · una clava da 7.5kg","2":"3×5 per lato · una clava da 7.5kg","3":"3×5 per lato · una clava da 12.5kg","4":"3×7 per lato · una clava da 12.5kg"}, vid:"https://www.youtube.com/results?search_query=clubbell+order+clean+front"},
+              {id:"tf_2010", name:"TacFit 20/10 – 8 round", target:"Densità metabolica", peso:"Due clave, una per mano: 7,5 kg", note:"Due clave insieme. 20'' lavoro / 10'' riposo · 8 round. Il BLK dice quanti esercizi alternare. Se crolla la forma: scendi alle clave da 5 kg.", blk:{"1":"1 esercizio · due clave da 7,5kg","2":"2 esercizi · due clave da 7,5kg","3":"2 esercizi · due clave da 7,5kg","4":"3 esercizi · due clave da 7,5kg"}, vid:"https://www.youtube.com/results?search_query=tacfit+clubbell+20+10"},
+              {id:"clean_front", name:"Clean + Frontale + Appoggio", target:"Full shoulder + potenza", peso:"Una clava sola, a una mano: 7,5 kg (BLK1-2) / 12,5 kg (BLK3-4)", note:"Una clava, una mano. Clean dal basso · avanti a braccio teso · appoggia a spalla. No pausa tra fasi. Per lato: prima tutte le ripetizioni con un braccio, poi l'altro.", blk:{"1":"2×5 per lato · una clava da 7,5kg","2":"3×5 per lato · una clava da 7,5kg","3":"3×5 per lato · una clava da 12,5kg","4":"3×7 per lato · una clava da 12,5kg"}, vid:"https://www.youtube.com/results?search_query=clubbell+order+clean+front"},
             ] },
           { giorno:"VENERDÌ – Pomeriggio", sessione:"tf_ven", colore:"#0a1a0a",
             note:"EMOM TacFit + WOD Ripetizioni",
             exs:[
-              {id:"tf_emom", name:"EMOM – Swing/Snatch/Affondi", target:"Resistenza + coord.", peso:"Una clava sola: Swing 12.5 kg a due mani · Snatch 7.5 kg a una mano · Affondi a corpo libero", note:"1' Swing · 1' Snatch alternando la mano a ogni ripetizione · 1' Affondi · 1' Riposo attivo. Ripeti per i minuti del BLK.", blk:{"1":"EMOM 16min · una clava: swing 12.5, snatch 7.5","2":"EMOM 20min · una clava: swing 12.5, snatch 7.5","3":"EMOM 28min · una clava: swing 12.5, snatch 7.5","4":"EMOM 28min · una clava: swing 12.5, snatch 7.5"}, vid:"https://www.youtube.com/results?search_query=clubbell+swing+emom"},
-              {id:"wod_rep", name:"WOD ripetizioni: Swipe · Cast&Press · Shoulder Park · Barbarian", target:"Volume clave – benchmark", peso:"Leggeri (BLK1-3): Swipe una clava da 7.5 · Cast&Press due clave da 5 · Shoulder Park una clava da 12.5 · Barbarian una clava da 7.5 kg. Pesanti (BLK4): Swipe una clava da 12.5 · Cast&Press due clave da 7.5 · Shoulder Park una clava da 12.5 · Barbarian una clava da 12.5 kg", note:"Stesse impugnature degli esercizi del lunedì e del martedì. Le ripetizioni del BLK sono per ogni esercizio. Blocchi da 10, riposa 30'' tra blocchi. Registra tempo totale.", blk:{"1":"25 rip. pesi leggeri","2":"35 rip. pesi leggeri","3":"50 rip. pesi leggeri","4":"50 rip. pesi pesanti"}, vid:"https://www.youtube.com/results?search_query=clubbell+swipe+cast+shoulder+park+barbarian"},
+              {id:"tf_emom", name:"EMOM – Swing/Snatch/Affondi", target:"Resistenza + coord.", peso:"Una clava sola: Swing 12,5 kg a due mani · Snatch 7,5 kg a una mano · Affondi a corpo libero", note:"1' Swing · 1' Snatch alternando la mano a ogni ripetizione · 1' Affondi · 1' Riposo attivo. Ripeti per i minuti del BLK.", blk:{"1":"EMOM 16min · una clava: swing 12,5, snatch 7,5","2":"EMOM 20min · una clava: swing 12,5, snatch 7,5","3":"EMOM 28min · una clava: swing 12,5, snatch 7,5","4":"EMOM 28min · una clava: swing 12,5, snatch 7,5"}, vid:"https://www.youtube.com/results?search_query=clubbell+swing+emom"},
+              {id:"wod_rep", name:"WOD ripetizioni: Swipe · Cast&Press · Shoulder Park · Barbarian", target:"Volume clave – benchmark", peso:"Leggeri (BLK1-3): Swipe una clava da 7,5 · Cast&Press due clave da 5 · Shoulder Park una clava da 12,5 · Barbarian una clava da 7,5 kg. Pesanti (BLK4): Swipe una clava da 12,5 · Cast&Press due clave da 7,5 · Shoulder Park una clava da 12,5 · Barbarian una clava da 12,5 kg", note:"Stesse impugnature degli esercizi del lunedì e del martedì. Le ripetizioni del BLK sono per ogni esercizio. Blocchi da 10, riposa 30'' tra blocchi. Registra tempo totale.", blk:{"1":"25 rip. pesi leggeri","2":"35 rip. pesi leggeri","3":"50 rip. pesi leggeri","4":"50 rip. pesi pesanti"}, vid:"https://www.youtube.com/results?search_query=clubbell+swipe+cast+shoulder+park+barbarian"},
             ] },
         ]
       }
@@ -1047,7 +1073,7 @@ const EX_SCHEDE = (()=>{
 // mod: quando hai cambiato blocco, target, inizio, eccezioni. Fra telefono,
 // backup e PC vince il cambio piu' recente.
 let S={block:1,week:1,target:4,inizio:'',sessions:[],exBLK:{},deleted:[],days:{},mod:{},corpo:{}};
-const VERSIONE='2026-12-24.21';   // la aggiorna  node controlla.js --versione
+const VERSIONE='2026-12-24.22';   // la aggiorna  node controlla.js --versione
 const IMPOSTAZIONI=['block','target','inizio','exBLK'];
 const LIM={block:[1,4],target:[1,8]};
 function valida(k,v){return LIM[k]?Number.isInteger(v)&&v>=LIM[k][0]&&v<=LIM[k][1]:k==='inizio'?dataValida(v):!!v&&typeof v==='object'&&!Array.isArray(v);}
@@ -1100,6 +1126,9 @@ function piuNuova(qui,altra){
 function nuovoLS(){return {type:null,label:'',exs:[],idx:0,data:{},notes:{},blk:{},rating:2,saving:false,id:0,inizio:0,giorno:'',scelto:false,scritto:false,nota:''};}
 let LS=nuovoLS();
 let STORE_OK=true;
+// Vero quando i dati del telefono sono stati letti fino in fondo. Se l'app si rompe
+// prima, S e' vuoto o a meta': salvarlo cancellerebbe quelli buoni.
+let LETTI=false;
 
 // Tutto cio' che finisce in un template va da qui: una virgoletta in una
 // nota di sessione, o in un backup importato, altrimenti rompe il markup.
@@ -1107,8 +1136,12 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;',
 
 function showWarn(msg){
   const e=document.getElementById('warn'); if(!e)return;
-  e.textContent=msg; e.style.display='block';
+  e.innerHTML=`<div class="voce-warn">${icona('attento')}<span>${esc(msg)}</span></div>`; e.style.display='block';
 }
+// Un avviso solo per tutta l'app: cosa non e' andato e cosa fare.
+const NON_SALVATO='NON salvato: vai in Setup e premi Esporta';
+const MEMORIA_KO='Questo telefono non salva: la memoria è bloccata o piena. Le schede si leggono lo stesso, ma le sessioni che registri spariscono alla chiusura. Dopo ogni allenamento vai in Setup, premi Esporta e conserva il testo.';
+function memoriaKo(){aggiornaOrigine();ioStatus('Il telefono non sta salvando: esporta appena puoi','var(--orange)');showWarn(MEMORIA_KO);}
 let curTopTab="Bodybuilding";
 let curSubTab="BB Singolo";
 // La scheda che stavi guardando: se fai la Doppio, riaprire sulla Singolo
@@ -1178,6 +1211,7 @@ function load(){
   if(inizioPrima&&inizioPrima!==S.inizio){const n=S.inizio;S.inizio=inizioPrima;sistemate=sistemaSessioni();S.inizio=n;}
   sistemate=sistemaSessioni()||sistemate;
   settimanaOra();
+  LETTI=true;
 
   // Il dispositivo riparte con tutto: cosi' un Esporta contiene sempre
   // l'intero storico, non solo la parte segnata su questo telefono.
@@ -1198,21 +1232,23 @@ function tieniRotto(t){
   try{const c=localStorage.getItem(ROTTO)||'';if(!c.includes(t))localStorage.setItem(ROTTO,c?c+'\n'+t:t);}catch(e){}
 }
 function copiaRotto(){let t='';try{t=localStorage.getItem(ROTTO)||'';}catch(e){}copiaTesto(t,'Dati illeggibili copiati: incollali a Claude',()=>{});}
-function buttaRotto(){chiedi('Buttare la copia dei dati illeggibili? Fallo solo dopo averla copiata.',[{k:'si',t:'🗑 Butta',cls:'btn-danger'},{k:'',t:'Annulla'}]).then(r=>{if(r==='si'){try{localStorage.removeItem(ROTTO);}catch(e){}renderSettings();}});}
+function buttaRotto(){chiedi('Buttare la copia dei dati illeggibili? Fallo solo dopo averla copiata.',[{k:'si',t:'Butta',cls:'btn-danger'},{k:'',t:'Annulla'}]).then(r=>{if(r==='si'){try{localStorage.removeItem(ROTTO);}catch(e){}if(STORE_OK)document.getElementById('warn').style.display='none';renderSettings(true);}});}
 // "Nessuna nuova su questo dispositivo" contava solo le sessioni: un
 // blocco cambiato, un giorno segnato o una sessione eliminata non
 // risultavano, e riscaricando il file senza Copia andavano persi.
 // daCopiare=false solo per il riallineamento automatico all'avvio.
 function save(daCopiare){
+  if(!LETTI) return false;
   try{
     localStorage.setItem('tls3',JSON.stringify(S));
     if(daCopiare!==false) localStorage.setItem('tls3_dacopiare','1');
     const b=leggiBozza(); if(b&&S.sessions.some(s=>s.id===b.id)) localStorage.removeItem(BOZZA);
+    // Era spenta e ora salva: l'avviso in cima non e' piu' vero.
+    if(!STORE_OK){document.getElementById('warn').style.display='none';ioStatus('Dati salvati su questo telefono');}
     STORE_OK=true; aggiornaOrigine(); return true;
   }catch(e){
     STORE_OK=false;
-    ioStatus('⚠️ Il telefono non sta salvando: esporta appena puoi','var(--orange)');
-    showWarn('⚠️ Questo dispositivo non sta salvando niente (localStorage bloccato o pieno). Le schede si consultano lo stesso, ma le sessioni che registri spariscono alla chiusura: vai in Setup → Esporta e conserva il testo.');
+    memoriaKo();
     return false;
   }
 }
@@ -1228,8 +1264,8 @@ function init(){
   renderDashboard();
   renderSettings();
   renderCorpo();
-  if(ROTTO_ORA) showWarn("⚠️ Una parte dei dati salvati su questo telefono non si legge. Ne ho tenuto una copia: vai in Setup → Copia i dati illeggibili e incollali a Claude.");
-  if(!STORE_OK) showWarn('⚠️ Questo dispositivo non salva niente (localStorage bloccato). Le schede si consultano lo stesso, ma le sessioni che registri spariscono alla chiusura: dopo ogni allenamento vai in Setup → Esporta e conserva il testo.');
+  if(ROTTO_ORA) showWarn('Una parte dei dati salvati su questo telefono non si legge. Ne ho tenuto una copia: vai in Setup, premi Copia i dati illeggibili e incollali a Claude.');
+  if(!STORE_OK) memoriaKo();
 }
 
 // ══════════════════════════════════════════════════════════
@@ -1263,7 +1299,7 @@ function goPage(id){
 //  DASHBOARD
 // ══════════════════════════════════════════════════════════
 // Icone a linea, disegnate qui: le emoji cambiano da un telefono all'altro.
-const ICONE={ok:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',meno:'<path d="M5 12h14"/>',ora:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/>',luna:'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/>',piu:'<path d="M12 5v14M5 12h14"/>',dx:'<path d="M9 5l7 7-7 7"/>',
+const ICONE={via:'<path d="M6 6l12 12M18 6L6 18"/>',attento:'<path d="M12 4L2.8 20h18.4zM12 10v4.500M12 17.300v.1"/>',ok:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',meno:'<path d="M5 12h14"/>',ora:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/>',luna:'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/>',piu:'<path d="M12 5v14M5 12h14"/>',dx:'<path d="M9 5l7 7-7 7"/>',
   log:'<path d="M2.5 12h2M19.5 12h2M8.5 12h7M4.5 8.5v7M7.5 6v12M16.5 6v12M19.5 8.5v7"/>',
   Camminata:'<circle cx="13" cy="4.2" r="1.7"/><path d="M12.5 8.5l-1 6 3.5 3 1 4M11.5 14.5l-1.5 3.5-3 3.5M12.5 8.5l-3.5 2-.8 3.200M12.5 8.5l2 3 3 1"/>',
   Corsa:'<circle cx="15" cy="4.2" r="1.7"/><path d="M13 8.5l-3 5 4 2.5-1 5.5M10 13.5l-2 3.5H4M13 8.5l-4-.5-2.5 3M13 8.5l2.5 3.5h3.5"/>',
@@ -1300,9 +1336,14 @@ function bilanciere(n){
   const detto=n<1?'Bilanciere vuoto: il mesociclo non è cominciato':fermi?'Bilanciere carico: 8 settimane fatte':`Bilanciere: settimana ${n}, ${su} ${su===1?'coppia':'coppie'} di dischi su 8`;
   return `<svg class="bil" viewBox="0 0 352 126" role="img" aria-label="${detto}">${o}</svg>`;
 }
+// Home e Setup leggono da qui.
+const BLOCCHI={
+  1:{serie:'2 serie',rir:'4-5',sett:'1-2',nota:'Fase di rientro: 2 serie, RIR 4-5. Non cercare il cedimento.'},
+  2:{serie:'3 serie',rir:'2-3',sett:'3-4',nota:'Volume pieno: 3 serie, RIR 2-3. Se i dolori ai muscoli durano oltre 48 ore, resta al Blocco 1.'},
+  3:{serie:'3 serie',rir:'1-2',sett:'5-6',nota:'Intensità: 3 serie, RIR 1-2. Dove cambia il manubrio si riparte con meno ripetizioni.'},
+  4:{serie:'3 serie + myo',rir:'1',sett:'7-8',nota:'Intensità massima: ancora 3 serie, RIR 1. Sale il peso o salgono le ripetizioni, myo-rep dove la scheda li scrive. Poi la settimana 9 è lo scarico: torna al Blocco 1.'}};
 const VOTI={1:'Scarsa',2:'Ok',3:'Ottima'};
 function renderDashboard(){
-  const bLbl={1:"Blocco 1 · 2 serie",2:"Blocco 2 · 3 serie",3:"Blocco 3 · 3 serie",4:"Blocco 4 · 3 serie + myo"};
   const bCls={1:"b1",2:"b2",3:"b3",4:"b4"};
   const n=numeroSettimana(Date.now()), finito=n>9; settimanaOra();
   GIORNO_VISTO=chiaveGiorno(new Date());
@@ -1310,15 +1351,16 @@ function renderDashboard(){
   const titolo=n<1?'Si parte '+inizioMeso().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}):
     finito?'Pronto a ripartire':n===9?'Settimana 9 · Scarico':'Settimana '+n;
   document.getElementById('wBig').classList.toggle('lungo',titolo.length>13);
-  document.getElementById('wBig').innerHTML=`<span>${titolo}</span> <span class="badge ${bCls[S.block]}">${bLbl[S.block]}</span>`;
+  document.getElementById('wBig').innerHTML=`<span>${titolo}</span> <span class="badge ${bCls[S.block]}">Blocco ${S.block} · ${BLOCCHI[S.block].serie}</span>`;
   // Il blocco si cambia a mano: "Settimana 7 · Blocco 1" passava senza
   // che niente lo facesse notare. La settimana 9 e' lo scarico: Blocco 1.
   const atteso=n===9?1:Math.ceil(n/2), manca=giorniA(inizioMeso());
-  const target=`Target: ${S.target} sessioni/settimana`;
-  document.getElementById('wSub').textContent=
-    n<1?`${manca===1?'Manca 1 giorno':'Mancano '+manca+' giorni'} · Quello che registri prima resta fuori dal mesociclo`+(S.block!==1?' · ⚠️ si riparte dal Blocco 1: cambialo in Setup':''):
-    finito?'Per ripartire scegli la data di inizio in Setup · '+target:
-    target+' · 8 settimane + scarico'+(atteso!==S.block?n===9?' · ⚠️ nello scarico si fa il Blocco 1: cambialo in Setup':` · ⚠️ la settimana ${n} di solito è Blocco ${atteso}: cambialo in Setup se sei andato avanti`:'');
+  const target=`Target: ${S.target===1?'1 sessione':S.target+' sessioni'} a settimana`;
+  const nota=n<1?(S.block!==1?'Si riparte dal Blocco 1: cambialo in Setup':''):finito||atteso===S.block?'':
+    n===9?'Nello scarico si fa il Blocco 1: cambialo in Setup':`La settimana ${n} di solito è Blocco ${atteso}: cambialo in Setup se ${S.block<atteso?'sei andato avanti':'non l\'hai fatto apposta'}`;
+  document.getElementById('wSub').innerHTML=
+    (n<1?`${manca===1?'Manca 1 giorno':'Mancano '+manca+' giorni'} · Quello che registri prima resta fuori dal mesociclo`:
+    finito?'Per ripartire scegli la data di inizio in Setup · '+target:target+' · 8 settimane + scarico')+(nota?`<div class="avviso">${nota}</div>`:'');
   document.getElementById('wBil').innerHTML=bilanciere(n);
   // "Questa settimana" e' la settimana di calendario, da lunedi': una
   // finestra mobile di 7 giorni farebbe sparire il lunedi' ogni martedi'.
@@ -1343,10 +1385,10 @@ function renderDashboard(){
   if(last){
     const dt=dataBreve(last.ts);
     const exs=Array.isArray(last.exercises)?last.exercises:[];
-    const exl=esc(exs.map(e=>e.name).slice(0,3).join(', '))+(exs.length>3?'…':'');
+    const exl=esc(exs.map(e=>nomeEs(e.name)).slice(0,3).join(', '))+(exs.length>3?'…':'');
     lc.style.cursor='pointer';
     lc.onclick=()=>apriSessione(Number(last.id));
-    lc.innerHTML=`<div class="voce"><div class="voce-ico" style="background:var(--k${LIM.block[1]>=last.block&&last.block>=1?last.block:1})">${icona('log')}</div><div><div class="t1">${esc(nomeSess(last))}</div><div class="t2">${dt} · ${quante(exs.length,'esercizio','esercizi')} · ${VOTI[last.rating]||VOTI[1]}</div></div>${icona('dx')}</div>`+
+    lc.innerHTML=`<div class="voce"><div class="voce-ico" style="background:var(--k${LIM.block[1]>=last.block&&last.block>=1?last.block:1})">${icona('log')}</div><div><div class="t1">${esc(nomeSess(last))}</div><div class="t2">${dt} · ${quante(exs.length,'esercizio','esercizi')}${VOTI[last.rating]?' · '+VOTI[last.rating]:''}</div></div>${icona('dx')}</div>`+
       (exl?`<div class="t2" style="margin-top:8px">${exl}</div>`:'')+(last.notes?`<div class="t2" style="margin-top:5px;font-style:italic">"${esc(last.notes)}"</div>`:'');
   } else {
     lc.style.cursor=''; lc.onclick=null;
@@ -1467,7 +1509,7 @@ function renderGiorno(){
   let h=`<div class="card" style="margin-bottom:12px"><div class="t1" style="font-size:17px;margin-bottom:8px">${esc(titolo)}</div>`;
   ss.forEach(s=>{
     h+=`<div class="hist-item voce" onclick="apriSessione(${Number(s.id)})"><div><div class="t1">${esc(nomeSess(s))}</div>`+
-      `<div class="t2">${quante((s.exercises||[]).length,'esercizio','esercizi')} · ${VOTI[s.rating]||VOTI[1]}${s.notes?' · con nota':''}</div></div>${icona('dx')}</div>`;
+      `<div class="t2">${quante((s.exercises||[]).length,'esercizio','esercizi')}${VOTI[s.rating]?' · '+VOTI[s.rating]:''}${s.notes?' · con nota':''}</div></div>${icona('dx')}</div>`;
   });
   if(seg) h+=`<div style="display:flex;align-items:center;gap:9px;font-size:15px;margin:8px 0">${seg.tipo==='riposo'?icona('luna'):iconaAttivita(seg.cosa)}<span>${seg.tipo==='riposo'?'Giorno di riposo':esc(seg.cosa||'Attività')}${seg.nota?` <span style="color:var(--muted);font-style:italic">· ${esc(seg.nota)}</span>`:''}</span></div>`;
   h+=`<div class="t2" style="margin:8px 0">${seg?(futuro?'In programma. Cambia il segno:':'Cambia il segno:'):ss.length?"Aggiungi un'attività fuori scheda:":futuro?'Giorno che deve ancora venire. Puoi segnarlo in anticipo:':'Nessuna sessione registrata. Puoi segnare il giorno:'}</div>`;
@@ -1507,14 +1549,14 @@ function salvaGiorno(){
   }
   if(!S.days)S.days={};
   segnaGiorno(DAY_SEL,g); ACT_SCELTA=null;
-  toast(save()?'Giorno segnato ✓':'⚠️ NON salvato: vai in Setup → Esporta');
+  toast(save()?'Giorno segnato':NON_SALVATO);
   renderDashboard();
 }
 function togliGiorno(){
   if(!DAY_SEL) return;
   if(!S.days)S.days={};
   segnaGiorno(DAY_SEL,{tipo:''}); ACT_SCELTA=null;
-  if(!save()) toast('⚠️ NON salvato: vai in Setup → Esporta');
+  if(!save()) toast(NON_SALVATO);
   renderDashboard();
 }
 
@@ -1771,7 +1813,7 @@ async function scartaBozza(){
 function mostraBozza(){
   const el=document.getElementById('lsBozza'), b=leggiBozza();
   el.innerHTML=b?`<div class="card" style="border:2px solid var(--forte);margin-bottom:18px"><div class="t1">Sessione in corso</div>
-    <div class="t2" style="margin:3px 0 12px">${esc(nomeSess(b))} · ${esc(dataBreve(b.inizio))} · ${quantiScritti(b)}</div>
+    <div class="t2" style="margin:3px 0 12px">${esc(nomeSess(b))} · ${esc(dataBreve(tsDelGiorno(b.giorno,b.inizio)))} · ${quantiScritti(b)}</div>
     <div style="display:flex;gap:8px"><button class="btn btn-accent" style="flex:2;justify-content:center" onclick="riprendiBozza()">Riprendi</button>
     <button class="btn btn-ghost" style="flex:1;justify-content:center" onclick="scartaBozza()">Scarta</button></div></div>`:'';
 }
@@ -1950,7 +1992,7 @@ function comeDaScheda(){
   const b=blkEx(ex), p=prescrizione(ex,b), s=String(ex.blk[b]);
   for(let i=0;i<serieEx(ex,b);i++){
     const kg=document.getElementById('lp'+i), rp=document.getElementById('lr'+i);
-    if(kg&&!kg.value) kg.value=kg.dataset.segue||p.peso;
+    if(kg&&!kg.value) kg.value=conVirgola(kg.dataset.segue||p.peso);
     if(rp&&!rp.value&&p.reps) rp.value=p.reps;
   }
   aggiornaSerie(); salvaBozza();
@@ -1999,7 +2041,7 @@ function prossimo(e,d){
 }
 function passoCampo(id,d){
   const e=document.getElementById(id), n=prossimo(e,d); if(n==null) return;
-  e.value=n; aggiornaSerie(); salvaBozza();
+  e.value=id[1]==='p'?conVirgola(n):n; aggiornaSerie(); salvaBozza();
 }
 // Cambiato il peso in una serie, il grigio di quelle dopo lo segue: con 10 al
 // posto di 16 nella prima, scritte solo le ripetizioni la seconda si salvava a 16.
@@ -2008,7 +2050,7 @@ function seguiPeso(){
   let segue='';
   for(let i=0,e;e=document.getElementById('lp'+i);i++){
     const base=e.dataset.base, g=segue||base, v=e.value.trim().replace(',','.')||g;
-    e.dataset.segue=segue; e.placeholder=g||e.dataset.finto; e.dataset.grigio=g||e.dataset.primo;
+    e.dataset.segue=segue; e.placeholder=conVirgola(g)||e.dataset.finto; e.dataset.grigio=g||e.dataset.primo;
     segue=soloNumero(v)&&kgNum(v)!==(kgNum(base)||0)?v:'';
   }
 }
@@ -2076,7 +2118,7 @@ function renderInputs(){
       <button class="serie-riga" onclick="apriSerie(${i})"><span class="serie-stato">${icona('ok')}</span><b>${sc===1?'Risultato':`Serie ${i+1}<span> di ${sc}</span>`}</b><span class="serie-val"></span></button>
       <div class="serie-corpo">
         <div class="campi${tastiera==='text'?' lunghi':''}">
-          ${campo('lp'+i,'Peso (kg)','decimal',p.peso,`data-base="${soloNumero(kg)?kg:''}" data-primo="${primo==null?t[0]:primo}" data-finto="${libero?'libero':'kg'}"`,'',i)}
+          ${campo('lp'+i,'Peso (kg)','decimal',conVirgola(p.peso==null?'':p.peso),`data-base="${soloNumero(kg)?kg:''}" data-primo="${primo==null?t[0]:primo}" data-finto="${libero?'libero':'kg'}"`,'',i)}
           ${campo('lr'+i,cosa,tastiera,p.reps,`data-grigio="${esc(rp)}"`,rp||'es. 12',i)}
         </div>
         <div class="eti"><span>RIR</span><span id="rl${i}"></span></div>
@@ -2097,10 +2139,10 @@ function aggiornaSerie(){
   document.querySelectorAll('#lsInputs .series-block').forEach((el,i)=>{
     const x=campiSerie(i), fatta=serieFatta(x,ex,d.blk), aperta=i===d.aperta;
     // Scritte solo le ripetizioni, il peso che si salva e' quello grigio.
-    const kg=kgNum(x.peso||(x.reps?pesoGrigio(i):'')), pre=kg>0?kg+' kg':'';
+    const kg=kgNum(x.peso||(x.reps?pesoGrigio(i):'')), pre=kg>0?conVirgola(kg)+' kg':'';
     el.classList.toggle('aperta',aperta); el.classList.toggle('fatta',fatta); el.classList.toggle('monca',!fatta&&segnata(x));
     el.querySelector('.serie-riga').setAttribute('aria-expanded',aperta);
-    el.querySelector('.serie-val').textContent=(x.reps?(pre?pre+' × ':'')+x.reps:x.peso?(pre||x.peso+' kg')+(fatta?'':' × ?'):x.rir?'':'da fare')+
+    el.querySelector('.serie-val').textContent=(x.reps?(pre?pre+' × ':'')+x.reps:x.peso?(pre||conVirgola(x.peso)+' kg')+(fatta?'':' × ?'):x.rir?'':'da fare')+
       (x.rir?(x.reps||x.peso?' · ':'')+'RIR '+x.rir+(x.reps||x.peso?'':', senza numeri'):'');
     el.querySelectorAll('.pas input').forEach(e=>e.classList.toggle('lungo',(e.value||e.placeholder).length>4));
     el.querySelectorAll('.pas button').forEach(b=>{b.disabled=prossimo(document.getElementById(b.dataset.id),Number(b.dataset.d))==null;});
@@ -2217,6 +2259,7 @@ async function saveSession(){
   // Due tocchi su Salva nei 800 ms prima del cambio pagina salvavano la
   // sessione due volte.
   if(LS.saving||!LS.type) return;
+  if(futuro(document.getElementById('lsData').value)){toast(NON_FUTURO);return;}
   salvaBozza();
   LS.saving=true;
   try{
@@ -2290,6 +2333,8 @@ function registraSessione(){
   // Stesso id se il telefono non aveva salvato e hai ripreso la bozza: la
   // sessione si sostituisce, non si raddoppia.
   S.sessions=S.sessions.filter(s=>s.id!==sess.id);
+  // Eliminata dallo Storico e poi ripresa dalla bozza: se no alla riapertura spariva.
+  S.deleted=(S.deleted||[]).filter(x=>x!==sess.id);
   S.sessions.push(sess); S.sessions.sort((a,b)=>a.ts-b.ts);
   // Se quel giorno era segnato come riposo, allenarsi lo smentisce.
   const seg=giornoSegnato(new Date(ts));
@@ -2298,9 +2343,14 @@ function registraSessione(){
   // Se il telefono non salva, la bozza resta: magari la prossima volta si'.
   if(ok) try{localStorage.removeItem(BOZZA);}catch(e){}
   toast(ok?'Sessione salvata':'NON salvata: vai in Setup e premi Esporta');
-  setTimeout(()=>{LS=nuovoLS();lsGo(1);document.getElementById('lsNotes').value='';goPage('dashboard');inCima();},800);
+  // Se intanto hai toccato un'altra pagina, resti li'.
+  setTimeout(()=>{const m=document.getElementById('main'), y=m.scrollTop, nelLog=paginaOra()==='log';LS=nuovoLS();lsGo(1);document.getElementById('lsNotes').value='';if(nelLog){goPage('dashboard');inCima();}else m.scrollTop=y;},800);
 }
 const GIORNI=["Dom","Lun","Mar","Mer","Gio","Ven","Sab"];
+// Il calendario dell'iPhone puo' lasciar scegliere oltre il massimo: prima la
+// data diventava oggi senza dirlo.
+const NON_FUTURO='Quel giorno deve ancora venire: scegli una data fino a oggi';
+function futuro(k){return dataValida(k)&&k>chiaveGiorno(new Date());}
 // Il giorno scelto con l'ora di riferimento, mai nel futuro.
 function tsDelGiorno(k,ora){
   if(!dataValida(k)) return Math.min(ora||Date.now(),Date.now());
@@ -2366,7 +2416,7 @@ function volumeSerie(ser,conPeso){
 // Serie per serie, con il RIR: e' quello che serve rileggere.
 function serieConRir(ser){
   return (ser||[]).filter(s=>s&&(s.peso||s.reps)).map(s=>{
-    const kg=kgNum(s.peso)>0?kgNum(s.peso)+' kg × ':'';
+    const kg=kgNum(s.peso)>0?conVirgola(kgNum(s.peso))+' kg × ':'';
     return kg+(String(s.reps||'').trim()||'?')+(s.rir!==''&&s.rir!=null?' (RIR '+s.rir+')':'');
   }).join(' · ');
 }
@@ -2584,6 +2634,7 @@ function toggleSess(id){fermo('hs_'+id,()=>{HIST_OPEN=HIST_OPEN===id?null:id;ren
 function scriviNota(s,t){if(t!==(s.notes||''))s.notes=t;}
 function saveSessNote(id){
   const s=trovaSess(id); if(!s) return;
+  if(futuro(document.getElementById('sd_'+id).value)){toast(NON_FUTURO);return;}
   scriviNota(s,document.getElementById('sn_'+id).value);
   const g=document.getElementById('sd_'+id).value, altroGiorno=dataValida(g)&&g!==chiaveGiorno(new Date(s.ts));
   if(altroGiorno) spostaSess(s,g);
@@ -2609,7 +2660,7 @@ function rateSess(id,v){
   const s=trovaSess(id); if(!s) return;
   const t=document.getElementById('sn_'+id); if(t) scriviNota(s,t.value);   // non perdere la nota in corso
   if(HIST_BOZZA[id]) delete HIST_BOZZA[id].nota;
-  s.rating=v; s.mod=Date.now(); if(!save()) toast('NON salvato: vai in Setup e premi Esporta'); fermo('hs_'+id,renderRecent); renderDashboard();
+  s.rating=v; s.mod=Date.now(); if(!save()) toast(NON_SALVATO); fermo('hs_'+id,renderRecent); renderDashboard();
 }
 function deleteSess(id){
   const s=trovaSess(id); if(!s) return;
@@ -2937,17 +2988,19 @@ function graficoStats(da,a,schede){
 // Automatico segue il telefono. La scelta sta in tls3_tema, fuori dal backup.
 function cambiaTema(v){tema.cambia(v);mostraTema();}
 function mostraTema(){document.querySelectorAll('#cfgTema button').forEach(b=>{const on=b.dataset.v===tema.scelta();b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});}
-function renderSettings(){
+// tieni: cambiando blocco o target, una data scelta e non ancora impostata resta li'.
+function renderSettings(tieni){
   mostraTema();
   inizioMeso(); settimanaOra();
-  document.getElementById('cfgInizio').value=S.inizio;
+  if(!(tieni===true&&!document.getElementById('cfgInizioBtn').disabled)) document.getElementById('cfgInizio').value=S.inizio;
   mostraInizio();
   document.getElementById('cfgTarget').value=S.target;
-  document.querySelectorAll('.blk-opt').forEach(o=>o.classList.toggle('sel',parseInt(o.dataset.b)===S.block));
-  const n={1:"Fase di rientro: 2 serie, RIR 4-5. Non cercare il cedimento.",2:"MAV reale: 3 serie, RIR 2-3. Se DOMS oltre 48h, resta al blocco 1.",3:"Intensità: 3 serie, RIR 1-2. Dove cambia il manubrio si riparte con meno ripetizioni.",4:"Intensità massima: ancora 3 serie, RIR 1. Sale il peso o salgono le ripetizioni, myo-rep dove la scheda li scrive. Poi la settimana 9 è lo scarico: torna al Blocco 1."};
-  document.getElementById('blkNote').textContent=n[S.block];
+  document.getElementById('cfgMeno').disabled=S.target<=1; document.getElementById('cfgPiu').disabled=S.target>=8;
+  document.getElementById('cfgBlocchi').innerHTML=Object.entries(BLOCCHI).map(([b,x])=>{const on=Number(b)===S.block;
+    return `<button class="voce blk-opt${on?' sel':''}" data-b="${b}" aria-pressed="${on}" onclick="setBlock(${b})"><span class="voce-tondo disco">${discoFaccia(b)}</span><div><div class="t1">Blocco ${b}</div><div class="t2">${x.serie} · RIR ${x.rir} · sett. ${x.sett}</div></div></button>`;}).join('');
+  document.getElementById('blkNote').textContent=BLOCCHI[S.block].nota;
   let rotto=false; try{rotto=!!localStorage.getItem(ROTTO);}catch(e){}
-  document.getElementById('ioRotto').innerHTML=rotto?'<div style="display:flex;gap:8px;margin-top:8px"><button class="btn btn-danger btn-sm" onclick="copiaRotto()">Copia i dati illeggibili</button><button class="btn btn-ghost btn-sm" onclick="buttaRotto()">Butta</button></div>':'';
+  document.getElementById('ioRotto').innerHTML=rotto?'<button class="btn btn-ghost btn-sm" onclick="copiaRotto()">Copia i dati illeggibili</button><button class="btn btn-danger btn-sm" onclick="buttaRotto()">Butta</button>':'';
   document.getElementById('versione').textContent='Versione '+VERSIONE;
   aggiornaOrigine();
 }
@@ -2956,18 +3009,26 @@ function renderSettings(){
 let CORPO_TUTTI=false;
 const conVirgola=n=>String(n).replace('.',',');
 function pesiSegnati(){return Object.keys(S.corpo.pesi).filter(k=>S.corpo.pesi[k]!=null).sort().reverse().map(k=>({k,kg:S.corpo.pesi[k]}));}
-function renderCorpo(){
+// tieni: un numero scritto e non salvato resta nel campo.
+function renderCorpo(tieni){
   const l=pesiSegnati();
-  document.getElementById('cfgAltezza').value=S.corpo.altezza?conVirgola(S.corpo.altezza):'';
-  document.getElementById('cfgPeso').value=l.length?conVirgola(l[0].kg):'';
-  ['cfgAltezza','cfgPeso'].forEach(k=>{const e=document.getElementById(k);e.defaultValue=e.value;});
+  [['cfgAltezza',S.corpo.altezza],['cfgPeso',l.length?l[0].kg:0]].forEach(([k,v])=>{
+    const e=document.getElementById(k), resta=tieni===true&&campoMosso(k)?e.value:null;
+    e.value=v?conVirgola(v):''; e.defaultValue=e.value; if(resta!=null) e.value=resta;
+  });
+  renderPesi();
+}
+function renderPesi(){
+  const l=pesiSegnati();
   const riga=(x,i)=>{
-    const [a,m,g]=x.k.split('-').map(Number), p=l[i+1], d=p?Math.round((x.kg-p.kg)*10)/10:0;
-    return `<div class="hist-item" style="display:flex;align-items:center;gap:10px;font-size:13px"><span style="flex:1;color:var(--muted)">${esc(dataBreve(new Date(a,m-1,g)))}</span>${d?`<span style="font-size:11px;color:var(--muted)">${d>0?'+':'-'}${conVirgola(Math.abs(d))}</span>`:''}<strong>${conVirgola(x.kg)} kg</strong><button class="btn btn-ghost btn-sm" aria-label="Togli questo peso" onclick="togliPeso('${x.k}')">✕</button></div>`;
+    const [a,m,g]=x.k.split('-').map(Number), p=l[i+1], d=p?Math.round((x.kg-p.kg)*10)/10:0, dt=esc(dataBreve(new Date(a,m-1,g)));
+    return `<div class="hist-item peso-riga"><div><div class="t1">${dt}</div>${d?`<div class="t2">${d>0?'+':'-'}${conVirgola(Math.abs(d))} kg</div>`:''}</div><b>${conVirgola(x.kg)} kg</b><button class="tondo" aria-label="Togli il peso di ${dt}" onclick="togliPeso('${x.k}')">${icona('via')}</button></div>`;
   };
   document.getElementById('corpoLista').innerHTML=(CORPO_TUTTI?l:l.slice(0,5)).map(riga).join('')+
-    (l.length>5?`<button class="btn btn-ghost btn-sm btn-full" style="margin-top:8px" onclick="CORPO_TUTTI=!CORPO_TUTTI;renderCorpo()">${CORPO_TUTTI?'Mostra solo gli ultimi 5':'Mostra tutti ('+l.length+')'}</button>`:'');
+    (l.length>5?`<button class="btn btn-ghost btn-full" id="corpoTutti" style="margin-top:10px" onclick="tuttiPesi()">${CORPO_TUTTI?'Mostra solo gli ultimi 5':'Mostra tutti ('+l.length+')'}</button>`:'');
 }
+// Chiudendo l'elenco il tasto resta sotto il dito; aprendolo restano ferme le righe.
+function tuttiPesi(){const f=()=>{CORPO_TUTTI=!CORPO_TUTTI;renderPesi();};if(CORPO_TUTTI)fermo('corpoTutti',f);else f();}
 function corpoStato(t,male){const e=document.getElementById('corpoStato');e.textContent=t;e.style.color=male?'var(--orange)':'var(--green)';}
 function salvaCorpo(){
   const ha=document.getElementById('cfgAltezza').value.trim(), pe=document.getElementById('cfgPeso').value.trim();
@@ -2979,24 +3040,26 @@ function salvaCorpo(){
   // Una riga per ogni giorno in cui il peso cambia; due pesi lo stesso giorno: vale l'ultimo.
   if(p&&(!l.length||l[0].kg!==p)){const k=chiaveGiorno(new Date());S.corpo.pesi[k]=p;S.corpo.modPesi[k]=Date.now();}
   const ok=save(); renderCorpo();
-  corpoStato(ok?'✓ Salvato su questo telefono':'⚠️ NON salvato: il telefono non sta salvando',!ok);
+  corpoStato(ok?'Salvato su questo telefono':'NON salvato: il telefono non sta salvando',!ok);
 }
 function togliPeso(k){
   chiedi('Togliere il peso di '+k.split('-').reverse().join('/')+'?',[{k:'si',t:'Togli',cls:'btn-danger'},{k:'',t:'Annulla'}]).then(r=>{
     if(r!=='si') return;
     S.corpo.pesi[k]=null; S.corpo.modPesi[k]=Date.now();
-    if(!save()) toast('⚠️ NON salvato: vai in Setup → Esporta');
-    renderCorpo();
+    if(!save()) toast(NON_SALVATO);
+    renderCorpo(true);
   });
 }
 
-function setBlock(n){S.block=n;segnaMod('block');normalizzaExBLK();save();aggiornaLogBLK();renderSettings();buildTopTabs();renderDashboard();renderSchedaContent();}
+function setBlock(n){S.block=n;segnaMod('block');normalizzaExBLK();if(!save())toast(NON_SALVATO);aggiornaLogBLK();renderSettings(true);buildTopTabs();renderDashboard();renderSchedaContent();}
 // min e max dei campi non bastano: "Settimana -3" o 40 passavano.
 const entro=(v,a,b,d)=>{v=parseInt(v);return v>=a&&v<=b?v:d;};
 function saveCfg(){
-  const t=entro(document.getElementById('cfgTarget').value,1,8,S.target);
-  if(t!==S.target){S.target=t;segnaMod('target');save();}
-  renderSettings();renderDashboard();}
+  const c=document.getElementById('cfgTarget'), t=entro(c.value,1,8,S.target);
+  if(!entro(c.value,1,8,0)) toast('Target non cambiato: scrivi un numero da 1 a 8');
+  if(t!==S.target){S.target=t;segnaMod('target');if(!save())toast(NON_SALVATO);}
+  renderSettings(true);renderDashboard();}
+function passoTarget(d){const c=document.getElementById('cfgTarget');c.value=Math.max(1,Math.min(8,S.target+d));saveCfg();}
 // La data scelta, riportata al suo lunedi'.
 function inizioScelto(){
   const v=document.getElementById('cfgInizio').value; if(!dataValida(v)) return null;
@@ -3005,7 +3068,7 @@ function inizioScelto(){
 function mostraInizio(){
   const l=inizioScelto(), e=document.getElementById('cfgSett'), b=document.getElementById('cfgInizioBtn');
   const nuovo=l&&chiaveGiorno(l)!==S.inizio;
-  b.disabled=!nuovo; b.style.opacity=nuovo?1:.4;
+  b.disabled=!nuovo;
   if(!l){e.textContent='Scegli una data.';return;}
   const g=(x,da)=>{const n=x.getDate(),m=x.toLocaleDateString('it-IT',{month:'long'});return da+(n===8||n===11?"l'"+n:' '+(n===1?'1°':n))+' '+m;};
   const sett=i=>{const a=new Date(l),z=new Date(l);a.setDate(a.getDate()+7*(i-1));z.setDate(z.getDate()+7*i-1);return 'settimana '+i+' '+g(a,'dal')+' '+g(z,'al');};
@@ -3023,7 +3086,7 @@ async function salvaInizio(){
   const mezzo=S.sessions.filter(s=>s.ts>=da&&s.ts<a&&s.week&&!('weekPrima' in s));
   let fuori=false;
   if(mezzo.length&&(a-da)/864e5<62){
-    const r=await chiedi((mezzo.length===1?"C'e' 1 sessione":'Ci sono '+mezzo.length+' sessioni')+' fra il vecchio inizio e quello nuovo.',
+    const r=await chiedi((mezzo.length===1?"C'è 1 sessione":'Ci sono '+mezzo.length+' sessioni')+' fra il vecchio inizio e quello nuovo.',
       [{k:'nuovo',t:'Comincio un mesociclo nuovo: lasciale come sono',cls:'btn-accent'},{k:'errore',t:'La data era sbagliata: mettile fuori mesociclo'},{k:'',t:'Annulla'}]);
     if(!r){renderSettings();return;}
     fuori=r==='errore';
@@ -3041,7 +3104,7 @@ async function salvaInizio(){
   });
   if(fuori) mezzo.forEach(s=>{s.week=null;});
   S.inizio=k; segnaMod('inizio'); settimanaOra(); sistemaSessioni();
-  toast(save()?'Inizio del mesociclo impostato ✓':'⚠️ NON salvato: vai in Setup → Esporta');
+  toast(save()?'Inizio del mesociclo impostato':NON_SALVATO);
   renderSettings(); renderDashboard();
 }
 function ioStatus(msg,col){const e=document.getElementById('ioStatus');if(!e)return;e.textContent=msg;e.style.color=col||'var(--muted)';}
@@ -3052,17 +3115,17 @@ function backupJSON(){
   return JSON.stringify({v:2,quando:Date.now(),mod:S.mod,block:S.block,week:S.week,inizio:S.inizio,target:S.target,exBLK:S.exBLK||{},deleted:S.deleted||[],days:S.days||{},corpo:S.corpo,sessions:S.sessions});
 }
 
-function copiato(){try{localStorage.removeItem('tls3_dacopiare');}catch(e){}aggiornaOrigine();}
-function copiaData(){copiaTesto(backupJSON(),S.sessions.length+' sessioni copiate negli appunti',copiato);}
+function copiato(){if(!LETTI)return;try{localStorage.removeItem('tls3_dacopiare');}catch(e){}aggiornaOrigine();}
+function copiaData(){copiaTesto(backupJSON(),quante(S.sessions.length,'sessione copiata','sessioni copiate')+' negli appunti',copiato);}
 function copiaTesto(testo,detto,fatto){
   const box=document.getElementById('ioBox');
   box.value=testo;
-  const aMano=()=>{box.focus();box.select();ioStatus("Appunti non disponibili: il testo e' selezionato, copialo a mano","var(--orange)");};
+  const aMano=()=>{box.focus();box.select();ioStatus("Appunti non disponibili: il testo è selezionato, copialo a mano","var(--orange)");};
   // navigator.clipboard non esiste su file:// in mezzo browser. Prima la
   // strada moderna, poi execCommand, poi la selezione a mano.
   if(navigator.clipboard&&navigator.clipboard.writeText){
     navigator.clipboard.writeText(testo)
-      .then(()=>{ioStatus('✓ '+detto,'var(--green)');toast('Copiato ✓');fatto();})
+      .then(()=>{ioStatus(detto,'var(--green)');toast('Copiato');fatto();})
       .catch(()=>{if(!copiaVecchioStile(box,detto,fatto))aMano();});
   } else if(!copiaVecchioStile(box,detto,fatto)) { aMano(); }
 }
@@ -3071,8 +3134,8 @@ function copiaVecchioStile(box,detto,fatto){
   try{
     box.focus(); box.select(); box.setSelectionRange(0,box.value.length);
     if(document.execCommand&&document.execCommand('copy')){
-      ioStatus('✓ '+detto,'var(--green)');
-      toast('Copiato ✓'); fatto(); return true;
+      ioStatus(detto,'var(--green)');
+      toast('Copiato'); fatto(); return true;
     }
   }catch(e){}
   return false;
@@ -3081,11 +3144,11 @@ function copiaVecchioStile(box,detto,fatto){
 function aggiornaOrigine(){
   const e=document.getElementById('ioOrigine');
   if(!e)return;
-  const nuove=S.sessions.length-SEED_N;
+  const dentro=S.sessions.filter(s=>SEED_IDS.has(s.id)).length, mie=S.sessions.length-dentro;
   let daCopiare=false; try{daCopiare=localStorage.getItem('tls3_dacopiare')==='1';}catch(x){}
-  e.textContent=SEED_N+' sessioni dal file · '+(nuove>0?nuove+' segnate su questo dispositivo':'nessuna nuova su questo dispositivo')+
-    ' · '+(STORE_OK?'salvataggio locale attivo':'⚠️ salvataggio locale NON disponibile')+
-    (daCopiare?' · ⚠️ modifiche non ancora copiate: premi Copia per il backup':'');
+  e.textContent=(S.sessions.length?quante(dentro,'sessione','sessioni')+(dentro===1?' arriva':' arrivano')+" con l'app, "+(mie?migliaia(mie)+(mie===1?' segnata':' segnate')+' su questo telefono. ':'nessuna nuova su questo telefono. '):'Nessuna sessione. ')+
+    (STORE_OK?'Il telefono sta salvando.':'Il telefono NON sta salvando.')+
+    (daCopiare?' Ci sono modifiche non ancora copiate: premi Copia.':'');
   e.style.color=STORE_OK&&!daCopiare?'var(--muted)':'var(--orange)';
 }
 
@@ -3093,19 +3156,19 @@ function exportData(){
   const box=document.getElementById('ioBox');
   box.value=backupJSON();
   box.focus(); box.select();
-  ioStatus('✓ '+S.sessions.length+' sessioni pronte — copia il testo qui sopra','var(--green)');
+  ioStatus(quante(S.sessions.length,'sessione pronta','sessioni pronte')+': copia il testo nel riquadro','var(--green)');
 }
 
 function importData(){
   const box=document.getElementById('ioBox');
   const raw=box.value.trim();
-  if(!raw){ioStatus('⚠️ Incolla prima un backup nel riquadro','var(--orange)');return;}
+  if(!raw){ioStatus('Incolla prima un backup nel riquadro','var(--orange)');return;}
   let d;
-  try{d=JSON.parse(raw);}catch(e){ioStatus('✗ Testo non valido: non sembra un backup','var(--red)');return;}
-  if(!d||!Array.isArray(d.sessions)){ioStatus('✗ Backup senza sessioni','var(--red)');return;}
-  const quante=d.sessions.length; d.sessions=pulisci(d.sessions);
-  const rotte=quante-d.sessions.length;
-  chiedi("Unire il backup ("+d.sessions.length+" sessioni) a quelle gia' presenti ("+S.sessions.length+")?"+(rotte?"\n\n⚠️ "+rotte+" nel backup non si leggono e restano fuori.":''),
+  try{d=JSON.parse(raw);}catch(e){ioStatus('Testo non valido: non sembra un backup','var(--red)');return;}
+  if(!d||!Array.isArray(d.sessions)){ioStatus('Backup senza sessioni','var(--red)');return;}
+  const letteDal=d.sessions.length; d.sessions=pulisci(d.sessions);
+  const rotte=letteDal-d.sessions.length;
+  chiedi('Unire il backup ('+quante(d.sessions.length,'sessione','sessioni')+') a quelle già presenti ('+S.sessions.length+')?'+(rotte?'\n\n'+(rotte===1?'1 nel backup non si legge e resta fuori.':rotte+' nel backup non si leggono e restano fuori.'):''),
     [{k:'si',t:'Unisci',cls:'btn-accent'},{k:'',t:'Annulla'}]).then(r=>{if(r==='si')unisciBackup(d);});
 }
 function unisciBackup(d){
@@ -3136,11 +3199,14 @@ function unisciBackup(d){
   const bkDays=giorniValidi(d.days);
   S.days=unisciGiorni(giorniValidi(S.days),bkDays);
   if(suSeed) Object.keys(bkDays).forEach(k=>{
-    if(SEED.days[k]&&JSON.stringify(SEED.days[k])===JSON.stringify(S.days[k]))S.days[k]=bkDays[k];
+    const q=S.days[k], b=bkDays[k];
+    if(!SEED.days[k]||!b||JSON.stringify(SEED.days[k])!==JSON.stringify(q)) return;
+    if(!((q.mod||0)>(b.mod||0))) S.days[k]=b;
+    else if(b.nota&&!('nota' in q)&&q.cosa===b.cosa) S.days[k]=Object.assign({},q,{nota:b.nota});
   });
   // Fusione per id, come fa bake.js e come fa l'avvio: importare un backup
   // vecchio non deve cancellare le sessioni piu' recenti del telefono.
-  const prima=S.sessions.length;
+  const prima=new Set(S.sessions.map(s=>s.id));
   const del=new Set([].concat(S.deleted||[],Array.isArray(d.deleted)?d.deleted:[]));
   S.deleted=[...del];
   // A parita' di id vince la copia del telefono: un backup vecchio
@@ -3150,31 +3216,43 @@ function unisciBackup(d){
   // Settimana e nomi si ricalcolano da soli: non contano come modifiche.
   const firma=s=>JSON.stringify([s.ts,s.notes||'',s.rating,(s.exercises||[]).map(e=>[e.id,e.blk,e.series,e.note||''])]);
   const incisa=new Map(SEED.sessions.filter(s=>s&&s.id!=null).map(s=>[s.id,firma(s)]));
-  S.sessions.forEach(s=>{if(!(suSeed&&m.has(s.id)&&incisa.get(s.id)===firma(s)))m.set(s.id,m.has(s.id)?piuNuova(s,m.get(s.id)):s)});
+  S.sessions.forEach(s=>{
+    const b=m.get(s.id), intatta=suSeed&&b&&incisa.get(s.id)===firma(s);
+    if(intatta&&!((s.mod||0)>(b.mod||0))) return;
+    // Uguale a quella incisa ma piu' recente: resta, e prende le note che online non ci sono.
+    if(intatta){
+      if(!('notes' in s)&&b.notes) s.notes=b.notes;
+      s.exercises.forEach(e=>{const v=b.exercises.find(x=>x.id===e.id);if(v&&v.note&&!('note' in e))e.note=v.note;});
+    }
+    m.set(s.id,b?piuNuova(s,b):s);
+  });
   S.sessions=[...m.values()].filter(s=>!del.has(s.id)).sort((a,b)=>a.ts-b.ts);
   S.corpo=unisciCorpo(S.corpo,d.corpo);
   sistemaSessioni();
-  const ok=save(); buildTopTabs(); renderSettings(); renderCorpo(); renderDashboard(); buildProgSelect(); aggiornaLogBLK();
-  if(!ok){toast('⚠️ Backup letto ma NON salvato');return;}
-  ioStatus('✓ '+S.sessions.length+' sessioni in totale ('+(S.sessions.length-prima)+' nuove dal backup)','var(--green)');
+  const ok=save(); buildTopTabs(); renderSettings(true); renderCorpo(true); renderDashboard(); buildProgSelect(); aggiornaLogBLK();
+  if(!ok){toast('Backup letto ma NON salvato');return;}
+  const arrivate=S.sessions.filter(s=>!prima.has(s.id)).length, via=prima.size+arrivate-S.sessions.length;
+  ioStatus(quante(S.sessions.length,'sessione','sessioni')+' in totale, '+quante(arrivate,'nuova','nuove')+' dal backup'+(via>0?', '+quante(via,'eliminata','eliminate'):''),'var(--green)');
   toast('Backup importato');
 }
 function clearData(){
-  const daFile=SEED_N, giorniIncisi=Object.values(SEED.days||{}).filter(g=>g&&g.tipo).length;
-  const msg=daFile
-    ? "Cancellare i log e i giorni segnati di questo dispositivo?\n\nLe "+daFile+" sessioni"+(giorniIncisi?" e i "+giorniIncisi+" giorni segnati":'')+" incisi nell'app tornano alla prossima apertura: quelli si tolgono dal PC. Altezza e peso restano."
-    : 'Cancellare tutti i log e i giorni segnati di questo dispositivo? Altezza e peso restano.';
-  chiedi(msg,[{k:'si',t:'🗑 Cancella',cls:'btn-danger'},{k:'',t:'Annulla'}]).then(r=>{if(r==='si')cancellaLog();});
+  // Quelle che tornano davvero: senza le eliminate e i segni tolti.
+  const daFile=SEED.sessions.filter(s=>!(S.deleted||[]).includes(s.id)).length, giorniIncisi=Object.values(unisciGiorni(segniTolti(),SEED.days)).filter(g=>g&&g.tipo).length;
+  const incisi=(daFile?(daFile===1?'La sessione':'Le '+daFile+' sessioni'):'')+(giorniIncisi?(daFile?' e ':'')+(giorniIncisi===1?(daFile?'il':'Il')+' giorno segnato':(daFile?'i ':'I ')+giorniIncisi+' giorni segnati'):'');
+  const uno=daFile+giorniIncisi===1;
+  const msg='Cancellare tutti i log e i giorni segnati di questo telefono?\n\n'+(leggiBozza()?'Si perde anche la sessione in corso. ':'')+
+    (incisi?incisi+' '+(uno?(daFile?'incisa':'inciso'):giorniIncisi?'incisi':'incise')+" nell'app "+(uno?'torna':'tornano')+' alla prossima apertura: per toglierli serve il PC. ':'')+'Altezza e peso restano.';
+  chiedi(msg,[{k:'si',t:'Cancella',cls:'btn-danger'},{k:'',t:'Annulla'}]).then(r=>{if(r==='si')cancellaLog();});
 }
+// I segni tolti ({tipo:""}) restano: senza, un riposo inciso nel file
+// che avevi tolto tornava alla riapertura.
+function segniTolti(){const t={};Object.keys(S.days||{}).forEach(k=>{if(S.days[k]&&!S.days[k].tipo)t[k]=S.days[k];});return t;}
 function cancellaLog(){
-  // I segni tolti ({tipo:""}) restano: senza, un riposo inciso nel file
-  // che avevi tolto tornava alla riapertura.
-  const tolti={}; Object.keys(S.days||{}).forEach(k=>{if(S.days[k]&&!S.days[k].tipo)tolti[k]=S.days[k];});
-  S.sessions=[]; S.days=tolti; buttaBozza(); lsGo(1); const ok=save(); renderDashboard(); renderSettings(); buildProgSelect();
-  toast(ok?'Log cancellati':'⚠️ Cancellati solo a schermo: il telefono non salva');
+  S.sessions=[]; S.days=segniTolti(); buttaBozza(); lsGo(1); const ok=save(); renderDashboard(); renderSettings(); buildProgSelect();
+  toast(ok?'Log cancellati':'Cancellati solo a schermo: il telefono non salva');
 }
 let TOAST_T=null;
-function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(TOAST_T);TOAST_T=setTimeout(()=>t.classList.remove('show'),2200);}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(TOAST_T);TOAST_T=setTimeout(()=>t.classList.remove('show'),Math.max(2200,msg.length*65));}
 
 // Al posto di confirm(): nelle app con un browser interno (Documents) le
 // finestre del browser possono non comparire mai, e confirm() risponde
@@ -3183,7 +3261,10 @@ function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t
 function chiedi(testo,tasti){
   return new Promise(ok=>{
     const d=document.getElementById('dlg'), b=document.getElementById('dlgBtns');
-    document.getElementById('dlgTxt').textContent=testo;
+    // La domanda in grande, il resto sotto.
+    const i=(testo+'\n').indexOf('\n');
+    document.getElementById('dlgTxt').innerHTML='<b>'+esc(testo.slice(0,i))+'</b>'+esc(testo.slice(i));
+    document.getElementById('dlgTxt').scrollTop=0;
     b.innerHTML='';
     const chiudi=k=>{d.hidden=true;d.onclick=null;ok(k);};
     tasti.forEach(x=>{
@@ -3220,12 +3301,14 @@ document.addEventListener('touchstart',()=>{},{passive:true});
 // cambia invece la settimana, e sulla riga delle date, in Statistiche, il periodo. Non parte dal campo in cui stai
 // scrivendo, dai grafici di Progressi e Statistiche, ne' da una fila che scorre gia' di lato.
 const PAGINE=['dashboard','schede','progress','stats','log','settings'];
+// Un campo cambiato rispetto a quello salvato: punto e virgola valgono uguale.
+function campoMosso(k){const e=document.getElementById(k), v=t=>t.trim().replace('.',',');return !!e&&v(e.value)!==v(e.defaultValue);}
 function paginaOra(){return document.querySelector('.page.active').id.slice(5);}
 // Scritto e non salvato in un campo che cambiando pagina si ridisegna: uno
 // swipe per sbaglio lo buttava. Log e note dello storico si tengono da soli.
 // Risponde con l'avviso da mostrare, '' se non c'e' niente in sospeso.
 function scrittoAMeta(){
-  const p=paginaOra(), mosso=k=>{const e=document.getElementById(k), v=t=>t.trim().replace('.',',');return !!e&&v(e.value)!==v(e.defaultValue);};
+  const p=paginaOra(), mosso=campoMosso;
   if(p==='dashboard'&&((ACT_SCELTA&&ACT_SCELTA!==sceltaSalvata())||mosso('actNota')||mosso('actCosa'))) return 'Giorno non salvato: salvalo, o toccalo per chiuderlo';
   if(p==='settings'&&(mosso('cfgAltezza')||mosso('cfgPeso'))) return 'Altezza e peso non salvati: premi Salva';
   // Conta solo una data che si puo' impostare: vuota, o nella stessa settimana, no.
@@ -3262,7 +3345,7 @@ function risveglia(){
   HOME_WK=0; DAY_SEL=null; ACT_SCELTA=null;
   renderDashboard();
   const c=document.activeElement;
-  if(!(c&&/^(INPUT|TEXTAREA)$/.test(c.tagName))) renderSettings();
+  if(!(c&&/^(INPUT|TEXTAREA)$/.test(c.tagName))) renderSettings(true);
   document.getElementById('lsData').max=chiaveGiorno(new Date());
   ST_SEL=null; if(paginaOra()==='stats') renderStats();
   // "In programma" di ieri: note e giorno scritti a meta' restano in HIST_BOZZA.

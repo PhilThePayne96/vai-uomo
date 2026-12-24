@@ -24,7 +24,7 @@ nell'app e arriva da sola sul telefono con l'aggiornamento.
   fatto. Un'eccezione uguale al globale si toglie da sola
 - **BLK3 mai uguale o piu' facile del BLK2**, e il BLK4 del BLK3: lo controlla
   una prova. CrossFit e TacFit restano fuori da questa regola
-- **Al Salva** l'app elenca quello che manca: serie vuote, serie col peso o il
+- **Al Salva** l'app elenca quello che manca: esercizi senza serie, serie col peso o il
   RIR ma senza ripetizioni, e i risultati di AMRAP, EMOM e tempi. Warm-up e
   cool-down a minuti non si chiedono
 - **Settimana automatica**: si conta dal lunedi' d'inizio (`inizio`). Prima
@@ -56,9 +56,13 @@ nell'app e arriva da sola sul telefono con l'aggiornamento.
 
 - **Grafica nuova** (dal 24 dicembre 2026), stile "Bumper": marroni caldi, oro,
   colori dei bumper per i blocchi. Fatte le fondamenta (colori, caratteri, tema
-  chiaro e scuro, barra in basso), la Home, il Log, le Schede, Statistiche e
-  Progressi con lo Storico. Da rifare: Setup, poi finestre e avvisi. Nel Log i campi delle serie chiuse
+  chiaro e scuro, barra in basso) e tutte le pagine: Home, Log, Schede, Statistiche,
+  Progressi con lo Storico, Setup, piu' finestre e avvisi. Nel Log i campi delle serie chiuse
   restano nella pagina, nascosti: bozza e Salva leggono sempre tutte le serie
+- **Avvisi in parole**: niente emoji, spunte, frecce o trattini lunghi, accenti veri.
+  Lo controlla `setup-grafica.js`
+- **App rotta all'avvio**: finche' i dati del telefono non sono letti fino in fondo
+  (`LETTI`) non si salva niente, se no si scriverebbe il vuoto sopra le sessioni
 - **File unico anche per la grafica**: con lo stile a parte, senza rete buona si
   potrebbe vedere la pagina nuova con lo stile vecchio
 
@@ -98,5 +102,8 @@ Le altre proposte del 24 dicembre 2026 sono applicate: numeri in
 - Storico: aprendo e chiudendo le sessioni la riga toccata resta sotto il dito, anche
   con "Mostra tutto". Nota con la tastiera aperta, poi Salva
 - La sessione in corso si ritrova dopo aver chiuso l'app
-- Campo data in Setup e nel Riepilogo
+- Setup: campo data alto quanto il tasto Imposta, + e - del target, Copia che mette
+  davvero il backup negli appunti, bordo oro sul blocco scelto
+- Finestre di conferma e avvisi: niente sotto l'orologio in alto o la barra in basso
+- Campo data nel Riepilogo
 - Uso senza rete dall'icona

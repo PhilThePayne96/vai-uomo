@@ -151,7 +151,7 @@ scelto a mano e' nell'etichetta accanto al titolo.
 Sette caselle, da lunedi' a domenica. Ogni casella segue il **giorno in
 cui ti sei allenato**, mostra un disco nel colore del blocco e scrive quale scheda hai fatto (`BB Mar`): se fai
 la scheda del martedi' di mercoledi', si accende il mercoledi'. Con le
-frecce `‹ ›` torni alle settimane precedenti.
+frecce torni alle settimane precedenti.
 
 Toccando un giorno si apre: le sessioni di quel giorno (toccane una e si
 apre nello storico), e i pulsanti per **segnare il giorno**:
@@ -162,7 +162,7 @@ apre nello storico), e i pulsanti per **segnare il giorno**:
   facoltativa (40 min, 5 km)
 
 Si segnano anche i giorni che devono ancora venire: il mercoledi' puoi
-gia' mettere il sabato come riposo. Con `‹ ›`, o con uno **swipe** sulle
+gia' mettere il sabato come riposo. Con le frecce, o con uno **swipe** sulle
 caselle, si va indietro e avanti di quante settimane vuoi.
 
 In Statistiche lo swipe sulla riga delle date cambia periodo. In tutto il resto
@@ -228,11 +228,13 @@ gia' segnato resta. Poi elenca AMRAP, EMOM e tempi senza risultato: li scrivi,
 oppure salvi senza numeri. Warm-up e cool-down a minuti non li chiede.
 
 Il giorno della sessione e' quello in cui l'hai cominciata, e si cambia dal
-Riepilogo.
+Riepilogo. Un giorno che deve ancora venire non si salva, l'app lo dice.
 
 Le conferme (Salva senza serie, Elimina, Importa, Cancella) sono finestre
 dell'app, non del browser: dentro Documents quelle del browser possono
-non comparire, e il tasto sembrava morto. Ogni tocco su un pulsante fa
+non comparire, e il tasto sembrava morto. La domanda e' in grande, i tasti restano
+a schermo anche con un elenco lungo. Avvisi ed errori sono frasi, senza emoji ne'
+frecce. Ogni tocco su un pulsante fa
 un lampo breve, e il rating scelto diventa giallo pieno.
 
 I pulsanti Avanti, Riepilogo e Salva restano sempre visibili sopra la
@@ -248,7 +250,8 @@ CrossFit l'etichetta arancione dice i giorni in cui le gambe vanno leggere.
 
 ## Il blocco BLK: globale e per esercizio
 
-Il blocco globale si sceglie in Setup e vale per tutti. Nelle Schede puoi
+Il blocco globale si sceglie in Setup, una riga per blocco con il suo disco: quella
+scelta ha il bordo oro. Vale per tutti. Nelle Schede puoi
 toccare `BLK1..BLK4` su un singolo esercizio per fargli un'eccezione, e
 **l'eccezione comanda anche nel Log**: quell'esercizio ti chiedera' le sue
 serie, gli altri quelle del blocco globale. Quando succede, la schermata
@@ -273,7 +276,8 @@ Barlow Condensed (licenza SIL Open Font License 1.1), sono dentro il file.
 ## Altezza e peso
 
 In Setup. Il peso tiene lo storico: una riga con la data ogni volta che
-cambia. Restano sul telefono e nel backup (Copia e Importa), e `bake.js` li
+cambia, con la differenza da quella prima. Un numero scritto e non salvato resta nel
+campo finche' non esci dalla pagina, e cosi' la data d'inizio. Restano sul telefono e nel backup (Copia e Importa), e `bake.js` li
 scrive solo in `../privato`. "Cancella tutti i log" non li tocca.
 
 ## Chi vince fra telefono, backup e PC
@@ -295,8 +299,9 @@ Sul telefono le sessioni stanno nel `localStorage` dell'app sulla Home:
 gli aggiornamenti non lo toccano, ma si perde togliendo l'icona o cambiando
 telefono. Lo storico inciso nell'HTML e' il backup.
 
-In Setup una riga dice sempre quante sessioni vengono dall'app, quante sono
-state segnate sul dispositivo, e **se il dispositivo sta davvero salvando**.
+In Setup, sotto Backup, una riga dice sempre quante sessioni vengono dall'app, quante
+sono state segnate sul telefono, **se il telefono sta davvero salvando** e se c'e'
+qualcosa da copiare. Se non salva lo dice anche un avviso in cima a ogni pagina.
 
 Regola pratica: **premi Copia ogni tanto**, e sempre prima di togliere
 l'icona o cambiare telefono.
