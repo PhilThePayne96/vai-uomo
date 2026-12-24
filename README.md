@@ -71,12 +71,14 @@ piatta per costruzione: misura l'attrezzatura, non l'allenamento. Il
 volume invece sale ogni volta che aggiungi una ripetizione, ed e' li' che
 si vede la progressione BLK.
 
-Sotto il grafico, ogni sessione mostra il dettaglio serie per serie, con il
-RIR e la nota dell'esercizio se l'avevi scritta.
+In alto, in grande, c'e' l'ultima seduta, con la differenza da quella prima.
+Passando il dito sulla linea si legge ogni seduta. Sotto il grafico le ultime 10,
+serie per serie, con il RIR e la nota dell'esercizio se l'avevi scritta.
 
 - **Myo-rep**: scrivi `12+3+3` nelle ripetizioni e vengono sommate tutte.
 - **Esercizi senza peso** (plank, crunch, calf raise a corpo libero): il
-  grafico conta le ripetizioni o i secondi totali.
+  grafico conta le ripetizioni o i secondi totali, e scrive quale dei due. Per
+  AMRAP e tempi senza peso e' la somma dei numeri scritti, senza unita'.
 - **Sedute miste** (calf raise prima a corpo libero, poi con 16 kg): il
   grafico conta le ripetizioni, cosi' ci sono tutte le sedute.
 - Nel menu vengono prima gli esercizi che hai gia' registrato.
@@ -125,11 +127,13 @@ segnati in anticipo stanno in cima, con "In programma": nell'elenco corto i 3
 piu' vicini, con "Mostra tutto" tutti. Toccando un giorno
 segnato vai alla Home su quel giorno, dove lo cambi o lo togli.
 
-Tocchi una sessione e si apre: ogni
+Ogni sessione ha il disco del suo blocco, i giorni segnati la loro icona. Tocchi
+una sessione e si apre: ogni
 esercizio con le sue serie, i RIR, le note. Da li' puoi **aggiungere o
 correggere la nota** della sessione, il rating e il **giorno** anche dopo,
 oppure **eliminarla**. Dalla Home, toccando l'ultima sessione, arrivi direttamente
-li'.
+li'. Se la sposti a un giorno lontano resta aperta davanti a te, e il grafico si
+aggiorna.
 
 Le sessioni eliminate viaggiano come elenco di id (`deleted`) dentro
 l'export: `bake.js` le toglie anche dal file, cosi' non tornano.

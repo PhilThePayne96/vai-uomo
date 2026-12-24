@@ -56,8 +56,8 @@ nell'app e arriva da sola sul telefono con l'aggiornamento.
 
 - **Grafica nuova** (dal 24 dicembre 2026), stile "Bumper": marroni caldi, oro,
   colori dei bumper per i blocchi. Fatte le fondamenta (colori, caratteri, tema
-  chiaro e scuro, barra in basso), la Home, il Log, le Schede e Statistiche. Da
-  rifare una alla volta: Progressi, Setup. Nel Log i campi delle serie chiuse
+  chiaro e scuro, barra in basso), la Home, il Log, le Schede, Statistiche e
+  Progressi con lo Storico. Da rifare: Setup, poi finestre e avvisi. Nel Log i campi delle serie chiuse
   restano nella pagina, nascosti: bozza e Salva leggono sempre tutte le serie
 - **File unico anche per la grafica**: con lo stile a parte, senza rete buona si
   potrebbe vedere la pagina nuova con lo stile vecchio
@@ -93,6 +93,10 @@ Le altre proposte del 24 dicembre 2026 sono applicate: numeri in
 - Statistiche: sei voci leggibili in basso, e il dito sul grafico legge i giorni
   senza cambiare pagina. Toccando un numero il grafico lo mostra, e se e' fuori
   vista la pagina scorre da sola. Barre leggibili nel tema chiaro
+- Progressi: il dito sulla linea legge le sedute senza cambiare pagina, e fuori dal
+  grafico lo swipe funziona
+- Storico: aprendo e chiudendo le sessioni la riga toccata resta sotto il dito, anche
+  con "Mostra tutto". Nota con la tastiera aperta, poi Salva
 - La sessione in corso si ritrova dopo aver chiuso l'app
 - Campo data in Setup e nel Riepilogo
 - Uso senza rete dall'icona

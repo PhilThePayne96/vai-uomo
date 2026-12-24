@@ -174,7 +174,6 @@ label{font-size:13px;color:var(--muted);margin-bottom:4px;display:block;font-wei
 .badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:13px;font-weight:700}
 .b1{background:var(--kb1);color:var(--kt1)}.b2{background:var(--kb2);color:var(--kt2)}
 .b3{background:var(--kb3);color:var(--kt3)}.b4{background:var(--kb4);color:var(--kt4)}
-.tag{display:inline-block;padding:3px 9px;border-radius:20px;font-size:12px;background:var(--bg3);color:var(--muted)}
 .hrow{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
 
 /* HOME */
@@ -215,7 +214,7 @@ label{font-size:13px;color:var(--muted);margin-bottom:4px;display:block;font-wei
 .act-chip.on{background:var(--accent);color:var(--accink);font-weight:700}
 .ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;display:block;flex:none}
 .voce{display:flex;align-items:center;gap:12px;cursor:pointer}
-.voce>div{flex:1;min-width:0}
+.voce>div{flex:1;min-width:0;overflow-wrap:anywhere}
 .voce>.ico{color:var(--muted)}
 .voce-ico{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;flex:none!important;color:#fff}
 .t1{font-size:15.5px;font-weight:700;line-height:1.3}
@@ -326,6 +325,26 @@ label{font-size:13px;color:var(--muted);margin-bottom:4px;display:block;font-wei
 .chart-wrap svg{display:block;width:100%;height:auto}
 .hist-item{padding:10px 0;border-bottom:1px solid var(--border)}
 .hist-item:last-child{border-bottom:none}
+#chartTitle,#histTitolo{font:700 30px/1.12 var(--num);margin:20px 0 12px;text-wrap:balance;overflow-wrap:anywhere}
+#histTitolo{margin:28px 0 4px}
+#prLetto{min-height:0}
+#prGrafico{margin:14px 0 10px}
+#chartBox{margin-bottom:0}
+.pr-capo{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.pr-capo b{font:700 22px/1.2 var(--num);white-space:nowrap}
+.nota{font-style:italic}
+.ser{display:inline-block}
+/* Una riga che si tocca: il disco del blocco o l'icona, il nome, la freccia. */
+.voce-tasto{width:100%;min-height:44px;padding:0;border:0;background:none;color:var(--text);font-family:var(--font);text-align:left}
+.voce-tondo{width:40px;height:40px;border:2px solid var(--bg3);border-radius:50%;background:var(--bg3);color:var(--forte);display:grid;place-items:center;flex:none}
+.voce-tondo.disco{border:0}
+.voce-tondo.disco svg{width:40px;height:40px}
+.voce-tondo.poi{background:none;border:2px dashed var(--muted)}
+.voce-tasto[aria-expanded]>.ico{transform:rotate(90deg)}
+.voce-tasto[aria-expanded=true]>.ico{transform:rotate(-90deg)}
+.voce-t2{color:var(--text2)}
+.sess-det{padding:10px 0 8px}
+.sess-det .hist-item{border-bottom:0;border-top:1px solid var(--border)}
 
 /* STATISTICHE */
 #stTipi button{flex:1 0 auto;padding:0 6px}
@@ -347,7 +366,7 @@ label{font-size:13px;color:var(--muted);margin-bottom:4px;display:block;font-wei
 .st-vol [data-v]{color:var(--text);font-size:15px;font-weight:700;margin-top:7px}
 #stContro{margin-bottom:14px}
 #page-stats .righe{row-gap:18px;margin:18px 0 16px}
-#stGrafico{padding:15px 14px 12px;scroll-margin:10px}
+#stGrafico,#prGrafico{padding:15px 14px 12px;scroll-margin:10px}
 .st-legge{display:flex;gap:14px;min-height:1.45em;margin-top:2px}
 .st-legge i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px}
 .st-letto{display:flex;align-items:center;gap:10px;min-height:80px;margin-top:9px;padding:9px 12px;background:var(--bg3);border-radius:12px;font-size:13.5px;line-height:1.45;color:var(--text2)}
@@ -355,8 +374,8 @@ label{font-size:13px;color:var(--muted);margin-bottom:4px;display:block;font-wei
 .st-letto>div{flex:1;min-width:0}
 .st-letto strong{color:var(--text);font-size:14px}
 .st-letto .btn{background:var(--bg4)}
-#stGrafico svg text{font:700 13px var(--num)}
-#stGrafico svg{cursor:pointer;-webkit-user-select:none;user-select:none}
+#stGrafico svg text,#chartBox svg text{font:700 13px var(--num)}
+#stGrafico svg,#chartBox svg{cursor:pointer;-webkit-user-select:none;user-select:none}
 #stDettBtn{justify-content:space-between;margin-bottom:12px}
 #stDettBtn .ico{transform:rotate(90deg)}
 #stDettBtn[aria-expanded=true] .ico{transform:rotate(-90deg)}
@@ -535,18 +554,27 @@ label{font-size:13px;color:var(--muted);margin-bottom:4px;display:block;font-wei
 
 <!-- PROGRESS -->
 <div id="page-progress" class="page">
-  <h1 style="margin-bottom:16px">Progressi</h1>
-  <div class="card">
-    <label>Esercizio</label>
-    <select id="progSel" onchange="loadChart()"><option value="">— scegli —</option></select>
+  <h1 style="margin-bottom:12px">Progressi</h1>
+  <label for="progSel">Esercizio</label>
+  <select id="progSel" onchange="loadChart()"></select>
+  <div id="chartCard" style="display:none">
+    <h2 id="chartTitle"></h2>
+    <div class="card t2" id="prVuoto" hidden>Ancora nessun dato per questo esercizio: il grafico si riempie con quello che registri nel Log.</div>
+    <div id="prDati">
+      <div class="st-vol" id="chartNum"></div>
+      <div class="card" id="prGrafico">
+        <div class="t1" id="prTitolo"></div>
+        <div class="st-letto" id="prLetto" aria-live="polite"></div>
+        <div class="chart-wrap" id="chartBox"></div>
+      </div>
+      <div class="t2" id="chartSub"></div>
+      <div class="gruppo" id="prQuante"></div>
+      <div class="card" id="progHist" style="padding:5px 16px"></div>
+    </div>
   </div>
-  <div class="card" id="chartCard" style="display:none">
-    <h2 id="chartTitle">—</h2>
-    <div id="chartSub" style="font-size:11px;color:var(--muted);margin:-4px 0 2px;line-height:1.5"></div>
-    <div class="chart-wrap" id="chartBox"></div>
-    <div id="progHist"></div>
-  </div>
-  <div class="card"><h2>Storico</h2><div style="font-size:11px;color:var(--muted);margin:-4px 0 6px">Sessioni, riposi e attività fuori scheda. Tocca una sessione per rileggerla: serie, note, rating. Tocca un giorno segnato per cambiarlo dalla Home.</div><div id="recentList"></div></div>
+  <h2 id="histTitolo">Storico</h2>
+  <div class="t2" style="margin-bottom:12px">Sessioni, riposi e attività fuori scheda. Una sessione si apre qui, per rileggerla e correggerla. Un giorno segnato si cambia dalla Home.</div>
+  <div id="recentList"></div>
 </div>
 
 <!-- STATISTICHE -->
@@ -1019,7 +1047,7 @@ const EX_SCHEDE = (()=>{
 // mod: quando hai cambiato blocco, target, inizio, eccezioni. Fra telefono,
 // backup e PC vince il cambio piu' recente.
 let S={block:1,week:1,target:4,inizio:'',sessions:[],exBLK:{},deleted:[],days:{},mod:{},corpo:{}};
-const VERSIONE='2026-12-24.20';   // la aggiorna  node controlla.js --versione
+const VERSIONE='2026-12-24.21';   // la aggiorna  node controlla.js --versione
 const IMPOSTAZIONI=['block','target','inizio','exBLK'];
 const LIM={block:[1,4],target:[1,8]};
 function valida(k,v){return LIM[k]?Number.isInteger(v)&&v>=LIM[k][0]&&v<=LIM[k][1]:k==='inizio'?dataValida(v):!!v&&typeof v==='object'&&!Array.isArray(v);}
@@ -1335,7 +1363,7 @@ function renderDashboard(){
 // o un'attivita' fuori scheda da segnare. Anche in anticipo: il sabato di
 // riposo si segna il mercoledi', e avanti si va quanto si vuole.
 let HOME_WK=0, DAY_SEL=null, ACT_SCELTA=null, GIORNO_VISTO='';
-const ATTIVITA=[['🚶','Camminata'],['🏃','Corsa'],['⚽','Calcio'],['🚴','Bici'],['🏊','Nuoto'],['🏅','Altro']];
+const ATTIVITA=['Camminata','Corsa','Calcio','Bici','Nuoto','Altro'];
 
 // L'anno solo quando non e' quello di adesso: da gennaio "22 ott" era ambiguo.
 function dataBreve(x,extra){const d=new Date(x);return d.toLocaleDateString('it-IT',Object.assign({weekday:'short',day:'numeric',month:'short'},d.getFullYear()!==new Date().getFullYear()?{year:'numeric'}:{},extra||{}));}
@@ -1389,8 +1417,9 @@ function sistemaSessioni(){
   });
   return n>0;
 }
-function iconaAttivita(cosa){const a=ATTIVITA.find(([,n])=>n===cosa);return a?a[0]:'🏅';}
-function attivitaPreset(cosa){return ATTIVITA.some(([,n])=>n===cosa&&n!=='Altro');}
+// Il nome lo scrivi tu: uno strano ("log", "ok") non deve prendere un'altra icona.
+function iconaAttivita(cosa){return icona(attivitaPreset(cosa)?cosa:'Altro');}
+function attivitaPreset(cosa){return cosa!=='Altro'&&ATTIVITA.includes(cosa);}
 // "💪 BB Singolo — Martedì" → "BB Mar"
 function nomeBreve(s){
   const t=String(s.type||''), pre=t.startsWith('bb')?'BB':t.startsWith('cf')?'CF':t.startsWith('tf')?'TF':'';
@@ -1413,7 +1442,7 @@ function renderSettimana(){
     const futuro=d>oggi, oggiE=d.getTime()===oggi.getTime();
     let ico=oggiE?icona('piu'):'', lbl=oggiE?'Oggi':'', cls='';
     if(ss.length){const b=Number(ss[ss.length-1].block);ico=discoFaccia(b>=1&&b<=4?b:1);lbl=ss.length>1?ss.length+' sess.':nomeBreve(ss[0]);cls=' done';}
-    else if(seg&&seg.tipo==='attivita'){ico=icona(seg.cosa);lbl=seg.cosa||'Attività';cls=' act';}
+    else if(seg&&seg.tipo==='attivita'){ico=iconaAttivita(seg.cosa);lbl=seg.cosa||'Attività';cls=' act';}
     else if(seg&&seg.tipo==='riposo'){ico=icona('luna');lbl='Riposo';cls=' rest';}
     const t=document.createElement('div');
     t.className='day-tile'+cls+(futuro?' future':'')+(oggiE?' today':'')+(DAY_SEL===k?' sel':'');
@@ -1440,10 +1469,10 @@ function renderGiorno(){
     h+=`<div class="hist-item voce" onclick="apriSessione(${Number(s.id)})"><div><div class="t1">${esc(nomeSess(s))}</div>`+
       `<div class="t2">${quante((s.exercises||[]).length,'esercizio','esercizi')} · ${VOTI[s.rating]||VOTI[1]}${s.notes?' · con nota':''}</div></div>${icona('dx')}</div>`;
   });
-  if(seg) h+=`<div style="display:flex;align-items:center;gap:9px;font-size:15px;margin:8px 0">${icona(seg.tipo==='riposo'?'luna':seg.cosa)}<span>${seg.tipo==='riposo'?'Giorno di riposo':esc(seg.cosa||'Attività')}${seg.nota?` <span style="color:var(--muted);font-style:italic">· ${esc(seg.nota)}</span>`:''}</span></div>`;
+  if(seg) h+=`<div style="display:flex;align-items:center;gap:9px;font-size:15px;margin:8px 0">${seg.tipo==='riposo'?icona('luna'):iconaAttivita(seg.cosa)}<span>${seg.tipo==='riposo'?'Giorno di riposo':esc(seg.cosa||'Attività')}${seg.nota?` <span style="color:var(--muted);font-style:italic">· ${esc(seg.nota)}</span>`:''}</span></div>`;
   h+=`<div class="t2" style="margin:8px 0">${seg?(futuro?'In programma. Cambia il segno:':'Cambia il segno:'):ss.length?"Aggiungi un'attività fuori scheda:":futuro?'Giorno che deve ancora venire. Puoi segnarlo in anticipo:':'Nessuna sessione registrata. Puoi segnare il giorno:'}</div>`;
   // Il riposo solo se quel giorno non c'e' una sessione: sarebbe una contraddizione.
-  const scelte=(ss.length?[]:['Riposo']).concat(ATTIVITA.map(a=>a[1]));
+  const scelte=(ss.length?[]:['Riposo']).concat(ATTIVITA);
   const sc=ACT_SCELTA||(seg?(seg.tipo==='riposo'?'Riposo':attivitaPreset(seg.cosa)?seg.cosa:'Altro'):null);
   h+=`<div style="display:flex;gap:6px;flex-wrap:wrap">${scelte.map(n=>`<button class="act-chip${sc===n?' on':''}" onclick="sceltaAttivita('${n}')">${icona(n==='Riposo'?'luna':n)}${n}</button>`).join('')}</div>`;
   if(sc&&sc!=='Riposo'){
@@ -2292,12 +2321,13 @@ function buildProgSelect(){
   // suo storico: resta nel menu col nome con cui era stato registrato.
   const exAll=getAllEx(), all=Object.values(exAll);
   fatti.forEach(id=>{if(!exAll[id])all.push({id,name:nomeRegistrato(id)});});
-  const opt=ex=>`<option value="${esc(ex.id)}">${esc(ex.name)}</option>`;
+  const opt=ex=>`<option value="${esc(ex.id)}">${esc(nomeEs(ex.name))}</option>`;
   const con=all.filter(ex=>fatti.has(ex.id)), senza=all.filter(ex=>!fatti.has(ex.id));
-  sel.innerHTML='<option value="">— scegli esercizio —</option>'+
+  sel.innerHTML='<option value="">Scegli esercizio</option>'+
     (con.length?`<optgroup label="Con sessioni registrate">${con.map(opt).join('')}</optgroup>`:'')+
     `<optgroup label="${con.length?'Ancora senza dati':'Nessuna sessione registrata'}">${senza.map(opt).join('')}</optgroup>`;
   if(prev) sel.value=prev;
+  if(sel.selectedIndex<0) sel.value='';   // non c'e' piu': il menu restava bianco
 }
 
 function nomeRegistrato(id){
@@ -2341,11 +2371,14 @@ function serieConRir(ser){
   }).join(' · ');
 }
 
+// Per la pagina: si va a capo fra una serie e l'altra, non in mezzo a "16 kg".
+function serieHtml(d){return d?d.split(' · ').map(x=>`<span class="ser">${esc(x)}</span>`).join(' · '):'';}
+
 function loadChart(){
   const id=document.getElementById('progSel').value;
   if(!id){document.getElementById('chartCard').style.display='none';return;}
-  const ex=getAllEx()[id]||{name:nomeRegistrato(id)};
-  document.getElementById('chartTitle').textContent=ex.name;
+  const sch=getAllEx()[id], ex=sch||{name:nomeRegistrato(id)}, scrivi=(k,h)=>{document.getElementById(k).innerHTML=h;};
+  document.getElementById('chartTitle').textContent=nomeEs(ex.name);
   document.getElementById('chartCard').style.display='block';
   const trovate=[];
   S.sessions.forEach(sess=>{
@@ -2358,61 +2391,103 @@ function loadChart(){
   const fatte=trovate.filter(t=>t.f.series.some(s=>repsNum(s.reps)>0));
   const pesate=fatte.filter(t=>t.f.series.some(s=>kgNum(s.peso)>0&&repsNum(s.reps)>0));
   const conPeso=pesate.length>0&&pesate.length===fatte.length, misto=pesate.length>0&&!conPeso;
-  const unita=conPeso?'kg × reps':'reps totali';
-  document.getElementById('chartSub').textContent=conPeso
-    ? "Ogni punto e' una sessione: kg × ripetizioni, sommati su tutte le serie. Se a parita' di peso fai piu' ripetizioni, la linea sale."
-    : misto?"Alcune sedute sono a corpo libero e altre col peso: per confrontarle ogni punto e' la somma delle ripetizioni. I kg sono qui sotto, seduta per seduta."
-    : "Esercizio senza peso: ogni punto e' la somma delle ripetizioni (o dei secondi) di tutte le serie.";
   const pts=[], anni=new Set(trovate.map(t=>new Date(t.sess.ts).getFullYear()));
   const anno=anni.size>1||(anni.size&&!anni.has(new Date().getFullYear()))?{year:'2-digit'}:{};
+  let tempo=true, reps=true;
   trovate.forEach(({sess,f})=>{
     const v=volumeSerie(f.series,conPeso);
-    if(v>0) pts.push({
+    if(!(v>0)) return;
+    pts.push({
       l:new Date(sess.ts).toLocaleDateString('it-IT',Object.assign({day:'numeric',month:'short'},anno)),
-      v:v, d:serieConRir(f.series), n:f.note||''
+      g:dataBreve(sess.ts), v:v, d:serieConRir(f.series), n:f.note||''
     });
+    // Il numero non cambia: qui si guarda solo come chiamarlo.
+    const l=f.series.map(x=>leggiSerie(f,x,sch)), somma=k=>Math.round(l.reduce((t,x)=>t+x[k],0));
+    if(somma('sec')!==v) tempo=false;
+    if(somma('reps')!==v) reps=false;
   });
-  drawChart(pts,unita);
-  document.getElementById('progHist').innerHTML=pts.slice(-10).reverse().map(p=>
-    `<div class="hist-item"><div style="font-size:11px;color:var(--muted)">${esc(p.l)}</div>`+
-    `<div style="font-size:13px;margin-top:2px"><strong>${p.v}</strong> <span style="color:var(--muted);font-size:11px">${unita}</span></div>`+
-    (p.d?`<div style="font-size:11px;color:var(--muted);margin-top:2px">${esc(p.d)}</div>`:'')+
-    (p.n?`<div style="font-size:12px;margin-top:3px;font-style:italic">📝 ${esc(p.n)}</div>`:'')+
+  document.getElementById('prVuoto').hidden=pts.length>0;
+  document.getElementById('prDati').hidden=!pts.length;
+  PR_PTS=pts; PR_SEL=null;
+  if(!pts.length) return;
+  // [nome, unita']. Round e tempi di un WOD: la somma dei numeri scritti, senza unita'.
+  const [nome,un]=conPeso?['Volume','kg']:tempo?['Secondi','secondi']:reps?['Ripetizioni','reps']:['Risultato',''];
+  const num=v=>migliaia(v)+(un?' '+un:''), x=pts[pts.length-1], y=pts[pts.length-2], d=y?x.v-y.v:0;
+  PR_NUM=num;
+  scrivi('chartNum',`<div class="stat-lbl">${nome}, ultima seduta: ${esc(x.g)}</div><div class="stat-num">${migliaia(x.v)}${un?`<small> ${un}</small>`:''}</div>`+
+    `<div class="st-var" data-v>${!y?'Prima seduta registrata':d?(d>0?'+':'-')+num(Math.abs(d))+' sulla seduta prima, '+esc(y.g):'Uguale alla seduta prima, '+esc(y.g)}</div>`);
+  document.getElementById('prTitolo').textContent=nome+(conPeso?' in kg':'')+' per seduta';
+  document.getElementById('chartSub').textContent=conPeso
+    ? 'Ogni punto è una seduta: kg × ripetizioni, sommati su tutte le serie. Se a parità di peso fai più ripetizioni, la linea sale.'
+    : misto?'Alcune sedute sono a corpo libero e altre col peso: per confrontarle ogni punto è la somma '+(tempo?'dei secondi':reps?'delle ripetizioni':'dei numeri scritti nelle serie')+'. I kg sono qui sotto, seduta per seduta.'
+    : tempo?'Esercizio a tempo: ogni punto è la somma dei secondi di tutte le serie.'
+    : reps?'Esercizio senza peso: ogni punto è la somma delle ripetizioni di tutte le serie.'
+    : 'Ogni punto è la somma dei numeri scritti nelle serie: ripetizioni, secondi, round o tempi.';
+  drawChart(pts,document.getElementById('prTitolo').textContent);
+  document.getElementById('prQuante').textContent=pts.length>10?'Ultime 10 sedute':'Tutte le sedute';
+  scrivi('progHist',pts.slice(-10).reverse().map(p=>
+    `<div class="hist-item"><div class="pr-capo"><span class="t1">${esc(p.g)}</span><b>${num(p.v)}</b></div>`+
+    (p.d?`<div class="t2 voce-t2">${serieHtml(p.d)}</div>`:'')+
+    (p.n?`<div class="t2 nota">${esc(p.n)}</div>`:'')+
     `</div>`
-  ).join('')||'<div style="color:var(--muted);font-size:13px">Nessuna sessione con questo esercizio: il grafico si riempie con quello che registri nel Log.</div>';
+  ).join(''));
 }
 
-// Grafico a linea disegnato a mano in SVG. Prima arrivava da Chart.js via
-// CDN: in palestra senza rete la libreria non c'era e questa pagina
-// esplodeva. Ora il file non chiede niente a nessuno.
-function drawChart(pts,unita){
+// Grafico a linea disegnato a mano in SVG: il file non chiede niente a nessuno.
+// Largo quanto il riquadro, un punto per pixel, come in Statistiche.
+// PR_PTS sono le sedute a schermo, PR_X dove stanno, PR_SEL quella sotto il dito.
+let PR_PTS=[], PR_X=[], PR_SEL=null, PR_W=326, PR_NUM=migliaia;
+function drawChart(pts,titolo){
   const box=document.getElementById('chartBox');
-  if(!pts.length){box.innerHTML='<div style="color:var(--muted);font-size:13px;padding:24px 0;text-align:center">Ancora nessun dato per questo esercizio.</div>';return;}
-  const W=600,H=210,pl=48,pr=30,pt=16,pb=34;
-  const vs=pts.map(p=>p.v);
-  let lo=Math.min.apply(null,vs), hi=Math.max.apply(null,vs);
-  if(hi===lo){hi=lo+1;lo=Math.max(0,lo-1);} else {const m=(hi-lo)*0.15;lo=Math.max(0,lo-m);hi=hi+m;}
-  const X=i=>pts.length===1?(pl+(W-pl-pr)/2):pl+i*(W-pl-pr)/(pts.length-1);
-  const Y=v=>pt+(H-pt-pb)*(1-(v-lo)/(hi-lo));
-  const r=x=>Math.round(x*10)/10;
-
-  let griglia='';
-  for(let i=0;i<=4;i++){
-    const v=lo+(hi-lo)*i/4, y=Y(v);
-    griglia+=`<line x1="${pl}" y1="${r(y)}" x2="${W-pr}" y2="${r(y)}" stroke="var(--border)" stroke-width="1"/>`;
-    griglia+=`<text x="${pl-8}" y="${r(y+5)}" fill="var(--muted)" font-size="14" text-anchor="end">${hi-lo>=40?Math.round(v):r(v)}</text>`;
+  PR_PTS=pts; PR_SEL=null;
+  const lungo=t=>String(t).length*6.2, r=x=>Math.round(x*10)/10;   // quanto e' larga una scritta da 13
+  const vs=pts.map(p=>p.v), min=Math.min(...vs), max=Math.max(...vs);
+  // Righe su numeri tondi, col primo e l'ultimo oltre i punti. Non parte da zero:
+  // si guarda se la linea sale.
+  const m=max>min?(max-min)*.1:Math.max(1,max*.1), a=Math.max(0,min-m), b=max+m;
+  const e=Math.pow(10,Math.floor(Math.log10((b-a)/3))), passo=[1,2,2.5,5,10].map(x=>x*e).find(x=>x>=(b-a)/3-1e-9&&Number.isInteger(x))||1;
+  const lo=Math.floor(a/passo)*passo, hi=Math.ceil(b/passo)*passo;
+  const W=PR_W=Math.max(240,box.clientWidth), H=196, pl=Math.ceil(Math.max(24,lungo(migliaia(hi))+8)), pt=10, pb=25;
+  const x0=pl+8, x1=W-8, X=i=>pts.length===1?(x0+x1)/2:x0+i*(x1-x0)/(pts.length-1), Y=v=>pt+(H-pt-pb)*(1-(v-lo)/(hi-lo));
+  PR_X=pts.map((p,i)=>X(i));
+  let g=`<line id="prCol" y1="${pt}" y2="${H-pb}" x1="-9" x2="-9" stroke="var(--muted)" stroke-width="1.5"/>`;
+  for(let v=lo;v<=hi;v+=passo) g+=`<line x1="${pl}" x2="${W}" y1="${r(Y(v))}" y2="${r(Y(v))}" stroke="var(--border)"/><text x="${pl-7}" y="${r(Y(v)+4)}" text-anchor="end">${migliaia(v)}</text>`;
+  const punti=pts.map((p,i)=>`${r(X(i))},${r(Y(p.v))}`), raggio=pts.length>1&&X(1)-X(0)<11?2.5:4.5;
+  g+=`<path d="M${r(X(0))},${H-pb} L${punti.join(' L')} L${r(X(pts.length-1))},${H-pb} Z" fill="var(--barra)" fill-opacity=".13"/>`+
+    `<path d="M${punti.join(' L')}" fill="none" stroke="var(--barra)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`+
+    pts.map((p,i)=>`<circle data-p="${i}" data-r="${raggio}" cx="${r(X(i))}" cy="${r(Y(p.v))}" r="${raggio}" fill="var(--barra)"/>`).join('');
+  // Le date dall'ultima all'indietro, solo dove non toccano quella dopo.
+  let libero=W+9, date='';
+  for(let i=pts.length-1;i>=0;i--){
+    const l=lungo(pts[i].l), cx=Math.max(l/2,Math.min(X(i),W-l/2));
+    if(cx+l/2>libero-9) continue;
+    date=`<text x="${r(cx)}" y="${H-6}" text-anchor="middle" data-asse="x">${esc(pts[i].l)}</text>`+date; libero=cx-l/2;
   }
-  const linea=pts.map((p,i)=>`${i?'L':'M'}${r(X(i))},${r(Y(p.v))}`).join(' ');
-  const area=`M${r(X(0))},${H-pb} `+pts.map((p,i)=>`L${r(X(i))},${r(Y(p.v))}`).join(' ')+` L${r(X(pts.length-1))},${H-pb} Z`;
-  const punti=pts.map((p,i)=>`<circle cx="${r(X(i))}" cy="${r(Y(p.v))}" r="4.5" fill="var(--forte)"/>`).join('');
-  // Quante date ci stanno senza toccarsi, contando a ritroso dall'ultima.
-  const largo=Math.max(...pts.map(p=>p.l.length))*8+12;
-  const passo=Math.max(1,Math.ceil(largo*(pts.length-1)/(W-pl-pr)));
-  const etich=pts.map((p,i)=>((pts.length-1-i)%passo===0)
-    ?`<text x="${r(X(i))}" y="${H-10}" fill="var(--muted)" font-size="14" text-anchor="middle" data-asse="x">${esc(p.l)}</text>`:'').join('');
-
-  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(unita||'volume')} per sessione">${griglia}<path d="${area}" fill="var(--forte)" fill-opacity=".1"/><path d="${linea}" fill="none" stroke="var(--forte)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${punti}${etich}</svg>`;
+  // Alto da subito quanto la seduta piu' lunga da leggere: se cresceva, il grafico
+  // scendeva sotto il dito.
+  const letto=document.getElementById('prLetto');
+  letto.style.minHeight=''; letto.style.display='block';
+  letto.innerHTML=pts.map(testoPunto).join('');
+  const alto=Math.ceil(Math.max(...[...letto.children].map(c=>c.getBoundingClientRect().height)));
+  letto.style.display=''; letto.style.minHeight=Math.max(58,alto+18)+'px';
+  letto.innerHTML='<div>Passa il dito sulla linea per leggere una seduta</div>';
+  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc((titolo||'Volume per seduta')+'. '+pts.map(p=>(p.g||p.l)+': '+PR_NUM(p.v)).join('; '))}" fill="var(--muted)">${g}${date}</svg>`;
 }
+function testoPunto(p){return `<div><strong>${esc(p.g||p.l)} · ${PR_NUM(p.v)}</strong>${p.d?'<br>'+serieHtml(p.d):''}</div>`;}
+function leggiPunto(i){
+  const p=PR_PTS[i]; if(!p) return;
+  PR_SEL=i;
+  document.querySelectorAll('#chartBox circle').forEach((c,j)=>c.setAttribute('r',j===i?7:c.dataset.r));
+  const col=document.getElementById('prCol'); ['x1','x2'].forEach(k=>col.setAttribute(k,PR_X[i]));
+  document.getElementById('prLetto').innerHTML=testoPunto(p);
+}
+// Come in Statistiche: di lato il dito legge, in verticale scorre la pagina.
+['pointerdown','pointermove'].forEach(t=>document.getElementById('chartBox').addEventListener(t,ev=>{
+  const svg=ev.target.closest&&ev.target.closest('svg'); if(!svg||!PR_X.length) return;
+  const q=svg.getBoundingClientRect(), x=(ev.clientX-q.left)*PR_W/q.width;
+  const i=PR_X.reduce((m,p,j)=>Math.abs(p-x)<Math.abs(PR_X[m]-x)?j:m,0);
+  if(i!==PR_SEL) leggiPunto(i);
+}));
 
 // ── Storico: ogni sessione si apre, si rilegge, si corregge ─────────────
 // Prima una sessione salvata non si poteva piu' ne' vedere ne' toccare:
@@ -2447,27 +2522,32 @@ function renderRecent(){
   const el=document.getElementById('recentList');
   const tutte=vociStorico();
   const corto=storicoCorto(tutte), r=HIST_ALL?tutte:corto;
-  if(!r.length){el.innerHTML='<div style="color:var(--muted);font-size:13px">Niente ancora: le sessioni del Log e i giorni segnati sulla Home finiscono qui.</div>';return;}
+  if(!r.length){el.innerHTML='<div class="card t2">Niente ancora: le sessioni del Log e i giorni segnati sulla Home finiscono qui.</div>';return;}
   const oggi=new Date(); oggi.setHours(23,59,59,999);
-  el.innerHTML=r.map(x=>{
-    const dt=dataBreve(x.ts);
+  el.innerHTML='<div class="card" style="padding:4px 16px">'+r.map(x=>{
+    const dt=esc(dataBreve(x.ts));
     if(x.g){
-      const g=x.g, rip=g.tipo==='riposo';
-      const nome=rip?'😴 Riposo':iconaAttivita(g.cosa)+' '+(g.cosa||'Attività');
-      return `<div class="hist-item" onclick="apriGiorno('${x.k}')" style="cursor:pointer">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div style="font-size:13px;font-weight:700;${rip?'color:var(--muted)':''}">${esc(nome)}</div><div class="tag">${esc(dt)}</div></div>
-      <div style="font-size:12px;color:var(--muted);margin-top:2px">${x.ts>oggi.getTime()?'In programma · ':''}${rip?'Giorno di riposo':'Fuori scheda'}${g.nota?' · '+esc(g.nota):''} <span style="color:var(--forte)">Cambia →</span></div>
-    </div>`;
+      const g=x.g, rip=g.tipo==='riposo', poi=x.ts>oggi.getTime();
+      return `<div class="hist-item" id="hg_${x.k}"><button class="voce voce-tasto" onclick="apriGiorno('${x.k}')"><span class="voce-tondo${poi?' poi':''}"${rip?' style="color:var(--muted)"':''}>${rip?icona('luna'):iconaAttivita(g.cosa)}</span>`+
+        `<div><div class="t1">${rip?'Riposo':esc(g.cosa||'Attività')}</div><div class="t2">${dt}${poi?' · In programma':''}${rip?'':' · Fuori scheda'}${g.nota?' · '+esc(g.nota):''}</div></div>${icona('dx')}</button></div>`;
     }
-    const s=x.sess;
-    const ex=Array.isArray(s.exercises)?s.exercises:[];
-    const exl=esc(ex.map(e=>e.name).slice(0,3).join(', '))+(ex.length>3?'…':'');
-    const id=Number(s.id), aperta=HIST_OPEN===id;
-    return `<div class="hist-item"><div onclick="toggleSess(${id})" style="cursor:pointer">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div style="font-size:13px;font-weight:700">${esc(s.label||s.type)}</div><div class="tag">${esc(dt)}</div></div>
-      <div style="font-size:12px;color:var(--muted);margin-top:2px">${exl}${s.notes?' · 📝':''} <span style="color:var(--forte)">${aperta?'▲ chiudi':'▼ apri'}</span></div>
-    </div>${aperta?dettaglioSessione(s):''}</div>`;
-  }).join('')+(tutte.length>corto.length?`<button class="btn btn-ghost btn-sm btn-full" style="margin-top:10px" onclick="HIST_ALL=!HIST_ALL;renderRecent()">${HIST_ALL?'Mostra meno':'Mostra tutto ('+tutte.length+')'}</button>`:'');
+    const s=x.sess, id=Number(s.id), aperta=HIST_OPEN===id, b=Number(s.block), n=(s.exercises||[]).length;
+    return `<div class="hist-item" id="hs_${id}"><button class="voce voce-tasto" aria-expanded="${aperta}" onclick="toggleSess(${id})"><span class="voce-tondo disco">${discoFaccia(b>=1&&b<=4?b:1)}</span>`+
+      `<div><div class="t1">${esc(nomeSess(s)||'Sessione')}</div><div class="t2">${dt} · ${quante(n,'esercizio','esercizi')}${VOTI[s.rating]?' · '+VOTI[s.rating]:''}${s.notes?' · con nota':''}</div></div>${icona('dx')}</button>${aperta?dettaglioSessione(s):''}</div>`;
+  }).join('')+'</div>'+(tutte.length>corto.length?`<button class="btn btn-ghost btn-full" id="histTutto" onclick="mostraTutto()">${HIST_ALL?'Mostra meno':'Mostra tutto ('+tutte.length+')'}</button>`:'');
+}
+// Ridisegna e rimette l'elemento toccato dov'era: aprendo una sessione si chiude
+// quella sopra, e la pagina saltava via dal dito.
+function fermo(id,ridisegna){
+  const alto=()=>{const e=document.getElementById(id);return e&&e.offsetParent?e.getBoundingClientRect().top:null;}, y=alto();
+  ridisegna();
+  const z=alto(); if(y!=null&&z!=null) document.getElementById('main').scrollTop+=z-y;
+}
+// Aprendo tutto i giorni in programma entrano sopra: resta ferma l'ultima riga.
+// Chiudendo resta fermo il tasto.
+function mostraTutto(){
+  const u=[...document.querySelectorAll('#recentList .hist-item[id]')].pop();
+  fermo(HIST_ALL||!u?'histTutto':u.id,()=>{HIST_ALL=!HIST_ALL;renderRecent();});
 }
 // Dallo storico alla Home, sul giorno giusto, dove il segno si cambia o si toglie.
 function apriGiorno(k){
@@ -2480,41 +2560,38 @@ function apriGiorno(k){
 
 function dettaglioSessione(s){
   const ex=Array.isArray(s.exercises)?s.exercises:[];
-  const righe=ex.map(e=>`<div style="padding:6px 0;border-top:1px solid var(--border)">
-      <div style="font-size:13px;font-weight:600">${esc(e.name)} ${e.blk?`<span class="tag">BLK${esc(e.blk)}</span>`:''}</div>
-      <div style="font-size:12px;margin-top:2px">${esc(serieConRir(e.series))||'<span style="color:var(--muted)">nessuna serie segnata</span>'}</div>
-      ${e.note?`<div style="font-size:12px;color:var(--muted);margin-top:2px;font-style:italic">📝 ${esc(e.note)}</div>`:''}
-    </div>`).join('');
-  const id=Number(s.id);
-  const voti=[[1,'😴 Scarsa'],[2,'👍 Ok'],[3,'🔥 Ottima']];
-  const bz=HIST_BOZZA[id]||{};
-  return `<div style="margin-top:8px"><div style="font-size:12px;color:var(--muted);margin-bottom:6px">${s.week?'Settimana '+esc(s.week):'Fuori mesociclo'}${s.block?' · Blocco '+esc(s.block):''}</div>${righe}
-    <div style="margin-top:10px"><label>Giorno dell'allenamento</label>
+  const righe=ex.map(e=>{const b=Number(e.blk), t=serieHtml(serieConRir(e.series)); return `<div class="hist-item"><div class="pr-capo"><span class="t1">${esc(nomeEs(e.name))}</span>${b>=1&&b<=4?`<span class="badge b${b}">BLK${b}</span>`:''}</div>
+      <div class="t2${t?' voce-t2':''}">${t||'nessuna serie scritta'}</div>
+      ${e.note?`<div class="t2 nota">${esc(e.note)}</div>`:''}</div>`;}).join('');
+  const id=Number(s.id), bz=HIST_BOZZA[id]||{};
+  return `<div class="sess-det"><div class="t2" style="margin-bottom:8px">${s.week?'Settimana '+esc(s.week):'Fuori mesociclo'}${s.block?' · Blocco '+esc(s.block):''}</div>${righe}
+    <div class="campo"><label>Com'è andata</label>
+      <div class="seg" role="group" aria-label="Com'è andata">${[1,2,3].map(v=>`<button${s.rating===v?' class="on"':''} aria-pressed="${s.rating===v}" onclick="rateSess(${id},${v})">${VOTI[v]}</button>`).join('')}</div></div>
+    <div class="campo"><label for="sd_${id}">Giorno dell'allenamento</label>
       <input type="date" id="sd_${id}" max="${chiaveGiorno(new Date())}" value="${esc(bz.giorno||chiaveGiorno(new Date(s.ts)))}" oninput="bozzaSess(${id},'giorno',this.value)"></div>
-    <div style="margin-top:10px"><label>Note sessione</label>
-      <textarea id="sn_${id}" rows="3" oninput="bozzaSess(${id},'nota',this.value)" placeholder="Com'e' andata, cosa cambiare la prossima volta…">${esc(bz.nota!=null?bz.nota:s.notes||'')}</textarea></div>
-    <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
-      ${voti.map(([v,l])=>`<button class="btn btn-sm ${s.rating===v?'btn-accent':'btn-ghost'}" onclick="rateSess(${id},${v})">${l}</button>`).join('')}
-    </div>
-    <div style="display:flex;gap:8px;margin-top:10px">
-      <button class="btn btn-accent btn-sm" style="flex:2;justify-content:center" onclick="saveSessNote(${id})">💾 Salva</button>
-      <button class="btn btn-danger btn-sm" style="flex:1;justify-content:center" onclick="deleteSess(${id})">🗑 Elimina</button>
+    <div class="campo"><label for="sn_${id}">Note sessione</label>
+      <textarea id="sn_${id}" rows="3" oninput="bozzaSess(${id},'nota',this.value)" placeholder="Com'è andata, cosa cambiare la prossima volta">${esc(bz.nota!=null?bz.nota:s.notes||'')}</textarea></div>
+    <div style="display:flex;gap:9px;margin-top:14px">
+      <button class="btn btn-accent" style="flex:2;justify-content:center" onclick="saveSessNote(${id})">Salva</button>
+      <button class="btn btn-danger" style="flex:1;justify-content:center" onclick="deleteSess(${id})">Elimina</button>
     </div></div>`;
 }
 
 function trovaSess(id){return S.sessions.find(s=>Number(s.id)===id);}
-function toggleSess(id){HIST_OPEN=HIST_OPEN===id?null:id;renderRecent();}
+function toggleSess(id){fermo('hs_'+id,()=>{HIST_OPEN=HIST_OPEN===id?null:id;renderRecent();});}
 // La versione online non ha le note personali: scriverla vuota solo perche'
 // hai toccato il voto cancellava quella vera sul PC e nel backup.
 function scriviNota(s,t){if(t!==(s.notes||''))s.notes=t;}
 function saveSessNote(id){
   const s=trovaSess(id); if(!s) return;
   scriviNota(s,document.getElementById('sn_'+id).value);
-  const g=document.getElementById('sd_'+id).value;
-  if(dataValida(g)&&g!==chiaveGiorno(new Date(s.ts))) spostaSess(s,g);
+  const g=document.getElementById('sd_'+id).value, altroGiorno=dataValida(g)&&g!==chiaveGiorno(new Date(s.ts));
+  if(altroGiorno) spostaSess(s,g);
   s.mod=Date.now(); delete HIST_BOZZA[id];
-  toast(save()?'Salvato ✓':'⚠️ NON salvata: vai in Setup → Esporta');
-  renderRecent(); renderDashboard();
+  toast(save()?'Salvato':'NON salvata: vai in Setup e premi Esporta');
+  // Col giorno nuovo cambiano il posto nell'elenco e i punti del grafico.
+  fermo('hs_'+id,()=>{if(altroGiorno){tieniInVista(id);loadChart();}renderRecent();});
+  renderDashboard();
 }
 // Dentro il mesociclo la settimana si ricalcola; una sessione piu' vecchia
 // slitta delle settimane di cui l'hai spostata.
@@ -2532,12 +2609,12 @@ function rateSess(id,v){
   const s=trovaSess(id); if(!s) return;
   const t=document.getElementById('sn_'+id); if(t) scriviNota(s,t.value);   // non perdere la nota in corso
   if(HIST_BOZZA[id]) delete HIST_BOZZA[id].nota;
-  s.rating=v; s.mod=Date.now(); if(!save()) toast('⚠️ NON salvato: vai in Setup → Esporta'); renderRecent(); renderDashboard();
+  s.rating=v; s.mod=Date.now(); if(!save()) toast('NON salvato: vai in Setup e premi Esporta'); fermo('hs_'+id,renderRecent); renderDashboard();
 }
 function deleteSess(id){
   const s=trovaSess(id); if(!s) return;
-  chiedi('Eliminare "'+(s.label||s.type)+'" del '+new Date(s.ts).toLocaleDateString('it-IT')+'?\n\nNon si torna indietro.',
-    [{k:'si',t:'🗑 Elimina',cls:'btn-danger'},{k:'',t:'Annulla'}]).then(r=>{if(r==='si')eliminaSess(id,s);});
+  chiedi('Eliminare "'+(nomeSess(s)||'Sessione')+'" del '+new Date(s.ts).toLocaleDateString('it-IT')+'?\n\nNon si torna indietro.',
+    [{k:'si',t:'Elimina',cls:'btn-danger'},{k:'',t:'Annulla'}]).then(r=>{if(r==='si')eliminaSess(id,s);});
 }
 function eliminaSess(id,s){
   const eraNelFile=SEED_IDS.has(s.id);
@@ -2545,13 +2622,17 @@ function eliminaSess(id,s){
   if(!S.deleted)S.deleted=[];
   if(!S.deleted.includes(s.id))S.deleted.push(s.id);
   if(eraNelFile){SEED_IDS.delete(s.id);SEED_N--;}
-  HIST_OPEN=null; const ok=save();
-  renderRecent(); renderDashboard(); buildProgSelect(); loadChart(); renderSettings();
-  toast(ok?'Sessione eliminata':'⚠️ Eliminata solo a schermo: il telefono non salva');
+  delete HIST_BOZZA[id];
+  HIST_OPEN=null; const ok=save(), riga=document.getElementById('hs_'+id), vicina=riga&&(riga.nextElementSibling||riga.previousElementSibling);
+  fermo('histTitolo',()=>{renderRecent();buildProgSelect();loadChart();}); renderDashboard(); renderSettings();
+  // Dal fondo di una sessione lunga si finiva lontano da dov'era.
+  const v=vicina&&document.getElementById(vicina.id); if(v) v.scrollIntoView({block:'nearest'});
+  toast(ok?'Sessione eliminata':'Eliminata solo a schermo: il telefono non salva');
 }
 // Dalla Home: tocchi l'ultima sessione e si apre nello storico.
 // Una sessione che non sta nell'elenco corto lo apre tutto.
-function apriSessione(id){HIST_OPEN=id;if(!storicoCorto(vociStorico()).some(x=>x.sess&&Number(x.sess.id)===id))HIST_ALL=true;goPage('progress');document.getElementById('recentList').scrollIntoView({block:'start'});}
+function tieniInVista(id){if(!storicoCorto(vociStorico()).some(x=>x.sess&&Number(x.sess.id)===id))HIST_ALL=true;}
+function apriSessione(id){HIST_OPEN=id;tieniInVista(id);goPage('progress');const r=document.getElementById('hs_'+id);if(r)r.scrollIntoView({block:'start'});}
 
 // ══════════════════════════════════════════════════════════
 //  STATISTICHE
@@ -3137,7 +3218,7 @@ document.addEventListener('touchstart',()=>{},{passive:true});
 // Swipe: verso sinistra si va alla pagina dopo, verso destra a quella prima,
 // nell'ordine della barra in basso. Sulla striscia della settimana, in Home,
 // cambia invece la settimana, e sulla riga delle date, in Statistiche, il periodo. Non parte dal campo in cui stai
-// scrivendo, dal grafico di Statistiche, ne' da una fila che scorre gia' di lato.
+// scrivendo, dai grafici di Progressi e Statistiche, ne' da una fila che scorre gia' di lato.
 const PAGINE=['dashboard','schede','progress','stats','log','settings'];
 function paginaOra(){return document.querySelector('.page.active').id.slice(5);}
 // Scritto e non salvato in un campo che cambiando pagina si ridisegna: uno
@@ -3158,7 +3239,7 @@ zonaSwipe.addEventListener('touchstart',ev=>{
   // A pagina ingrandita il dito serve a spostarsi.
   const zoom=window.visualViewport&&visualViewport.scale>1.05;
   const scrivi=ev.target===document.activeElement&&/^(INPUT|TEXTAREA)$/.test(ev.target.tagName);
-  const no=ev.touches.length!==1||zoom||scrivi||!!ev.target.closest('#stGrafico svg')||(fila&&fila.scrollWidth>fila.clientWidth);
+  const no=ev.touches.length!==1||zoom||scrivi||!!ev.target.closest('#stGrafico svg,#chartBox svg')||(fila&&fila.scrollWidth>fila.clientWidth);
   TOCCO=no?null:{x:t.clientX,y:t.clientY,ora:Date.now(),sett:!!ev.target.closest('.wk-nav,.day-grid')};
 },{passive:true});
 zonaSwipe.addEventListener('touchcancel',()=>{TOCCO=null;},{passive:true});
@@ -3184,6 +3265,8 @@ function risveglia(){
   if(!(c&&/^(INPUT|TEXTAREA)$/.test(c.tagName))) renderSettings();
   document.getElementById('lsData').max=chiaveGiorno(new Date());
   ST_SEL=null; if(paginaOra()==='stats') renderStats();
+  // "In programma" di ieri: note e giorno scritti a meta' restano in HIST_BOZZA.
+  if(paginaOra()==='progress'&&!(c&&/^(INPUT|TEXTAREA)$/.test(c.tagName))) renderRecent();
 }
 ['visibilitychange','focus','pageshow'].forEach(e=>(e==='visibilitychange'?document:window).addEventListener(e,risveglia));
 setInterval(risveglia,60000);
