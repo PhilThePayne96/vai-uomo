@@ -95,12 +95,20 @@ dito sulle barre si leggono i dati di quel giorno o mese, e con **Apri** ci si v
   warm-up"), e nel grafico e' la parte scura della barra
 - **Da quali esercizi** apre i kg esercizio per esercizio, allenamento e warm-up
   separati: la somma delle righe e' il totale
+- **Sollevati davvero**: il volume conta il peso di un manubrio e le ripetizioni
+  di un lato, come li scrivi nel Log. Questa riga conta tutti e due. Quali
+  esercizi valgono doppio sta in `KG_UNO`, `KG_DUE` e `KG_LATO`, in `index.html`:
+  un esercizio nuovo con un peso va aggiunto li'. Nei combinati di CrossFit
+  (alzate a 6 kg e curl a 10 nello stesso esercizio) il campo del peso e' uno
+  solo: volume e kg davvero sono una stima, e la pagina lo scrive
+- Negli esercizi per braccio si scrivono le ripetizioni di un braccio: `10`, non
+  `10+10`. Il `+` e' per le myo-rep, e si somma
 - **Plank e Hollow Hold** contano come serie, e i secondi stanno in "Tenuta":
   mai sommati alle ripetizioni. Un `45` senza apici vale 45 secondi
 - **AMRAP, EMOM, Tabata e for time**: contano allenamento, esercizio e serie. Il
   risultato ("7 round + 6 swing", "12:30") si legge com'e' scritto e resta fuori
   da ripetizioni e kg. Progressi invece ne fa un numero, quindi su questi le due
-  pagine non coincidono
+  pagine non coincidono. Lo stesso vale per un plank fatto con un peso
 - **CrossFit fatto altrove**: si segna sulla Home come attivita', e conta come
   giorno attivo e fuori scheda
 - **Il confronto** e' col periodo prima. Se quello che guardi e' ancora in corso,

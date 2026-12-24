@@ -873,7 +873,7 @@ const EX_SCHEDE = (()=>{
 // mod: quando hai cambiato blocco, target, inizio, eccezioni. Fra telefono,
 // backup e PC vince il cambio piu' recente.
 let S={block:1,week:1,target:4,inizio:'',sessions:[],exBLK:{},deleted:[],days:{},mod:{},corpo:{}};
-const VERSIONE='2026-12-24.10';   // la aggiorna  node controlla.js --versione
+const VERSIONE='2026-12-24.11';   // la aggiorna  node controlla.js --versione
 const IMPOSTAZIONI=['block','target','inizio','exBLK'];
 const LIM={block:[1,4],target:[1,8]};
 function valida(k,v){return LIM[k]?Number.isInteger(v)&&v>=LIM[k][0]&&v<=LIM[k][1]:k==='inizio'?dataValida(v):!!v&&typeof v==='object'&&!Array.isArray(v);}
@@ -2330,6 +2330,25 @@ const ST_RISULTATO=/amrap|emom|tabata|for time|chipper|\bwod\b|20\/10|mobility|^
 function eWarmup(e){return /^warm-up/i.test(e.name||'')||/(?:^|_)wup(?:_|$)/.test(e.id);}
 // Un "45" senza apici nel plank sono secondi: lo dice la scheda ("2×30''").
 function eATempo(e,sch){return sch?Object.values(sch.blk||{}).some(b=>/×\s*\d+''/.test(b)):/plank|hollow hold/i.test(e.name||'');}
+// Nel Log scrivi il peso di UN manubrio e le ripetizioni di UN braccio, e il
+// volume resta quello, come in Progressi. I kg sollevati davvero sono il doppio
+// se i pesi sono due o se le ripetizioni sono per lato. Dalle descrizioni delle
+// schede; rotazioni, skull, shrug e stacchi con due manubri: detto il 24/12/2026.
+// Un esercizio nuovo con un peso va messo in uno dei tre elenchi: c'e' una prova.
+const KG_UNO=new Set(('stacchi_40 hip_thrust bb_frpr_lun bb_pullover_mar bb_french_gio bb_squat_ven frpr_m_mar pullover_p_gio sumo_p_ven '+
+  'barbarian complex_kb complex_ven cfs_complex_ven').split(' '));
+const KG_DUE=new Set(('bb_wup_lun bb_wup_mar bb_wup_gio bb_wup_ven bb_skull_lun bb_curl70_lun bb_alzlat_lun bb_crocinv_lun bb_shrug_lun bb_spinte_mar '+
+  'bb_croci_mar bb_janicki_mar bb_inclfr_mar bb_rem_bil_mar bb_press_gio bb_alzlat2_gio bb_spinte_inc_gio bb_crocinv2_gio bb_rum_ven bb_alzlat_light_ven '+
+  'wup_m_lun wup_m_mar wup_m_gio wup_m_ven wup_calf_pom_lun wup_calf_pom_mar wup_calf_pom_gio wup_calf_pom_ven skull_m_lun curl70_m_lun alzlat_m_lun '+
+  'press_sp_p_lun spinte_p_lun alzfr_m_mar shrug_p_mar rematore50_p_mar skull_sed_m_gio crocinv_m_gio alzlat_pip_p_gio spinte_inc_p_gio stacchi_m_ven '+
+  'alzlat_p_ven crocinv_p_ven croci_p_ven rem_piedi cast_press strength_mar upper_ven cfs_str_lun cfs_str_mar cfs_str_gio cfs_upper_ven').split(' '));
+const KG_LATO=new Set(('bb_hammer_lun bb_rematore_mar bb_alzlat_lean_mar bb_clown_gio rematore_p_lun hammer_m_mar alzlat_lean_p_mar preacher_m_gio '+
+  'tric_schiena_m_ven curl_pip_m_ven bulg_p_ven kickback rem_panca swipe gamacast shoulder_park dondolio clean_front').split(' '));
+// Piu' movimenti con pesi diversi e un campo solo per scriverli (alzate a 6 e
+// curl a 10): i kg non si possono sapere giusti, e la pagina dice che e' una stima.
+const KG_MISTI=new Set('strength_mar cfs_str_lun cfs_str_mar cfs_str_gio upper_ven cfs_upper_ven complex_kb'.split(' '));
+// Di KB da 24 e da 40 ce n'e' una sola: gli stacchi al BLK4 non sono due da 40.
+function volteKg(id,kg){return KG_LATO.has(id)||(KG_DUE.has(id)&&kg!==24&&kg!==40)?2:1;}
 // Una serie scritta: ripetizioni, secondi, oppure un risultato da rileggere.
 function leggiSerie(e,x,sch){
   const r={reps:0,sec:0,ris:''}, t=apici(x.reps==null?'':x.reps).replace(/"/g,"''").trim();
@@ -2346,8 +2365,8 @@ function leggiSerie(e,x,sch){
 // Tutti i numeri dal giorno "da" al giorno "a" escluso. Un giorno segnato in
 // anticipo non conta finche' non arriva.
 function contaPeriodo(da,a,schede){
-  const zero=()=>({ex:0,serie:0,reps:0,sec:0,vol:0});
-  const r=Object.assign(zero(),{sess:0,vuote:0,attivi:0,riposi:0,fuori:0,cose:{},ris:[],per:{},w:zero()});
+  const zero=()=>({ex:0,serie:0,reps:0,sec:0,vol:0,veri:0});
+  const r=Object.assign(zero(),{sess:0,vuote:0,attivi:0,riposi:0,fuori:0,stima:false,cose:Object.create(null),ris:[],per:Object.create(null),w:zero()});
   const giorni=new Set();
   S.sessions.forEach(s=>{
     if(s.ts<da.getTime()||s.ts>=a.getTime()) return;
@@ -2356,11 +2375,15 @@ function contaPeriodo(da,a,schede){
     (s.exercises||[]).forEach(e=>{
       const ser=(e.series||[]).filter(scritta); if(!ser.length) return;
       const sch=schede[e.id], lette=ser.map(x=>leggiSerie(e,x,sch)), w=eWarmup(e);
-      const n={ex:1,serie:ser.length,reps:0,sec:0,vol:volumeSerie(ser.map((x,i)=>({peso:x.peso,reps:lette[i].reps})),true)};
+      const n={ex:1,serie:ser.length,reps:0,sec:0,vol:volumeSerie(ser.map((x,i)=>({peso:x.peso,reps:lette[i].reps})),true),
+        veri:volumeSerie(ser.map((x,i)=>({peso:kgNum(x.peso)*volteKg(e.id,kgNum(x.peso)),reps:lette[i].reps})),true)};
       lette.forEach(l=>{n.reps+=l.reps;n.sec+=l.sec;});
       Object.keys(n).forEach(k=>{r[k]+=n[k];if(w)r.w[k]+=n[k];});
       scritte+=ser.length;
-      const nome=e.name||e.id, es=r.per[nome]=r.per[nome]||Object.assign(zero(),{warm:w});
+      // "Warm-up — Rotazioni" e "Rotazioni" (BB Doppio) sono la stessa riga.
+      const nome=String(e.name||e.id).replace(w?/^warm-up\s*—\s*/i:/^$/,''), stima=KG_MISTI.has(e.id)&&n.vol>0, chi=(w?'w ':'a ')+nome;
+      if(stima) r.stima=true;
+      const es=r.per[chi]=r.per[chi]||Object.assign(zero(),{nome,warm:w,stima,come:KG_LATO.has(e.id)?'un lato alla volta':'due pesi'});
       Object.keys(n).forEach(k=>{es[k]+=n[k];});
       const ris=lette.map(l=>l.ris).filter(Boolean);
       if(ris.length&&!w&&!/^cool-down/i.test(e.name||'')) r.ris.push({ts:s.ts,nome:e.name,t:ris.join(' · ')});
@@ -2459,7 +2482,8 @@ function renderStats(){
     const pc=prima&&p.vol>0?Math.round(Math.abs(r.vol-p.vol)/p.vol*100):0, perc=pc?' ('+(r.vol>p.vol?'+':'-')+migliaia(pc)+'%)':'';
     h+=`<div style="font-size:12px;color:#9a9a9a;margin-bottom:8px" id="stContro">${esc(contro)}</div>`+
       num('vol',' st-vol',migliaia(r.vol)+' <span style="font-size:15px">kg</span>',prima?(diff('vol')==='='?'=':diff('vol')+' kg'+perc):'',
-        r.w.vol?`<div class="st-var" id="stDiviso" style="color:#c8c8c8">Allenamento ${migliaia(r.vol-r.w.vol)} kg · Warm-up ${migliaia(r.w.vol)} kg</div>`:'')+dettaglioVolume(r)+
+        (r.w.vol?`<div class="st-var" id="stDiviso" style="color:#c8c8c8">Allenamento ${migliaia(r.vol-r.w.vol)} kg · Warm-up ${migliaia(r.w.vol)} kg</div>`:'')+
+        (r.veri!==r.vol?`<div class="st-var" id="stVeri" style="color:#c8c8c8">Sollevati davvero ${r.stima?'circa ':''}${migliaia(r.veri)} kg</div>`:''))+dettaglioVolume(r)+
       '<div class="stat-row">'+['sess','ex','serie','reps','attivi','riposi'].map(k=>num(k,'',migliaia(r[k]),diff(k))).join('')+'</div>';
   }
   h+=graficoStats(da,a,schede);
@@ -2470,14 +2494,14 @@ function renderStats(){
 // Da quali esercizi arrivano i kg: due gruppi, e dentro dal piu' pesante. La
 // somma delle righe e' il totale in alto. Lo stesso nome in due giorni e' una riga.
 function dettaglioVolume(r){
-  const v=Object.entries(r.per); if(!v.length) return '';
+  const v=Object.values(r.per); if(!v.length) return '';
   const gruppo=(t,warm)=>{
-    const l=v.filter(([,e])=>e.warm===warm).sort((a,b)=>b[1].vol-a[1].vol); if(!l.length) return '';
-    return `<div class="st-gr"><div>${t}</div><div>${migliaia(l.reduce((s,[,e])=>s+e.vol,0))} kg</div></div>`+l.map(([n,e])=>
-      `<div class="st-es" data-e><div>${esc(warm?n.replace(/^warm-up\s*—\s*/i,''):n)}<br><span>${quante(e.serie,'serie','serie')}${e.reps?', '+migliaia(e.reps)+' reps':''}${e.sec?', '+durata(e.sec):''}</span></div><b>${e.vol?migliaia(e.vol)+' kg':'senza kg'}</b></div>`).join('');
+    const l=v.filter(e=>e.warm===warm).sort((a,b)=>b.vol-a.vol); if(!l.length) return '';
+    return `<div class="st-gr"><div>${t}</div><div>${migliaia(l.reduce((s,e)=>s+e.vol,0))} kg</div></div>`+l.map(e=>
+      `<div class="st-es" data-e><div>${esc(e.nome)}<br><span>${quante(e.serie,'serie','serie')}${e.reps?', '+migliaia(e.reps)+' reps':''}${e.sec?', '+durata(e.sec):''}${e.veri!==e.vol?'<br>davvero '+migliaia(e.veri)+' kg, '+e.come:''}${e.stima?'<br>stima: più pesi in un campo solo':''}</span></div><b>${e.vol?migliaia(e.vol)+' kg':'senza kg'}</b></div>`).join('');
   };
   return `<button class="btn btn-ghost btn-sm btn-full" id="stDettBtn" style="margin-bottom:8px" aria-expanded="${ST_DETT}" onclick="ST_DETT=!ST_DETT;renderStats()">${ST_DETT?'▲ Chiudi':'▼ Da quali esercizi'}</button>`+
-    (ST_DETT?`<div class="card" id="stDett" style="margin-bottom:8px">${gruppo('Allenamento',false)}${gruppo('Warm-up',true)}</div>`:'');
+    (ST_DETT?`<div class="card" id="stDett" style="margin-bottom:8px">${gruppo('Allenamento',false)}${gruppo('Warm-up',true)}${r.veri!==r.vol?'<div style="font-size:11px;color:#9a9a9a;line-height:1.5;margin-top:12px">Il volume conta un manubrio e un lato solo, come Progressi: serve a vedere se cresci. "Davvero" conta tutti e due.</div>':''}</div>`:'');
 }
 // Quello che nei riquadri non si legge: quanto e' warm-up, i secondi, che
 // attivita', i risultati dei WOD, i giorni lasciati vuoti.
@@ -2549,7 +2573,7 @@ function graficoStats(da,a,schede){
     // Gli altri giorni in grigio: piu' scuri e basta sembravano warm-up.
     if(w){g+=barra(0,w,spento?'#3d3d3d':'#6b7d14');conW=conW||!spento;}
     if(v>w) g+=barra(w,v,spento?'#5c5c5c':'#d4ff00');
-    if(v>0&&!mese&&(!anno||alto<1e4)) g+=`<text x="${q(cx)}" y="${q(Y(v)-5)}" text-anchor="middle" fill="#e6e6e6">${migliaia(v)}</text>`;
+    if(v>0&&!mese&&(!anno||alto<1e3)) g+=`<text x="${q(cx)}" y="${q(Y(v)-5)}" text-anchor="middle" fill="#e6e6e6">${migliaia(v)}</text>`;
     // Nel mese ogni barra ha il suo giorno: due vicini non ci stanno in riga, e
     // il secondo va sotto. Gli altri numeri, ogni 5, solo dove c'e' posto.
     const c=j=>!!b[j]&&val(b[j])>0;

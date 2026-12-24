@@ -43,7 +43,9 @@ nell'app e arriva da sola sul telefono con l'aggiornamento.
   che dice quanto pesa. AMRAP, EMOM e tempi fuori da ripetizioni e kg, plank in
   secondi. Il CrossFit fatto fuori casa e' un'attivita' della Home, senza serie.
   Ottobre 2026 contato a mano: 6 allenamenti, 43 esercizi, 88 serie, 1.048
-  ripetizioni, 10.892 kg, di cui 2.560 di warm-up
+  ripetizioni, 10.892 kg, di cui 2.560 di warm-up. Sollevati davvero 19.896 kg:
+  due manubri e i due lati contano entrambi, rotazioni comprese. Il volume resta
+  quello di Progressi
 - **Superset**: restano un esercizio solo. Plank e Crunch sono due
 - **Conferme disegnate dall'app**, non `confirm()`: nei browser interni la
   finestra puo' non comparire
