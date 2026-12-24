@@ -133,10 +133,18 @@ li'.
 Le sessioni eliminate viaggiano come elenco di id (`deleted`) dentro
 l'export: `bake.js` le toglie anche dal file, cosi' non tornano.
 
+## Il bilanciere sulla Home
+
+Il mesociclo e' un bilanciere che si carica: ogni settimana entra una coppia di
+dischi uguali, uno per lato, dal centro verso fuori. Due settimane per blocco,
+con i colori dei bumper da gara: verde BLK1, blu BLK2, giallo BLK3, rosso BLK4.
+Con lo scarico si chiudono i fermi. I dischi seguono la settimana; il blocco
+scelto a mano e' nell'etichetta accanto al titolo.
+
 ## La settimana sulla Home
 
 Sette caselle, da lunedi' a domenica. Ogni casella segue il **giorno in
-cui ti sei allenato** e scrive quale scheda hai fatto (`BB Mar`): se fai
+cui ti sei allenato**, mostra un disco nel colore del blocco e scrive quale scheda hai fatto (`BB Mar`): se fai
 la scheda del martedi' di mercoledi', si accende il mercoledi'. Con le
 frecce `‹ ›` torni alle settimane precedenti.
 
@@ -228,6 +236,15 @@ compilati tengono serie e BLK con cui li hai fatti. Dall'esercizio, con
 
 Le eccezioni si salvano sul dispositivo e viaggiano con `bake.js`, come lo
 storico.
+
+## Chiaro, scuro o automatico
+
+In Setup, **Aspetto**. Automatico segue il telefono. La scelta resta su quel
+dispositivo e non entra nel backup.
+
+I colori stanno in cima al CSS di `index.html`, una lista per lo scuro e una per
+il chiaro: nel resto del file si usano solo quei nomi. I caratteri, Outfit e
+Barlow Condensed (licenza SIL Open Font License 1.1), sono dentro il file.
 
 ## Altezza e peso
 

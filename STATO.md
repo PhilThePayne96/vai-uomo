@@ -54,7 +54,16 @@ nell'app e arriva da sola sul telefono con l'aggiornamento.
 - **Senza rete**: `sw.js` prova prima la rete, dopo 3 secondi usa la copia
 - **Niente** login, database, CDN o font remoti
 
+- **Grafica nuova** (dal 24 dicembre 2026), stile "Bumper": marroni caldi, oro,
+  colori dei bumper per i blocchi. Fatte le fondamenta (colori, caratteri, tema
+  chiaro e scuro, barra in basso) e la Home. Da rifare una alla volta: Log,
+  Schede, Statistiche, Progressi, Setup. Nel Log: tasti + e - (si scrive ancora a
+  mano), RIR a sei tasti, una serie aperta alla volta
+- **File unico anche per la grafica**: con lo stile a parte, senza rete buona si
+  potrebbe vedere la pagina nuova con lo stile vecchio
+
 ## Da decidere
+
 
 - **Spinte a 25 kg al BLK4** (piana 3×10, inclinata 3×8): a fine BLK3 provare
   una serie a 25 kg e decidere li'. Il promemoria e' nella nota dei quattro
@@ -69,6 +78,10 @@ Le altre proposte del 24 dicembre 2026 sono applicate: numeri in
 
 ## Da provare su un iPhone vero
 
+- **Icona nuova** (disco "VAI UOMO" su petrolio): va aggiunta di nuovo alla Home.
+  Prima Copia dalla vecchia, poi si aggiunge la nuova da Safari, Importa, si
+  controlla che le sessioni ci siano, e solo dopo si toglie la vecchia
+- Tema chiaro: la fascia dell'orologio in alto resta nera, vedere se stona
 - Tastiera: gli apici nelle durate, e nessuno zoom toccando un campo
 - Swipe fra le pagine, fra le settimane sulle caselle della Home e fra i periodi
   sulla riga delle date di Statistiche
