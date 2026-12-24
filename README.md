@@ -113,9 +113,13 @@ apre nello storico), e i pulsanti per **segnare il giorno**:
   facoltativa (40 min, 5 km)
 
 Si segnano anche i giorni che devono ancora venire: il mercoledi' puoi
-gia' mettere il sabato come riposo. Con `‹ ›`, o con uno **swipe** a destra e
-a sinistra, si va indietro e avanti di quante settimane vuoi. Lo stesso swipe
-nella pagina Schede passa da una scheda all'altra.
+gia' mettere il sabato come riposo. Con `‹ ›`, o con uno **swipe** sulle
+caselle, si va indietro e avanti di quante settimane vuoi.
+
+In tutto il resto dell'app lo swipe cambia pagina, nell'ordine della barra in
+basso: Home, Schede, Log, Progressi, Setup. La seduta che stai scrivendo resta
+dov'era; se c'e' qualcosa di non salvato in Home o in Setup l'app avvisa.
+
 In Home la casella di un giorno segnato in anticipo ha il bordo
 tratteggiato. Lo streak conta i giorni attivi di fila,
 sessioni e attivita'; un riposo segnato non lo aumenta e non lo spezza, un

@@ -59,7 +59,7 @@ Le altre proposte del 24 dicembre 2026 sono applicate: numeri in
 ## Da provare su un iPhone vero
 
 - Tastiera: gli apici nelle durate, e nessuno zoom toccando un campo
-- Swipe fra le settimane sulla Home e fra le schede
+- Swipe fra le pagine, e fra le settimane sulle caselle della Home
 - La sessione in corso si ritrova dopo aver chiuso l'app
 - Campo data in Setup e nel Riepilogo
 - Uso senza rete dall'icona
