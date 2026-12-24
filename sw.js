@@ -1,8 +1,8 @@
 // Prima la rete, cosi' un aggiornamento si vede alla prima apertura; se la
 // rete manca o ci mette piu' di 3 secondi, la copia salvata sul telefono.
 // Il nome cambia solo se cambia questo file: la pagina si aggiorna da sola.
-const CACHE = 'vai-uomo-v1';
-const FILE = ['./', 'manifest.webmanifest', 'icona-180.png', 'icona-192.png', 'icona-512.png'];
+const CACHE = 'vai-uomo-v2';
+const FILE = ['./', 'manifest.webmanifest', 'icona-v2-180.png', 'icona-v2-192.png', 'icona-v2-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE)

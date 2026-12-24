@@ -13,8 +13,8 @@
 <meta name="apple-mobile-web-app-title" content="Vai uomo">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icona-180.png">
-<link rel="icon" href="icona-192.png">
+<link rel="apple-touch-icon" href="icona-v2-180.png">
+<link rel="icon" href="icona-v2-192.png">
 
 <!-- Nessuna risorsa esterna: caratteri, icone e grafici stanno qui dentro.
      Il file deve aprirsi identico in palestra, senza rete. -->
@@ -945,7 +945,7 @@ const EX_SCHEDE = (()=>{
 // mod: quando hai cambiato blocco, target, inizio, eccezioni. Fra telefono,
 // backup e PC vince il cambio piu' recente.
 let S={block:1,week:1,target:4,inizio:'',sessions:[],exBLK:{},deleted:[],days:{},mod:{},corpo:{}};
-const VERSIONE='2026-12-24.15';   // la aggiorna  node controlla.js --versione
+const VERSIONE='2026-12-24.16';   // la aggiorna  node controlla.js --versione
 const IMPOSTAZIONI=['block','target','inizio','exBLK'];
 const LIM={block:[1,4],target:[1,8]};
 function valida(k,v){return LIM[k]?Number.isInteger(v)&&v>=LIM[k][0]&&v<=LIM[k][1]:k==='inizio'?dataValida(v):!!v&&typeof v==='object'&&!Array.isArray(v);}
