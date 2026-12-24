@@ -230,6 +230,12 @@ label{font-size:12px;color:var(--muted);margin-bottom:4px;display:block;font-wei
 .st-riga{font-size:13px;line-height:1.5;padding:7px 0;border-bottom:1px solid var(--border)}
 .st-riga:last-child{border-bottom:none}
 .st-riga span{color:#9a9a9a}
+.st-es{display:flex;justify-content:space-between;gap:12px;font-size:12px;line-height:1.4;padding:6px 0;border-bottom:1px solid var(--border)}
+.st-es:last-child{border-bottom:none}
+.st-es span{color:#9a9a9a}
+.st-es b{white-space:nowrap}
+.st-gr{display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-top:12px;padding-bottom:4px;color:var(--accent)}
+.st-gr:first-child{margin-top:0}
 .st-letto{display:flex;align-items:center;gap:8px;min-height:72px;margin-top:8px;padding:8px 10px;background:var(--bg3);border-radius:8px;font-size:12px;line-height:1.45;color:#b0b0b0}
 @media(max-width:350px){.st-letto{min-height:90px}}
 .st-letto>div{flex:1;min-width:0}
@@ -867,7 +873,7 @@ const EX_SCHEDE = (()=>{
 // mod: quando hai cambiato blocco, target, inizio, eccezioni. Fra telefono,
 // backup e PC vince il cambio piu' recente.
 let S={block:1,week:1,target:4,inizio:'',sessions:[],exBLK:{},deleted:[],days:{},mod:{},corpo:{}};
-const VERSIONE='2026-12-24.9';   // la aggiorna  node controlla.js --versione
+const VERSIONE='2026-12-24.10';   // la aggiorna  node controlla.js --versione
 const IMPOSTAZIONI=['block','target','inizio','exBLK'];
 const LIM={block:[1,4],target:[1,8]};
 function valida(k,v){return LIM[k]?Number.isInteger(v)&&v>=LIM[k][0]&&v<=LIM[k][1]:k==='inizio'?dataValida(v):!!v&&typeof v==='object'&&!Array.isArray(v);}
@@ -2318,7 +2324,7 @@ const ST_VOCI={vol:'Volume',sess:'Allenamenti',ex:'Esercizi',serie:'Serie',reps:
 // torna a ottobre, non al mese di oggi. Con le frecce o una barra si riparte.
 let ST_TIPO='settimana', ST_GIORNO=null, ST_VOCE='vol', ST_MEMO=null;
 // Le barre a schermo, e quella sotto il dito: cambiando numero resta scelta.
-let ST_BARRE=[], ST_SEL=null;
+let ST_BARRE=[], ST_SEL=null, ST_DETT=false;
 
 const ST_RISULTATO=/amrap|emom|tabata|for time|chipper|\bwod\b|20\/10|mobility|^(?:warm-up|cool-down) \d/i;
 function eWarmup(e){return /^warm-up/i.test(e.name||'')||/(?:^|_)wup(?:_|$)/.test(e.id);}
@@ -2341,7 +2347,7 @@ function leggiSerie(e,x,sch){
 // anticipo non conta finche' non arriva.
 function contaPeriodo(da,a,schede){
   const zero=()=>({ex:0,serie:0,reps:0,sec:0,vol:0});
-  const r=Object.assign(zero(),{sess:0,vuote:0,attivi:0,riposi:0,fuori:0,cose:{},ris:[],w:zero()});
+  const r=Object.assign(zero(),{sess:0,vuote:0,attivi:0,riposi:0,fuori:0,cose:{},ris:[],per:{},w:zero()});
   const giorni=new Set();
   S.sessions.forEach(s=>{
     if(s.ts<da.getTime()||s.ts>=a.getTime()) return;
@@ -2354,6 +2360,8 @@ function contaPeriodo(da,a,schede){
       lette.forEach(l=>{n.reps+=l.reps;n.sec+=l.sec;});
       Object.keys(n).forEach(k=>{r[k]+=n[k];if(w)r.w[k]+=n[k];});
       scritte+=ser.length;
+      const nome=e.name||e.id, es=r.per[nome]=r.per[nome]||Object.assign(zero(),{warm:w});
+      Object.keys(n).forEach(k=>{es[k]+=n[k];});
       const ris=lette.map(l=>l.ris).filter(Boolean);
       if(ris.length&&!w&&!/^cool-down/i.test(e.name||'')) r.ris.push({ts:s.ts,nome:e.name,t:ris.join(' · ')});
     });
@@ -2440,7 +2448,7 @@ function renderStats(){
   const nomeP=nomePeriodo(parziale?'settimana':ST_TIPO,pda,pa);
   const contro=!prima?'Niente segnato nel periodo prima ('+nomeP+')':parziale?'In corso: confronto con gli stessi giorni, '+nomeP:'Confronto con '+nomeP;
   const diff=(k,f)=>{const d=Math.round(r[k])-Math.round(p[k]);return !prima?'':d?(d>0?'+':'-')+(f||migliaia)(Math.abs(d)):'=';};
-  const num=(k,cls,testo,sotto)=>`<button class="stat-card st-num${cls}${ST_VOCE===k?' on':''}" data-k="${k}" aria-pressed="${ST_VOCE===k}" onclick="scegliVoce('${k}')"><div class="stat-num">${testo}</div><div class="stat-lbl">${ST_VOCI[k]}</div><div class="st-var">${sotto}</div></button>`;
+  const num=(k,cls,testo,sotto,poi)=>`<button class="stat-card st-num${cls}${ST_VOCE===k?' on':''}" data-k="${k}" aria-pressed="${ST_VOCE===k}" onclick="scegliVoce('${k}')"><div class="stat-num">${testo}</div><div class="stat-lbl">${ST_VOCI[k]}</div>${poi||''}<div class="st-var" data-v>${sotto}</div></button>`;
   let h='';
   if(vuoto(r)){
     const u=S.sessions.filter(s=>s.ts<da.getTime()).pop();
@@ -2450,13 +2458,26 @@ function renderStats(){
   } else {
     const pc=prima&&p.vol>0?Math.round(Math.abs(r.vol-p.vol)/p.vol*100):0, perc=pc?' ('+(r.vol>p.vol?'+':'-')+migliaia(pc)+'%)':'';
     h+=`<div style="font-size:12px;color:#9a9a9a;margin-bottom:8px" id="stContro">${esc(contro)}</div>`+
-      num('vol',' st-vol',migliaia(r.vol)+' <span style="font-size:15px">kg</span>',prima?(diff('vol')==='='?'=':diff('vol')+' kg'+perc):'')+
+      num('vol',' st-vol',migliaia(r.vol)+' <span style="font-size:15px">kg</span>',prima?(diff('vol')==='='?'=':diff('vol')+' kg'+perc):'',
+        r.w.vol?`<div class="st-var" id="stDiviso" style="color:#c8c8c8">Allenamento ${migliaia(r.vol-r.w.vol)} kg · Warm-up ${migliaia(r.w.vol)} kg</div>`:'')+dettaglioVolume(r)+
       '<div class="stat-row">'+['sess','ex','serie','reps','attivi','riposi'].map(k=>num(k,'',migliaia(r[k]),diff(k))).join('')+'</div>';
   }
   h+=graficoStats(da,a,schede);
   if(!vuoto(r)) h+=righeStats(r,p,da,a,prima,diff);
   document.getElementById('stCorpo').innerHTML=h;
   if(ST_SEL!=null) leggiBarra(ST_SEL);
+}
+// Da quali esercizi arrivano i kg: due gruppi, e dentro dal piu' pesante. La
+// somma delle righe e' il totale in alto. Lo stesso nome in due giorni e' una riga.
+function dettaglioVolume(r){
+  const v=Object.entries(r.per); if(!v.length) return '';
+  const gruppo=(t,warm)=>{
+    const l=v.filter(([,e])=>e.warm===warm).sort((a,b)=>b[1].vol-a[1].vol); if(!l.length) return '';
+    return `<div class="st-gr"><div>${t}</div><div>${migliaia(l.reduce((s,[,e])=>s+e.vol,0))} kg</div></div>`+l.map(([n,e])=>
+      `<div class="st-es" data-e><div>${esc(warm?n.replace(/^warm-up\s*—\s*/i,''):n)}<br><span>${quante(e.serie,'serie','serie')}${e.reps?', '+migliaia(e.reps)+' reps':''}${e.sec?', '+durata(e.sec):''}</span></div><b>${e.vol?migliaia(e.vol)+' kg':'senza kg'}</b></div>`).join('');
+  };
+  return `<button class="btn btn-ghost btn-sm btn-full" id="stDettBtn" style="margin-bottom:8px" aria-expanded="${ST_DETT}" onclick="ST_DETT=!ST_DETT;renderStats()">${ST_DETT?'▲ Chiudi':'▼ Da quali esercizi'}</button>`+
+    (ST_DETT?`<div class="card" id="stDett" style="margin-bottom:8px">${gruppo('Allenamento',false)}${gruppo('Warm-up',true)}</div>`:'');
 }
 // Quello che nei riquadri non si legge: quanto e' warm-up, i secondi, che
 // attivita', i risultati dei WOD, i giorni lasciati vuoti.
@@ -2538,7 +2559,7 @@ function graficoStats(da,a,schede){
   });
   const letto=b.filter(x=>val(x)>0).map(x=>nomePeriodo(anno?'mese':'giorno',x.da,x.a)+': '+migliaia(val(x))).join('; ');
   const leg=(c,t)=>`<span style="margin-right:14px"><i class="st-leg" style="background:${c}"></i>${t}</span>`;
-  return `<div class="card" id="stGrafico">${titolo}${conW?`<div style="font-size:11px;color:#9a9a9a;margin-top:3px">${leg('#6b7d14','Warm-up')+leg('#d4ff00','Resto')}</div>`:''}
+  return `<div class="card" id="stGrafico">${titolo}${conW?`<div style="font-size:11px;color:#9a9a9a;margin-top:3px">${leg('#6b7d14','Warm-up')+leg('#d4ff00','Allenamento')}</div>`:''}
     <div class="st-letto" id="stLetto" aria-live="polite"><div>Passa il dito sulle barre per leggere i dati di ogni ${anno?'mese':'giorno'}</div></div>
     <div class="chart-wrap" style="margin-bottom:0"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(nome+'. '+letto)}" font-size="10.5" fill="#9a9a9a">${g}</svg></div></div>`;
 }

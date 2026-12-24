@@ -93,6 +93,8 @@ dito sulle barre si leggono i dati di quel giorno o mese, e con **Apri** ci si v
 - **Il volume e' quello di Progressi**, kg x reps
 - **Il warm-up e' dentro i totali.** Una riga dice quanto pesa ("Di cui
   warm-up"), e nel grafico e' la parte scura della barra
+- **Da quali esercizi** apre i kg esercizio per esercizio, allenamento e warm-up
+  separati: la somma delle righe e' il totale
 - **Plank e Hollow Hold** contano come serie, e i secondi stanno in "Tenuta":
   mai sommati alle ripetizioni. Un `45` senza apici vale 45 secondi
 - **AMRAP, EMOM, Tabata e for time**: contano allenamento, esercizio e serie. Il
