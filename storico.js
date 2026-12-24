@@ -18,6 +18,42 @@ function leggi(html) {
   return { dati: JSON.parse(html.slice(dal, al)) || {}, dal, al };
 }
 
+// Le attivita' di un giorno: la prima sta sul giorno, le altre in "altre".
+const attivita = d => d && typeof d === 'object' ? [d].concat(Array.isArray(d.altre) ? d.altre.filter(x => x && typeof x === 'object') : []) : [];
+// Due copie dello stesso giorno: vince la piu' recente, a parita' "nuovo" (il
+// telefono). Le note e i nomi liberi che online non ci sono restano quelli di
+// "vecchio". Come conNote in index.html.
+function fondiGiorno(vecchio, nuovo, tenuta) {
+  if (!vecchio || !nuovo) return nuovo || vecchio;
+  if ((vecchio.mod || 0) > (nuovo.mod || 0)) return vecchio;
+  const g = JSON.parse(JSON.stringify(nuovo));
+  if (vecchio.tipo !== g.tipo) return g;
+  const l = attivita(g);
+  abbina(l, attivita(vecchio)).forEach((x, i) => {
+    const a = l[i];
+    if (!x || 'nota' in a) return;
+    // "Altro" senza il campo nota e' la copia pubblica di un'attivita' col nome suo (Tennis).
+    if (a.cosa === 'Altro') a.cosa = x.cosa;
+    if (x.nota) { a.nota = x.nota; if (tenuta) tenuta(x.nota); }
+  });
+  return g;
+}
+
+// A ogni attivita' nuova la sua di prima: prima gli stessi numeri, poi lo stesso
+// posto se non ne manca nessuna, poi il nome. Cosi' tolta una corsa la sua nota non
+// passa all'altra, e correggendone una le note non si scambiano. Uguale in index.html.
+function abbina(l, v) {
+  const libera = x => !!x.cosa && !ATTIVITA.includes(x.cosa), esito = l.map(() => null), usate = new Set();
+  const nome = (a, x) => x.cosa === a.cosa, pub = (a, x) => nome(a, x) || (a.cosa === 'Altro' && !('nota' in a) && libera(x)), num = (a, x) => x.km === a.km && x.min === a.min, ha = a => a.km || a.min;
+  [(a, x, i, j) => i === j && pub(a, x) && num(a, x), (a, x) => ha(a) && nome(a, x) && num(a, x), (a, x) => ha(a) && pub(a, x) && num(a, x),
+    (a, x, i, j) => i === j && l.length >= v.length && pub(a, x), nome, pub].forEach(f => l.forEach((a, i) => {
+    if (esito[i]) return;
+    const j = v.findIndex((x, j) => !usate.has(j) && f(a, x, i, j));
+    if (j >= 0) { usate.add(j); esito[i] = v[j]; }
+  }));
+  return esito;
+}
+
 // Ogni testo scritto a mano, con il modo per toglierlo.
 function testi(seed) {
   const t = [];
@@ -27,8 +63,10 @@ function testi(seed) {
     (s.exercises || []).forEach(e => nota(e, 'note', data(s.ts) + ' ' + e.name));
   });
   Object.entries(seed.days || {}).forEach(([k, d]) => {
-    nota(d, 'nota', k);
-    if (d && d.cosa && !ATTIVITA.includes(d.cosa)) t.push({ testo: d.cosa, dove: k + ' attivita', togli: () => { d.cosa = 'Altro'; } });
+    attivita(d).forEach(a => {
+      nota(a, 'nota', k);
+      if (a.cosa && !ATTIVITA.includes(a.cosa)) t.push({ testo: a.cosa, dove: k + ' attivita', togli: () => { a.cosa = 'Altro'; } });
+    });
   });
   return t.filter(x => !PUBBLICHE.includes(x.testo));
 }
@@ -58,7 +96,14 @@ function problemi(seed) {
       });
     });
   });
-  Object.entries(seed.days || {}).forEach(([k, d]) => campi(d, ['tipo', 'cosa', 'nota', 'mod'], k));
+  Object.entries(seed.days || {}).forEach(([k, d]) => {
+    campi(d, ['tipo', 'cosa', 'nota', 'mod', 'km', 'min', 'altre'], k);
+    if (d && d.altre != null && !(Array.isArray(d.altre) && d.altre.every(x => x && typeof x === 'object' && !Array.isArray(x)))) p.push(k + ', altre non e\' un elenco di attivita\'');
+    attivita(d).forEach((a, i) => {
+      if (i) campi(a, ['cosa', 'nota', 'km', 'min'], k + ' attivita ' + (i + 1));
+      ['km', 'min'].forEach(c => { if (a[c] != null && typeof a[c] !== 'number') p.push(k + ', ' + c + ' non e\' un numero: ' + a[c]); });
+    });
+  });
   return p;
 }
 
@@ -78,4 +123,4 @@ function nuovaVersione(html) {
   const [v, n] = versione(html).split('.');
   return html.replace(/const VERSIONE='[^']*'/, "const VERSIONE='" + g + '.' + (v === g ? Number(n) + 1 : 1) + "'");
 }
-module.exports = { ATTIVITA, versione, nuovaVersione, leggi, testi, problemi, pubblico, incidi };
+module.exports = { fondiGiorno, versione, nuovaVersione, leggi, testi, problemi, pubblico, incidi };

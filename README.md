@@ -50,8 +50,9 @@ Il repo e' pubblico. Fuori resta la cartella `../privato`, solo sul PC: lo
 storico completo delle note, altezza e peso, e gli originali dei documenti.
 
 `bake.js` scrive lo storico intero in `../privato` e in `index.html` solo la
-versione pubblica: date, esercizi, pesi, ripetizioni, e le sole note elencate
-in `note-pubbliche.json`. Una nota nuova quindi resta fuori da sola.
+versione pubblica: date, esercizi, pesi, ripetizioni, km e minuti delle attivita',
+e le sole note elencate in `note-pubbliche.json`. Il nome di un'attivita' scritto a
+mano online diventa `Altro`. Una nota nuova quindi resta fuori da sola.
 `controlla.js` ferma il commit se trova una nota non elencata, testo dove ci
 vogliono numeri, altezza e peso, un backup lasciato fra i file, o una delle
 parole in `../privato/parole-vietate.txt`. Si ferma anche se `index.html` e'
@@ -116,6 +117,10 @@ dito sulle barre si leggono i dati di quel giorno o mese, e con **Apri** ci si v
   risultato ("7 round + 6 swing", "12:30") si legge com'e' scritto e resta fuori
   da ripetizioni e kg. Progressi invece ne fa un numero, quindi su questi le due
   pagine non coincidono. Lo stesso vale per un plank fatto con un peso
+- **Fuori scheda** ha una riga per attivita', con quante volte, km e tempo in
+  tutto. Se qualche volta non li avevi scritti lo dice: `15,2 km · 28 min (1 su 2)`.
+  Quelli scritti nella nota non si contano. Due attivita' nello stesso giorno
+  sono un giorno attivo solo
 - **CrossFit fatto altrove**: si segna sulla Home come attivita', e conta come
   giorno attivo e fuori scheda
 - **Il confronto** e' col periodo prima. Se quello che guardi e' ancora in corso,
@@ -163,8 +168,14 @@ apre nello storico), e i pulsanti per **segnare il giorno**:
 
 - Riposo, se non ti sei allenato
 - Un'attivita' fuori scheda: camminata, corsa, calcio, bici, nuoto, o
-  `Altro` con il nome che vuoi (padel, escursione...), piu' una nota
-  facoltativa (40 min, 5 km)
+  `Altro` con il nome che vuoi (padel, escursione...), con km, minuti e nota,
+  tutti facoltativi
+
+In un giorno ci stanno piu' attivita', anche due uguali, e anche insieme a un
+allenamento: la casella scrive `2 att.`. Toccandone una nell'elenco si corregge o
+si toglie, i tasti sotto ne aggiungono un'altra. I minuti si scrivono interi
+(`90` si legge `1 h 30 min`). Il riposo si segna solo in un giorno vuoto: se poi
+aggiungi un'attivita', la sostituisce.
 
 Si segnano anche i giorni che devono ancora venire: il mercoledi' puoi
 gia' mettere il sabato come riposo. Con le frecce, o con uno **swipe** sulle
@@ -299,8 +310,11 @@ scrive solo in `../privato`. "Cancella tutti i log" non li tocca.
 ## Chi vince fra telefono, backup e PC
 
 Sessioni, giorni, pesi, blocco, target, inizio ed eccezioni ricordano quando li hai
-cambiati: vince la modifica piu' recente, a parita' il telefono. Per
-correggere una sessione dal PC la si cambia in
+cambiati: vince la modifica piu' recente, a parita' il telefono. Di
+un giorno segnato vince la versione intera: due elenchi di attivita' dello stesso
+giorno non si sommano.
+
+Per correggere una sessione dal PC la si cambia in
 `../privato/storico-completo.json`, le si mette `mod` con l'ora di adesso
 (`Date.now()`), e si lancia `node bake.js` su quello stesso file.
 

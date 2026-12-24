@@ -15,7 +15,7 @@
  */
 'use strict';
 const fs = require('fs'), path = require('path');
-const { ATTIVITA, leggi, problemi, pubblico, incidi, nuovaVersione } = require('./storico.js');
+const { fondiGiorno, leggi, problemi, pubblico, incidi, nuovaVersione } = require('./storico.js');
 
 const HTML = path.join(__dirname, 'index.html');
 const PRIVATO = process.env.VAI_UOMO_PRIVATO || path.join(__dirname, '..', 'privato');
@@ -102,16 +102,10 @@ if (alt.altezza || Object.keys(pesi).length) {
   if (alt.mod) nuovo.corpo.mod = alt.mod;
 }
 
-// I giorni segnati si fondono per data: vince il telefono. Un segno tolto
-// arriva come {tipo:""} e resta tolto.
+// I giorni segnati si fondono per data: vince la modifica piu' recente, a
+// parita' il telefono. Un segno tolto arriva come {tipo:""} e resta tolto.
 const oggetto = d => (d && typeof d === 'object' && !Array.isArray(d)) ? d : {};
-Object.entries(oggetto(entrante.days)).forEach(([k, d]) => {
-  const v = oggetto(seed.days)[k];
-  // "Altro" senza nota e' la copia pubblica di un'attivita' col nome suo
-  // (Tennis): quella vera sta solo qui. E vince la modifica piu' recente.
-  if (v && d && ((v.mod || 0) > (d.mod || 0) || (d.cosa === 'Altro' && !('nota' in d) && v.tipo === d.tipo && v.cosa && !ATTIVITA.includes(v.cosa)))) { entrante.days[k] = v; return; }
-  if (v && d && v.tipo === d.tipo && v.cosa === d.cosa) tieni(v, d, 'nota', k);
-});
+Object.entries(oggetto(entrante.days)).forEach(([k, d]) => { entrante.days[k] = fondiGiorno(oggetto(seed.days)[k], d, n => tenute.push(k + ': ' + n)); });
 const days = Object.assign({}, oggetto(seed.days), oggetto(entrante.days));
 if (Object.keys(days).length) nuovo.days = days;
 

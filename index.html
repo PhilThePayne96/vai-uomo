@@ -1080,7 +1080,7 @@ const EX_SCHEDE = (()=>{
 // mod: quando hai cambiato blocco, target, inizio, eccezioni. Fra telefono,
 // backup e PC vince il cambio piu' recente.
 let S={block:1,week:1,target:4,inizio:'',sessions:[],exBLK:{},deleted:[],days:{},mod:{},corpo:{}};
-const VERSIONE='2026-12-24.25';   // la aggiorna  node controlla.js --versione
+const VERSIONE='2026-12-24.26';   // la aggiorna  node controlla.js --versione
 const IMPOSTAZIONI=['block','target','inizio','exBLK'];
 const LIM={block:[1,4],target:[1,8]};
 function valida(k,v){return LIM[k]?Number.isInteger(v)&&v>=LIM[k][0]&&v<=LIM[k][1]:k==='inizio'?dataValida(v):!!v&&typeof v==='object'&&!Array.isArray(v);}
@@ -1225,10 +1225,54 @@ function load(){
   if(S.sessions.length!==LOCAL_N||sistemate)save(false);
 }
 function segnaGiorno(k,g){if(!S.days)S.days={};S.days[k]=Object.assign(g,{mod:Date.now()});}
-// Per ogni giorno vince la modifica piu' recente, a parita' il telefono.
+// Un giorno puo' avere piu' attivita'. La prima sta sul giorno (cosa, nota, km,
+// min), come prima che ce ne fosse piu' d'una, le altre in "altre": i giorni gia'
+// segnati e i backup vecchi si leggono senza convertirli.
+function attivitaDi(g){
+  if(!g||g.tipo!=='attivita') return [];
+  const num=v=>typeof v==='number'&&isFinite(v)&&v>0;
+  return [g].concat(Array.isArray(g.altre)?g.altre.filter(x=>x&&typeof x==='object'):[]).map(x=>{
+    const a={cosa:x.cosa?String(x.cosa):''};
+    if('nota' in x) a.nota=x.nota==null?'':String(x.nota);
+    if(num(x.km)) a.km=x.km;
+    if(num(x.min)) a.min=x.min;
+    return a;
+  });
+}
+function giornoCon(lista){
+  if(!lista.length) return {tipo:''};
+  const g=Object.assign({tipo:'attivita'},lista[0]);
+  if(lista.length>1) g.altre=lista.slice(1);
+  return g;
+}
+// Le note e i nomi liberi non stanno online: quando vince una copia che non li
+// ha, restano quelli di prima. "Altro" senza il campo nota e' la copia pubblica di
+// un'attivita' col nome suo (Tennis). Come fondiGiorno in storico.js.
+function conNote(g,prima){
+  const v=attivitaDi(prima), l=attivitaDi(g);
+  if(!v.length||!l.length) return Object.assign({},g);
+  abbina(l,v).forEach((x,i)=>{const a=l[i];if(!x||'nota' in a)return;if(a.cosa==='Altro')a.cosa=x.cosa;if(x.nota)a.nota=x.nota;});
+  const r=giornoCon(l); if(g.mod!=null) r.mod=g.mod;
+  return r;
+}
+// A ogni attivita' nuova la sua di prima: prima gli stessi numeri, poi lo stesso
+// posto se non ne manca nessuna, poi il nome. Cosi' tolta una corsa la sua nota non
+// passa all'altra, e correggendone una le note non si scambiano. Uguale in storico.js.
+function abbina(l,v){
+  const libera=x=>!!x.cosa&&!ATTIVITA.concat('Stretching','CrossFit').includes(x.cosa), esito=l.map(()=>null), usate=new Set();
+  const nome=(a,x)=>x.cosa===a.cosa, pub=(a,x)=>nome(a,x)||(a.cosa==='Altro'&&!('nota' in a)&&libera(x)), num=(a,x)=>x.km===a.km&&x.min===a.min, ha=a=>a.km||a.min;
+  [(a,x,i,j)=>i===j&&pub(a,x)&&num(a,x),(a,x)=>ha(a)&&nome(a,x)&&num(a,x),(a,x)=>ha(a)&&pub(a,x)&&num(a,x),(a,x,i,j)=>i===j&&l.length>=v.length&&pub(a,x),nome,pub].forEach(f=>l.forEach((a,i)=>{
+    if(esito[i]) return;
+    const j=v.findIndex((x,j)=>!usate.has(j)&&f(a,x,i,j));
+    if(j>=0){usate.add(j);esito[i]=v[j];}
+  }));
+  return esito;
+}
+// Per ogni giorno vince la modifica piu' recente, a parita' il telefono. Vince
+// il giorno intero: due versioni dello stesso giorno non si sommano.
 function unisciGiorni(qui,altri){
   const r=Object.assign({},altri,qui);
-  Object.keys(altri).forEach(k=>{const a=qui[k],b=altri[k];if(a&&b&&(b.mod||0)>(a.mod||0)){r[k]=Object.assign({},b);if(a.nota&&!('nota' in b)&&a.cosa===b.cosa)r[k].nota=a.nota;}});
+  Object.keys(altri).forEach(k=>{const a=qui[k],b=altri[k];if(a&&b&&(b.mod||0)>(a.mod||0))r[k]=conNote(b,a);});
   return r;
 }
 function giorniValidi(d){return d&&typeof d==='object'&&!Array.isArray(d)?d:{};}
@@ -1410,7 +1454,8 @@ function renderDashboard(){
 // in settimana, e toccando un giorno si apre: le sessioni, oppure il riposo
 // o un'attivita' fuori scheda da segnare. Anche in anticipo: il sabato di
 // riposo si segna il mercoledi', e avanti si va quanto si vuole.
-let HOME_WK=0, DAY_SEL=null, ACT_SCELTA=null, GIORNO_VISTO='';
+// ACT_QUALE: l'attivita' che stai correggendo, null se ne aggiungi una.
+let HOME_WK=0, DAY_SEL=null, ACT_SCELTA=null, ACT_QUALE=null, GIORNO_VISTO='';
 const ATTIVITA=['Camminata','Corsa','Calcio','Bici','Nuoto','Altro'];
 
 // L'anno solo quando non e' quello di adesso: da gennaio "22 ott" era ambiguo.
@@ -1468,6 +1513,11 @@ function sistemaSessioni(){
 // Il nome lo scrivi tu: uno strano ("log", "ok") non deve prendere un'altra icona.
 function iconaAttivita(cosa){return icona(attivitaPreset(cosa)?cosa:'Altro');}
 function attivitaPreset(cosa){return cosa!=='Altro'&&ATTIVITA.includes(cosa);}
+function kmTesto(n){const c=Math.round(n*100), d=c%100;return migliaia(Math.floor(c/100))+(d?','+String(d).padStart(2,'0').replace(/0$/,''):'')+'\u00a0km';}
+function minTesto(n){n=Math.round(n);const h=Math.floor(n/60), m=n%60;return [h?migliaia(h)+'\u00a0h':'',m||!h?m+'\u00a0min':''].filter(Boolean).join('\u00a0');}
+// Spazi che non vanno a capo: "28" e "min" restavano su due righe.
+function misure(a){return [a.km?kmTesto(a.km):'',a.min?minTesto(a.min):''].filter(Boolean).join(' · ');}
+function dettaglioAtt(a){return [misure(a),a.nota||''].filter(Boolean).join(' · ');}
 // "💪 BB Singolo — Martedì" → "BB Mar"
 function nomeBreve(s){
   const t=String(s.type||''), pre=t.startsWith('bb')?'BB':t.startsWith('cf')?'CF':t.startsWith('tf')?'TF':'';
@@ -1475,7 +1525,7 @@ function nomeBreve(s){
   return ((pre?pre+' ':'')+(dopo?dopo.trim().slice(0,3):'')).trim()||'Sess.';
 }
 
-function cambiaSettimana(n){HOME_WK+=n;DAY_SEL=null;ACT_SCELTA=null;renderSettimana();}
+function cambiaSettimana(n){HOME_WK+=n;DAY_SEL=null;ACT_SCELTA=ACT_QUALE=null;renderSettimana();}
 
 function renderSettimana(){
   const oggi=new Date(); oggi.setHours(0,0,0,0);
@@ -1490,12 +1540,12 @@ function renderSettimana(){
     const futuro=d>oggi, oggiE=d.getTime()===oggi.getTime();
     let ico=oggiE?icona('piu'):'', lbl=oggiE?'Oggi':'', cls='';
     if(ss.length){const b=Number(ss[ss.length-1].block);ico=discoFaccia(b>=1&&b<=4?b:1);lbl=ss.length>1?ss.length+' sess.':nomeBreve(ss[0]);cls=' done';}
-    else if(seg&&seg.tipo==='attivita'){ico=iconaAttivita(seg.cosa);lbl=seg.cosa||'Attività';cls=' act';}
+    else if(seg&&seg.tipo==='attivita'){const n=attivitaDi(seg).length;ico=iconaAttivita(seg.cosa);lbl=n>1?n+' att.':seg.cosa||'Attività';cls=' act';}
     else if(seg&&seg.tipo==='riposo'){ico=icona('luna');lbl='Riposo';cls=' rest';}
     const t=document.createElement('div');
     t.className='day-tile'+cls+(futuro?' future':'')+(oggiE?' today':'')+(DAY_SEL===k?' sel':'');
     t.innerHTML=`<div class="day-name">${nomi[i]}</div><div class="day-ico">${ico}</div><div class="day-lbl">${esc(lbl)}</div>`;
-    t.onclick=()=>{DAY_SEL=DAY_SEL===k?null:k;ACT_SCELTA=null;renderSettimana();};
+    t.onclick=()=>{DAY_SEL=DAY_SEL===k?null:k;ACT_SCELTA=ACT_QUALE=null;renderSettimana();};
     g.appendChild(t);
   }
   renderGiorno();
@@ -1517,29 +1567,66 @@ function renderGiorno(){
     h+=`<div class="hist-item voce" onclick="apriSessione(${Number(s.id)})"><div><div class="t1">${esc(nomeSess(s))}</div>`+
       `<div class="t2">${quante((s.exercises||[]).length,'esercizio','esercizi')}${VOTI[s.rating]?' · '+VOTI[s.rating]:''}${s.notes?' · con nota':''}</div></div>${icona('dx')}</div>`;
   });
-  if(seg) h+=`<div style="display:flex;align-items:center;gap:9px;font-size:15px;margin:8px 0">${seg.tipo==='riposo'?icona('luna'):iconaAttivita(seg.cosa)}<span>${seg.tipo==='riposo'?'Giorno di riposo':esc(seg.cosa||'Attività')}${seg.nota?` <span style="color:var(--muted);font-style:italic">· ${esc(seg.nota)}</span>`:''}</span></div>`;
-  h+=`<div class="t2" style="margin:8px 0">${seg?(futuro?'In programma. Cambia il segno:':'Cambia il segno:'):ss.length?"Aggiungi un'attività fuori scheda:":futuro?'Giorno che deve ancora venire. Puoi segnarlo in anticipo:':'Nessuna sessione registrata. Puoi segnare il giorno:'}</div>`;
-  // Il riposo solo se quel giorno non c'e' una sessione: sarebbe una contraddizione.
-  const scelte=(ss.length?[]:['Riposo']).concat(ATTIVITA);
-  const sc=ACT_SCELTA||(seg?(seg.tipo==='riposo'?'Riposo':attivitaPreset(seg.cosa)?seg.cosa:'Altro'):null);
+  const lista=attivitaDi(seg);
+  if(ACT_QUALE!=null&&!lista[ACT_QUALE]) ACT_QUALE=null;
+  const suo=ACT_QUALE==null?null:lista[ACT_QUALE];
+  if(seg&&!lista.length) h+=`<div style="display:flex;align-items:center;gap:9px;font-size:15px;margin:8px 0">${icona('luna')}<span>Giorno di riposo</span></div>`;
+  lista.forEach((a,i)=>{
+    const t=dettaglioAtt(a);
+    h+=`<div class="hist-item"><button class="voce voce-tasto" data-att="${i}" aria-expanded="${i===ACT_QUALE}" onclick="apriAttivita(${i})"><span class="voce-tondo${futuro?' poi':''}">${iconaAttivita(a.cosa)}</span>`+
+      `<div><div class="t1">${esc(a.cosa||'Attività')}</div>${t?`<div class="t2">${esc(t)}</div>`:''}</div>${icona('dx')}</button></div>`;
+  });
+  h+=`<div class="t2" style="margin:10px 0 8px">${suo?'Correggi '+esc(suo.cosa||'attività')+':':lista.length?(futuro?'In programma. ':'')+"Aggiungi un'altra attività:":seg?(futuro?'In programma. Cambia il segno:':'Cambia il segno:'):ss.length?"Aggiungi un'attività fuori scheda:":futuro?'Giorno che deve ancora venire. Puoi segnarlo in anticipo:':'Nessuna sessione registrata. Puoi segnare il giorno:'}</div>`;
+  // Il riposo solo in un giorno vuoto: con una sessione o un'attivita' sarebbe una contraddizione.
+  const scelte=(ss.length||lista.length?[]:['Riposo']).concat(ATTIVITA);
+  const sc=ACT_SCELTA||sceltaSalvata();
   h+=`<div style="display:flex;gap:6px;flex-wrap:wrap">${scelte.map(n=>`<button class="act-chip${sc===n?' on':''}" onclick="sceltaAttivita('${n}')">${icona(n==='Riposo'?'luna':n)}${n}</button>`).join('')}</div>`;
   if(sc&&sc!=='Riposo'){
-    const suo=seg&&seg.tipo==='attivita';
-    if(sc==='Altro') h+=`<div style="margin-top:8px"><label>Che attività</label><input type="text" id="actCosa" value="${esc(suo&&!attivitaPreset(seg.cosa)&&seg.cosa!=='Altro'?seg.cosa:'')}" placeholder="es. Padel, Tennis, Escursione"></div>`;
-    h+=`<div style="margin-top:8px"><label>Nota (opzionale)</label><input type="text" id="actNota" value="${esc(suo?seg.nota||'':'')}" placeholder="es. 40 min, 5 km, partita intera"></div>`;
+    const v=suo||{}, campo=(id,nome,val,altro)=>`<div><label for="${id}">${nome}</label><input type="text" id="${id}" value="${esc(val)}" autocomplete="off" ${altro}></div>`;
+    if(sc==='Altro') h+='<div style="margin-top:10px">'+campo('actCosa','Che attività',v.cosa&&!attivitaPreset(v.cosa)&&v.cosa!=='Altro'?v.cosa:'','placeholder="es. Padel, Tennis, Escursione"')+'</div>';
+    h+='<div class="row" style="margin-top:10px">'+campo('actKm','Km (opzionale)',v.km?String(v.km).replace('.',','):'','inputmode="decimal" placeholder="es. 5,2"')+
+      campo('actMin','Minuti (opzionale)',v.min||'','inputmode="numeric" placeholder="es. 40"')+'</div>'+
+      '<div style="margin-top:10px">'+campo('actNota','Nota (opzionale)',v.nota||'','placeholder="es. partita intera"')+'</div>';
   }
   h+=`<div style="display:flex;gap:8px;margin-top:10px">`+
     (sc?`<button class="btn btn-accent btn-sm" style="flex:2;justify-content:center" onclick="salvaGiorno()">Salva</button>`:'')+
-    (seg?`<button class="btn btn-ghost btn-sm" style="flex:1;justify-content:center" onclick="togliGiorno()">Togli segno</button>`:'')+
+    (suo?`<button class="btn btn-ghost btn-sm" style="flex:1;justify-content:center" onclick="togliGiorno()">Togli</button>`:
+      seg&&!lista.length?`<button class="btn btn-ghost btn-sm" style="flex:1;justify-content:center" onclick="togliGiorno()">Togli segno</button>`:'')+
     `</div></div>`;
   el.innerHTML=h;
 }
-function sceltaAttivita(n){ACT_SCELTA=n;renderGiorno();}
-// Il tasto che corrisponde a quello gia' segnato sul giorno aperto.
-function sceltaSalvata(){
+const ACT_CAMPI=['actCosa','actKm','actMin','actNota'];
+function actMosso(){return ACT_CAMPI.some(campoMosso);}
+// Ritoccando il tasto si torna indietro. Cambiando attivita' quello che hai scritto resta.
+function sceltaAttivita(n){
+  const scritto=ACT_CAMPI.map(k=>(document.getElementById(k)||{}).value);
+  ACT_SCELTA=ACT_QUALE==null&&ACT_SCELTA===n&&!actMosso()?null:n;
+  renderGiorno();
+  ACT_CAMPI.forEach((k,i)=>{const e=document.getElementById(k);if(e&&scritto[i]!=null)e.value=scritto[i];});
+}
+function apriAttivita(i){
+  if(actMosso()){toast('Attività non salvata: premi Salva');return;}
+  ACT_QUALE=ACT_QUALE===i?null:i; ACT_SCELTA=null; renderGiorno();
+}
+function segnoAperto(){
   if(!DAY_SEL) return null;
-  const [y,m,d]=DAY_SEL.split('-').map(Number), seg=giornoSegnato(new Date(y,m-1,d));
-  return seg?(seg.tipo==='riposo'?'Riposo':attivitaPreset(seg.cosa)?seg.cosa:'Altro'):null;
+  const [y,m,d]=DAY_SEL.split('-').map(Number);
+  return giornoSegnato(new Date(y,m-1,d));
+}
+// Il tasto di quello che e' gia' segnato: il riposo, o l'attivita' che correggi.
+function sceltaSalvata(){
+  const seg=segnoAperto();
+  if(!seg) return null;
+  if(seg.tipo==='riposo') return sessioniDel(DAY_SEL+'T12:00:00').length?null:'Riposo';
+  const a=ACT_QUALE==null?null:attivitaDi(seg)[ACT_QUALE];
+  return a?(attivitaPreset(a.cosa)?a.cosa:'Altro'):null;
+}
+// '' se il campo e' vuoto o zero, null se non e' un numero possibile.
+function numeroAtt(k,max){
+  const t=((document.getElementById(k)||{}).value||'').trim().replace(',','.');
+  if(!t) return '';
+  const n=/^\d+(\.\d*)?$/.test(t)?Number(t):NaN;
+  return n<=max?n||'':null;
 }
 function salvaGiorno(){
   if(!DAY_SEL) return;
@@ -1548,20 +1635,30 @@ function salvaGiorno(){
   let g;
   if(sc==='Riposo') g={tipo:'riposo'};
   else{
-    const cosa=sc==='Altro'?((document.getElementById('actCosa')||{}).value||'').trim()||'Altro':sc;
-    g={tipo:'attivita',cosa};
-    const nota=((document.getElementById('actNota')||{}).value||'').trim(), v=(S.days||{})[DAY_SEL];
-    if(nota||(v&&'nota' in v)) g.nota=nota;
+    const km=numeroAtt('actKm',999), min=numeroAtt('actMin',1440);
+    if(km===null){toast('Km non validi: scrivi solo il numero, per esempio 5,2');return;}
+    if(min===null){toast('Minuti non validi: scrivi solo il numero, per esempio 90');return;}
+    const lista=attivitaDi(segnoAperto()), v=ACT_QUALE==null?null:lista[ACT_QUALE];
+    const a={cosa:sc==='Altro'?((document.getElementById('actCosa')||{}).value||'').trim()||'Altro':sc};
+    const nota=((document.getElementById('actNota')||{}).value||'').trim();
+    // Il campo manca solo se la nota c'e' e online e' stata tolta: su una nuova si scrive sempre.
+    if(nota||!v||'nota' in v) a.nota=nota;
+    if(Math.round(km*100)) a.km=Math.round(km*100)/100;
+    if(Math.round(min)) a.min=Math.round(min);
+    if(v) lista[ACT_QUALE]=a; else lista.push(a);
+    g=giornoCon(lista);
   }
-  if(!S.days)S.days={};
-  segnaGiorno(DAY_SEL,g); ACT_SCELTA=null;
+  segnaGiorno(DAY_SEL,g); ACT_SCELTA=ACT_QUALE=null;
   toast(save()?'Giorno segnato':NON_SALVATO);
   renderDashboard();
 }
+// Toglie l'attivita' che stai correggendo, o il riposo. Tolta l'ultima, il giorno torna vuoto.
 function togliGiorno(){
   if(!DAY_SEL) return;
-  if(!S.days)S.days={};
-  segnaGiorno(DAY_SEL,{tipo:''}); ACT_SCELTA=null;
+  const lista=attivitaDi(segnoAperto());
+  if(lista.length&&!lista[ACT_QUALE]) return;
+  if(lista.length) lista.splice(ACT_QUALE,1);
+  segnaGiorno(DAY_SEL,giornoCon(lista)); ACT_SCELTA=ACT_QUALE=null;
   if(!save()) toast(NON_SALVATO);
   renderDashboard();
 }
@@ -2642,9 +2739,10 @@ function renderRecent(){
   el.innerHTML='<div class="card" style="padding:4px 16px">'+r.map(x=>{
     const dt=esc(dataBreve(x.ts));
     if(x.g){
-      const g=x.g, rip=g.tipo==='riposo', poi=x.ts>oggi.getTime();
+      const g=x.g, rip=g.tipo==='riposo', poi=x.ts>oggi.getTime(), att=attivitaDi(g), n=a=>a.cosa||'Attività';
+      const det=att.length>1?att.map(a=>[a,dettaglioAtt(a)]).filter(z=>z[1]).map(([a,t])=>'<br>'+esc(n(a)+': '+t)).join(''):att.length&&dettaglioAtt(att[0])?' · '+esc(dettaglioAtt(att[0])):'';
       return `<div class="hist-item" id="hg_${x.k}"><button class="voce voce-tasto" onclick="apriGiorno('${x.k}')"><span class="voce-tondo${poi?' poi':''}"${rip?' style="color:var(--muted)"':''}>${rip?icona('luna'):iconaAttivita(g.cosa)}</span>`+
-        `<div><div class="t1">${rip?'Riposo':esc(g.cosa||'Attività')}</div><div class="t2">${dt}${poi?' · In programma':''}${rip?'':' · Fuori scheda'}${g.nota?' · '+esc(g.nota):''}</div></div>${icona('dx')}</button></div>`;
+        `<div><div class="t1">${rip?'Riposo':esc(att.map(n).join(', '))}</div><div class="t2">${dt}${poi?' · In programma':''}${rip?'':' · Fuori scheda'}${det}</div></div>${icona('dx')}</button></div>`;
     }
     const s=x.sess, id=Number(s.id), aperta=HIST_OPEN===id, b=Number(s.block), n=(s.exercises||[]).length;
     return `<div class="hist-item" id="hs_${id}"><button class="voce voce-tasto" aria-expanded="${aperta}" onclick="toggleSess(${id})"><span class="voce-tondo disco">${discoFaccia(b>=1&&b<=4?b:1)}</span>`+
@@ -2668,7 +2766,7 @@ function mostraTutto(){
 function apriGiorno(k){
   const [y,m,d]=k.split('-').map(Number);
   const wk=Math.round((lunediDi(new Date(y,m-1,d))-lunediDi(new Date()))/(7*864e5));
-  HOME_WK=wk; DAY_SEL=k; ACT_SCELTA=null;
+  HOME_WK=wk; DAY_SEL=k; ACT_SCELTA=ACT_QUALE=null;
   goPage('dashboard');
   document.getElementById('dayGrid').scrollIntoView({block:'start'});
 }
@@ -2787,7 +2885,8 @@ const KG_DUE=new Set(('bb_wup_lun bb_wup_mar bb_wup_gio bb_wup_ven bb_skull_lun 
 const KG_LATO=new Set(('bb_hammer_lun bb_rematore_mar bb_alzlat_lean_mar rematore_p_lun hammer_m_mar alzlat_lean_p_mar preacher_m_gio '+
   'tric_schiena_m_ven curl_pip_m_ven bulg_p_ven kickback rem_panca swipe gamacast shoulder_park dondolio clean_front').split(' '));
 // Il complex_kb mescola round e serie in numero diverso: una riga sola non basta.
-// Gli altri combinati (MISTI) sono una stima solo se manca il peso di un movimento.
+// Gli altri combinati (MISTI) sono una stima solo se pesi e ripetizioni non combaciano.
+// Un movimento solo, 10 kg × 10, e' giusto per quello che c'e' scritto.
 function kgStimati(id,ser){return id==='complex_kb'||(!!MISTI[id]&&ser.some(x=>spaiata(id,x)));}
 // Di KB da 24 e da 40 ce n'e' una sola: gli stacchi al BLK4 non sono due da 40.
 function volteKg(id,kg){return KG_LATO.has(id)||(KG_DUE.has(id)&&kg!==24&&kg!==40)?2:1;}
@@ -2838,7 +2937,13 @@ function contaPeriodo(da,a,schede){
   Object.keys(S.days||{}).forEach(k=>{
     const g=S.days[k]; if(!g||!g.tipo||!dataValida(k)||k<k0||k>=k1||k>oggi) return;
     if(g.tipo==='riposo'){riposi.push(k);return;}
-    const c=g.cosa||'Altro'; r.fuori++; r.cose[c]=(r.cose[c]||0)+1; giorni.add(k);
+    giorni.add(k);
+    attivitaDi(g).forEach(a=>{
+      const c=a.cosa||'Altro', q=r.cose[c]=r.cose[c]||{n:0,km:0,min:0,conKm:0,conMin:0};
+      r.fuori++; q.n++;
+      if(a.km){q.km+=a.km;q.conKm++;}
+      if(a.min){q.min+=a.min;q.conMin++;}
+    });
   });
   r.attivi=giorni.size;
   r.riposi=riposi.filter(k=>!giorni.has(k)).length;   // smentito da una sessione
@@ -2964,7 +3069,10 @@ function righeStats(r,p,da,a,prima,diff){
   const conPrima=(k,f)=>prima?' · '+(diff(k,f)==='='?'come prima':diff(k,f)+' sul periodo prima'):'';
   if(r.w.serie) riga('warmup','Di cui warm-up',quante(r.w.serie,'serie','serie')+(r.w.reps?', '+migliaia(r.w.reps)+' reps':'')+(r.w.vol?', '+migliaia(r.w.vol)+' kg: il '+migliaia(r.w.vol/r.vol*100)+'% del volume':''));
   if(r.sec||p.sec) riga('tenuta','Tenuta '+durata(r.sec),'plank e altri esercizi a tempo'+conPrima('sec',durata));
-  riga('fuori','Fuori scheda '+r.fuori,(r.fuori?esc(Object.entries(r.cose).sort((x,y)=>y[1]-x[1]).map(([c,n])=>c+(n>1?' ×'+n:'')).join(', ')):'nessuna attività')+conPrima('fuori'));
+  riga('fuori','Fuori scheda '+r.fuori,(r.fuori?Object.entries(r.cose).sort((x,y)=>y[1].n-x[1].n).map(([c,q])=>{
+    // "12 km (2 su 3)": alla terza non avevi scritto i km.
+    const parte=(t,con)=>t+(con<q.n?' ('+con+' su '+q.n+')':'');
+    return esc([c+(q.n>1?' ×'+q.n:''),q.km?parte(kmTesto(q.km),q.conKm):'',q.min?parte(minTesto(q.min),q.conMin):''].filter(Boolean).join(' · '));}).join('<br>'):'nessuna attività')+conPrima('fuori').replace(/^ · (.)/,(_,x)=>r.fuori?'<br>'+x.toUpperCase():' · '+x));
   if(r.ris.length) riga('risultati','Risultati',r.ris.slice(-8).reverse().map(x=>esc(dataBreve(x.ts)+' · '+nomeEs(x.nome)+': ')+'<strong>'+esc(x.t)+'</strong>').join('<br>')+(r.ris.length>8?'<br>e altri '+(r.ris.length-8)+': scegli un periodo più corto':''));
   if(r.vuote) riga('vuote','Senza serie scritte '+r.vuote,r.vuote===1?'un allenamento salvato senza numeri':'allenamenti salvati senza numeri');
   // I giorni prima che cominciassi a segnare non sono giorni saltati. Oggi nemmeno.
@@ -2983,6 +3091,11 @@ function righeStats(r,p,da,a,prima,diff){
 // Largo quanto il riquadro, un punto per pixel: cosi' le scritte restano di 13
 // anche sul telefono piccolo. ST_PL e' lo spazio dei numeri a sinistra.
 let ST_W=326, ST_PL=46;
+// Con una sola attivita' il nome e' gia' nel titolo.
+function misureBarra(cose){
+  const l=Object.entries(cose).map(([c,q])=>[c,misure(q)]).filter(x=>x[1]);
+  return l.length?' · '+(Object.keys(cose).length===1?esc(l[0][1]):l.map(([c,t])=>esc(c+' '+t)).join(', ')):'';
+}
 function leggiBarra(i){
   const box=document.getElementById('stLetto'), x=ST_BARRE[i]; if(!box||!x) return;
   ST_SEL=i;
@@ -2991,7 +3104,7 @@ function leggiBarra(i){
   const cose=Object.keys(r.cose), ss=anno?[]:sessioniDel(x.da);
   const chi=anno?(r.sess?quante(r.sess,'allenamento','allenamenti'):''):ss.map(nomeBreve).concat(cose,r.riposi?['Riposo']:[]).join(', ');
   const dati=r.serie?[migliaia(r.vol)+' kg'+(r.w.vol?' ('+migliaia(r.w.vol)+' di warm-up)':''),quante(r.ex,'esercizio','esercizi'),r.serie+' serie',migliaia(r.reps)+' reps'].concat(r.sec?['tenuta '+durata(r.sec)]:[]).join(' · '):
-    r.sess?'Allenamento senza serie scritte':cose.length?'Fuori scheda':r.riposi?(anno?quante(r.riposi,'riposo','riposi'):'Giorno di riposo'):'Niente segnato';
+    r.sess?'Allenamento senza serie scritte':cose.length?'Fuori scheda'+(anno?'':misureBarra(r.cose)):r.riposi?(anno?quante(r.riposi,'riposo','riposi'):'Giorno di riposo'):'Niente segnato';
   const apri=ST_TIPO==='giorno'&&+x.da===+periodoDi('giorno',ST_GIORNO||new Date())[0]?'':
     `<button class="btn btn-ghost btn-sm" onclick="vaiPeriodo('${anno?'mese':'giorno'}',${x.da.getTime()})">Apri</button>`;
   // Se un giorno occupa piu' righe il riquadro resta alto: se no il grafico
@@ -3272,12 +3385,12 @@ function unisciBackup(d){
   // passando da Documents all'app sulla Home si perdevano le note aggiunte
   // dopo alle sessioni e ai giorni gia' incisi.
   const bkDays=giorniValidi(d.days);
-  S.days=unisciGiorni(giorniValidi(S.days),bkDays);
+  S.days=unisciGiorni(giorniValidi(S.days),bkDays); ACT_SCELTA=ACT_QUALE=null;
   if(suSeed) Object.keys(bkDays).forEach(k=>{
     const q=S.days[k], b=bkDays[k];
     if(!SEED.days[k]||!b||JSON.stringify(SEED.days[k])!==JSON.stringify(q)) return;
     if(!((q.mod||0)>(b.mod||0))) S.days[k]=b;
-    else if(b.nota&&!('nota' in q)&&q.cosa===b.cosa) S.days[k]=Object.assign({},q,{nota:b.nota});
+    else S.days[k]=conNote(q,b);
   });
   // Fusione per id, come fa bake.js e come fa l'avvio: importare un backup
   // vecchio non deve cancellare le sessioni piu' recenti del telefono.
@@ -3323,7 +3436,7 @@ function clearData(){
 // che avevi tolto tornava alla riapertura.
 function segniTolti(){const t={};Object.keys(S.days||{}).forEach(k=>{if(S.days[k]&&!S.days[k].tipo)t[k]=S.days[k];});return t;}
 function cancellaLog(){
-  S.sessions=[]; S.days=segniTolti(); buttaBozza(); lsGo(1); const ok=save(); renderDashboard(); renderSettings(); buildProgSelect();
+  S.sessions=[]; S.days=segniTolti(); ACT_SCELTA=ACT_QUALE=null; buttaBozza(); lsGo(1); const ok=save(); renderDashboard(); renderSettings(); buildProgSelect();
   toast(ok?'Log cancellati':'Cancellati solo a schermo: il telefono non salva');
 }
 let TOAST_T=null;
@@ -3384,7 +3497,7 @@ function paginaOra(){return document.querySelector('.page.active').id.slice(5);}
 // Risponde con l'avviso da mostrare, '' se non c'e' niente in sospeso.
 function scrittoAMeta(){
   const p=paginaOra(), mosso=campoMosso;
-  if(p==='dashboard'&&((ACT_SCELTA&&ACT_SCELTA!==sceltaSalvata())||mosso('actNota')||mosso('actCosa'))) return 'Giorno non salvato: salvalo, o toccalo per chiuderlo';
+  if(p==='dashboard'&&((ACT_SCELTA&&ACT_SCELTA!==sceltaSalvata())||actMosso())) return 'Giorno non salvato: salvalo, o toccalo per chiuderlo';
   if(p==='settings'&&(mosso('cfgAltezza')||mosso('cfgPeso'))) return 'Altezza e peso non salvati: premi Salva';
   // Conta solo una data che si puo' impostare: vuota, o nella stessa settimana, no.
   if(p==='settings'&&!document.getElementById('cfgInizioBtn').disabled) return "Data d'inizio non salvata: premi Imposta";
@@ -3417,7 +3530,7 @@ zonaSwipe.addEventListener('touchend',ev=>{
 // ancora la domenica. Si ridisegna quando il giorno e' cambiato.
 function risveglia(){
   if(document.hidden||GIORNO_VISTO===chiaveGiorno(new Date())) return;
-  HOME_WK=0; DAY_SEL=null; ACT_SCELTA=null;
+  HOME_WK=0; DAY_SEL=null; ACT_SCELTA=ACT_QUALE=null;
   renderDashboard();
   const c=document.activeElement;
   if(!(c&&/^(INPUT|TEXTAREA)$/.test(c.tagName))) renderSettings(true);

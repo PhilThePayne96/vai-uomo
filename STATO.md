@@ -49,6 +49,10 @@ nell'app e arriva da sola sul telefono con l'aggiornamento.
   quello di Progressi
 - **Combinati di CrossFit** (24 dicembre 2026): nel peso si scrive `6+10`, uno per
   movimento. Il Complex KB + Bulgaro + Alzate + Curl resta una stima
+- **Attivita' fuori scheda** (24 dicembre 2026): km, minuti e nota per tutte, e piu' di
+  una al giorno. In `S.days` la prima sta sul giorno (`cosa`, `nota`, `km`, `min`) e le
+  altre in `altre`: i giorni e i backup vecchi si leggono senza convertirli. Si leggono
+  sempre con `attivitaDi`. Km e minuti vanno online, note e nomi liberi no
 - **Superset**: restano un esercizio solo. Plank e Crunch sono due
 - **Conferme disegnate dall'app**, non `confirm()`: nei browser interni la
   finestra puo' non comparire
@@ -80,10 +84,6 @@ nell'app e arriva da sola sul telefono con l'aggiornamento.
 Le altre proposte del 24 dicembre 2026 sono applicate: numeri in
 `RICERCA.md`, sezione 20.
 
-- **Attivita' fuori scheda** (chiesto il 24 dicembre 2026, da fare): distanza e tempo per
-  camminata, corsa, calcio e bici, e piu' attivita' nello stesso giorno. Oggi c'e' una
-  sola attivita' al giorno con una nota libera; allenamenti piu' attivita', e due
-  allenamenti, si possono gia' segnare
 - **Mini circuiti nelle pause** (curl, skull crusher, gambe): per ora non si segnano
 
 ## Da provare su un iPhone vero
