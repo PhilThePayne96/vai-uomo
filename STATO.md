@@ -66,7 +66,8 @@ Le altre proposte del 24 dicembre 2026 sono applicate: numeri in
 - Tastiera: gli apici nelle durate, e nessuno zoom toccando un campo
 - Swipe fra le pagine, fra le settimane sulle caselle della Home e fra i periodi
   sulla riga delle date di Statistiche
-- Statistiche: sei voci leggibili in basso, e le barre strette del mese si toccano
+- Statistiche: sei voci leggibili in basso, e il dito sul grafico legge i giorni
+  senza cambiare pagina
 - La sessione in corso si ritrova dopo aver chiuso l'app
 - Campo data in Setup e nel Riepilogo
 - Uso senza rete dall'icona

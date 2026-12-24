@@ -230,6 +230,11 @@ label{font-size:12px;color:var(--muted);margin-bottom:4px;display:block;font-wei
 .st-riga{font-size:13px;line-height:1.5;padding:7px 0;border-bottom:1px solid var(--border)}
 .st-riga:last-child{border-bottom:none}
 .st-riga span{color:#9a9a9a}
+.st-letto{display:flex;align-items:center;gap:8px;min-height:72px;margin-top:8px;padding:8px 10px;background:var(--bg3);border-radius:8px;font-size:12px;line-height:1.45;color:#b0b0b0}
+@media(max-width:350px){.st-letto{min-height:90px}}
+.st-letto>div{flex:1;min-width:0}
+.st-letto strong{color:var(--text);font-size:13px}
+#stGrafico svg{cursor:pointer;-webkit-user-select:none;user-select:none}
 .st-leg{display:inline-block;width:9px;height:9px;border-radius:2px;margin:0 5px 0 0}
 
 /* SETTINGS */
@@ -862,7 +867,7 @@ const EX_SCHEDE = (()=>{
 // mod: quando hai cambiato blocco, target, inizio, eccezioni. Fra telefono,
 // backup e PC vince il cambio piu' recente.
 let S={block:1,week:1,target:4,inizio:'',sessions:[],exBLK:{},deleted:[],days:{},mod:{},corpo:{}};
-const VERSIONE='2026-12-24.8';   // la aggiorna  node controlla.js --versione
+const VERSIONE='2026-12-24.9';   // la aggiorna  node controlla.js --versione
 const IMPOSTAZIONI=['block','target','inizio','exBLK'];
 const LIM={block:[1,4],target:[1,8]};
 function valida(k,v){return LIM[k]?Number.isInteger(v)&&v>=LIM[k][0]&&v<=LIM[k][1]:k==='inizio'?dataValida(v):!!v&&typeof v==='object'&&!Array.isArray(v);}
@@ -2312,6 +2317,8 @@ const ST_VOCI={vol:'Volume',sess:'Allenamenti',ex:'Esercizi',serie:'Serie',reps:
 // ST_MEMO: dov'eri prima di allargare. Da ottobre ad Anno e di nuovo a Mese si
 // torna a ottobre, non al mese di oggi. Con le frecce o una barra si riparte.
 let ST_TIPO='settimana', ST_GIORNO=null, ST_VOCE='vol', ST_MEMO=null;
+// Le barre a schermo, e quella sotto il dito: cambiando numero resta scelta.
+let ST_BARRE=[], ST_SEL=null;
 
 const ST_RISULTATO=/amrap|emom|tabata|for time|chipper|\bwod\b|20\/10|mobility|^(?:warm-up|cool-down) \d/i;
 function eWarmup(e){return /^warm-up/i.test(e.name||'')||/(?:^|_)wup(?:_|$)/.test(e.id);}
@@ -2408,14 +2415,14 @@ function scegliTipo(t){
     const k=S.sessions.map(s=>chiaveGiorno(new Date(s.ts))).concat(Object.keys(S.days||{}).filter(k=>dataValida(k)&&S.days[k]&&S.days[k].tipo)).filter(k=>k>=k0&&k<k1).sort().pop();
     if(k){const [y,m,g]=k.split('-').map(Number);ST_GIORNO=new Date(y,m-1,g);}
   }
-  ST_MEMO=ST_GIORNO; ST_TIPO=t; renderStats();
+  ST_MEMO=ST_GIORNO; ST_TIPO=t; ST_SEL=null; renderStats();
 }
 function scegliVoce(k){ST_VOCE=k;renderStats();}
-function vaiPeriodo(tipo,ts){ST_TIPO=tipo;ST_GIORNO=new Date(ts);ST_MEMO=null;renderStats();}
+function vaiPeriodo(tipo,ts){ST_TIPO=tipo;ST_GIORNO=new Date(ts);ST_MEMO=null;ST_SEL=null;renderStats();}
 function cambiaPeriodo(n){
   const [da,a]=periodoDi(ST_TIPO,ST_GIORNO||new Date());
   if(n>0&&a>new Date()) return;   // il futuro non ha ancora numeri
-  ST_GIORNO=n>0?a:piuGiorni(da,-1); ST_MEMO=null;
+  ST_GIORNO=n>0?a:piuGiorni(da,-1); ST_MEMO=null; ST_SEL=null;
   renderStats();
 }
 
@@ -2449,6 +2456,7 @@ function renderStats(){
   h+=graficoStats(da,a,schede);
   if(!vuoto(r)) h+=righeStats(r,p,da,a,prima,diff);
   document.getElementById('stCorpo').innerHTML=h;
+  if(ST_SEL!=null) leggiBarra(ST_SEL);
 }
 // Quello che nei riquadri non si legge: quanto e' warm-up, i secondi, che
 // attivita', i risultati dei WOD, i giorni lasciati vuoti.
@@ -2470,19 +2478,48 @@ function righeStats(r,p,da,a,prima,diff){
 }
 
 // Barre in SVG: i giorni della settimana o del mese, i mesi dell'anno. Il
-// giorno mostra la sua settimana. Toccando una barra si apre quel giorno o mese.
+// giorno mostra la sua settimana. Passando il dito si leggono i numeri della
+// barra che c'e' sotto, e da li' si apre: nel mese sono larghe 7 punti, e un
+// tocco che apriva subito prendeva il giorno accanto.
+const ST_W=340, ST_PL=46;
+function leggiBarra(i){
+  const box=document.getElementById('stLetto'), x=ST_BARRE[i]; if(!box||!x) return;
+  ST_SEL=i;
+  const passo=(ST_W-ST_PL)/ST_BARRE.length, col=document.getElementById('stCol'), r=x.r, anno=ST_TIPO==='anno';
+  col.setAttribute('x',ST_PL+passo*i); col.setAttribute('width',passo);
+  const cose=Object.keys(r.cose), ss=anno?[]:sessioniDel(x.da);
+  const chi=anno?(r.sess?quante(r.sess,'allenamento','allenamenti'):''):ss.map(nomeBreve).concat(cose,r.riposi?['Riposo']:[]).join(', ');
+  const dati=r.serie?[migliaia(r.vol)+' kg'+(r.w.vol?' ('+migliaia(r.w.vol)+' di warm-up)':''),quante(r.ex,'esercizio','esercizi'),r.serie+' serie',migliaia(r.reps)+' reps'].concat(r.sec?['tenuta '+durata(r.sec)]:[]).join(' · '):
+    r.sess?'Allenamento senza serie scritte':cose.length?'Fuori scheda':r.riposi?(anno?quante(r.riposi,'riposo','riposi'):'Giorno di riposo'):'Niente segnato';
+  const apri=ST_TIPO==='giorno'&&+x.da===+periodoDi('giorno',ST_GIORNO||new Date())[0]?'':
+    `<button class="btn btn-ghost btn-sm" onclick="vaiPeriodo('${anno?'mese':'giorno'}',${x.da.getTime()})">Apri</button>`;
+  // Se un giorno occupa piu' righe il riquadro resta alto: se no il grafico
+  // andava su e giu' sotto il dito.
+  box.style.minHeight=box.offsetHeight+'px';
+  box.innerHTML=`<div><strong>${esc(nomePeriodo(anno?'mese':'giorno',x.da,x.a)+(chi?' · '+chi:''))}</strong><br>${dati}</div>${apri}`;
+}
+// Il dito che scorre di lato sul grafico legge le barre, in verticale scorre la pagina.
+['pointerdown','pointermove'].forEach(t=>document.getElementById('page-stats').addEventListener(t,ev=>{
+  const svg=ev.target.closest&&ev.target.closest('#stGrafico svg'); if(!svg) return;
+  const q=svg.getBoundingClientRect(), n=ST_BARRE.length;
+  let i=Math.floor(((ev.clientX-q.left)*ST_W/q.width-ST_PL)/((ST_W-ST_PL)/n));
+  i=Math.max(0,Math.min(n-1,i));
+  while(i>0&&ST_BARRE[i].da>new Date()) i--;   // i giorni che devono venire no
+  if(i!==ST_SEL||t==='pointerdown') leggiBarra(i);
+}));
 function graficoStats(da,a,schede){
-  const anno=ST_TIPO==='anno', mese=ST_TIPO==='mese', b=[], ora=new Date();
+  const anno=ST_TIPO==='anno', mese=ST_TIPO==='mese', b=[];
   const [i0,i1]=ST_TIPO==='giorno'?periodoDi('settimana',da):[da,a];
   for(let d=i0;d<i1;){const z=anno?new Date(d.getFullYear(),d.getMonth()+1,1):piuGiorni(d,1);b.push({da:d,a:z,r:contaPeriodo(d,z,schede)});d=z;}
+  ST_BARRE=b;
   const val=x=>x.r[ST_VOCE], max=Math.max(...b.map(val)), nome=ST_VOCI[ST_VOCE]+(ST_VOCE==='vol'?' in kg':'')+(anno?' per mese':' per giorno');
   const titolo=`<div style="font-size:13px;font-weight:700">${nome}</div>`;
   if(!(max>0)) return vuotoGrafico();
   function vuotoGrafico(){return ST_TIPO==='giorno'||!b.some(x=>x.r.attivi||x.r.riposi)?'':`<div class="card" id="stGrafico">${titolo}<div style="font-size:12px;color:#9a9a9a;margin-top:6px">Tutto a zero in questo periodo.</div></div>`;}
   // Il primo numero tondo sopra la barra piu' alta.
   const e=Math.pow(10,Math.floor(Math.log10(max))), alto=[1,1.5,2,3,4,5,6,8,10].map(x=>x*e).find(x=>x>=max&&(max>=10||Number.isInteger(x)));
-  const W=340,H=176,pl=46,pt=18,pb=22,q=x=>Math.round(x*10)/10, passo=(W-pl)/b.length, largo=Math.min(28,passo-2), Y=v=>pt+(H-pt-pb)*(1-v/alto);
-  let g='';
+  const W=ST_W,H=mese?186:176,pl=ST_PL,pt=18,pb=mese?32:22,q=x=>Math.round(x*10)/10, passo=(W-pl)/b.length, largo=Math.min(28,passo-2), Y=v=>pt+(H-pt-pb)*(1-v/alto);
+  let g=`<rect id="stCol" x="0" y="0" width="0" height="${H}" rx="3" fill="#ffffff" opacity=".1"/>`, bassa=false;
   [0,alto/2,alto].forEach(v=>{if(Number.isInteger(v))g+=`<line x1="${pl}" x2="${W}" y1="${q(Y(v))}" y2="${q(Y(v))}" stroke="#262626"/><text x="${pl-6}" y="${q(Y(v)+3.5)}" text-anchor="end">${migliaia(v)}</text>`;});
   let conW=false;
   b.forEach((x,i)=>{
@@ -2492,13 +2529,17 @@ function graficoStats(da,a,schede){
     if(w){g+=barra(0,w,spento?'#3d3d3d':'#6b7d14');conW=conW||!spento;}
     if(v>w) g+=barra(w,v,spento?'#5c5c5c':'#d4ff00');
     if(v>0&&!mese&&(!anno||alto<1e4)) g+=`<text x="${q(cx)}" y="${q(Y(v)-5)}" text-anchor="middle" fill="#e6e6e6">${migliaia(v)}</text>`;
-    const l=anno?'GFMAMGLASOND'[i]:mese?(i===0||(i+1)%5===0?i+1:''):'LMMGVSD'[i];
-    if(l!=='') g+=`<text x="${q(cx)}" y="${H-6}" text-anchor="middle"${spento||mese||anno?'':' fill="#e6e6e6"'}>${l}</text>`;
-    if(x.da<=ora) g+=`<rect data-t="${i}" x="${q(cx-passo/2)}" y="0" width="${q(passo)}" height="${H}" fill="transparent" style="cursor:pointer" onclick="vaiPeriodo('${anno?'mese':'giorno'}',${x.da.getTime()})"/>`;
+    // Nel mese ogni barra ha il suo giorno: due vicini non ci stanno in riga, e
+    // il secondo va sotto. Gli altri numeri, ogni 5, solo dove c'e' posto.
+    const c=j=>!!b[j]&&val(b[j])>0;
+    bassa=mese&&c(i)&&c(i-1)&&!bassa;
+    const l=anno?'GFMAMGLASOND'[i]:!mese?'LMMGVSD'[i]:c(i)||((i===0||(i+1)%5===0)&&!c(i-1)&&!c(i+1))?i+1:'';
+    if(l!=='') g+=`<text x="${q(cx)}" y="${mese&&!bassa?H-17:H-6}" text-anchor="middle"${spento||anno||(mese&&!c(i))?'':' fill="#e6e6e6"'}>${l}</text>`;
   });
   const letto=b.filter(x=>val(x)>0).map(x=>nomePeriodo(anno?'mese':'giorno',x.da,x.a)+': '+migliaia(val(x))).join('; ');
   const leg=(c,t)=>`<span style="margin-right:14px"><i class="st-leg" style="background:${c}"></i>${t}</span>`;
-  return `<div class="card" id="stGrafico">${titolo}<div style="font-size:11px;color:#9a9a9a;margin-top:3px">${conW?leg('#6b7d14','Warm-up')+leg('#d4ff00','Resto'):''}Tocca una barra per aprirla</div>
+  return `<div class="card" id="stGrafico">${titolo}${conW?`<div style="font-size:11px;color:#9a9a9a;margin-top:3px">${leg('#6b7d14','Warm-up')+leg('#d4ff00','Resto')}</div>`:''}
+    <div class="st-letto" id="stLetto" aria-live="polite"><div>Passa il dito sulle barre per leggere i dati di ogni ${anno?'mese':'giorno'}</div></div>
     <div class="chart-wrap" style="margin-bottom:0"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(nome+'. '+letto)}" font-size="10.5" fill="#9a9a9a">${g}</svg></div></div>`;
 }
 
@@ -2785,7 +2826,7 @@ document.addEventListener('touchstart',()=>{},{passive:true});
 // Swipe: verso sinistra si va alla pagina dopo, verso destra a quella prima,
 // nell'ordine della barra in basso. Sulla striscia della settimana, in Home,
 // cambia invece la settimana, e sulla riga delle date, in Statistiche, il periodo. Non parte dal campo in cui stai scrivendo, dal
-// cursore del RIR con la sua riga, ne' da una fila che scorre gia' di lato.
+// cursore del RIR con la sua riga, ne' dal grafico di Statistiche, ne' da una fila che scorre gia' di lato.
 const PAGINE=['dashboard','schede','progress','stats','log','settings'];
 function paginaOra(){return document.querySelector('.page.active').id.slice(5);}
 // Scritto e non salvato in un campo che cambiando pagina si ridisegna: uno
@@ -2807,7 +2848,7 @@ zonaSwipe.addEventListener('touchstart',ev=>{
   const zoom=window.visualViewport&&visualViewport.scale>1.05;
   const riga=ev.target.closest('div'), rir=riga&&[...riga.children].some(e=>e.type==='range');
   const scrivi=ev.target===document.activeElement&&/^(INPUT|TEXTAREA)$/.test(ev.target.tagName);
-  const no=ev.touches.length!==1||zoom||rir||scrivi||(fila&&fila.scrollWidth>fila.clientWidth);
+  const no=ev.touches.length!==1||zoom||rir||scrivi||!!ev.target.closest('#stGrafico svg')||(fila&&fila.scrollWidth>fila.clientWidth);
   TOCCO=no?null:{x:t.clientX,y:t.clientY,ora:Date.now(),sett:!!ev.target.closest('.wk-nav,.day-grid')};
 },{passive:true});
 zonaSwipe.addEventListener('touchcancel',()=>{TOCCO=null;},{passive:true});
@@ -2832,7 +2873,7 @@ function risveglia(){
   const c=document.activeElement;
   if(!(c&&/^(INPUT|TEXTAREA)$/.test(c.tagName))) renderSettings();
   document.getElementById('lsData').max=chiaveGiorno(new Date());
-  if(paginaOra()==='stats') renderStats();
+  ST_SEL=null; if(paginaOra()==='stats') renderStats();
 }
 ['visibilitychange','focus','pageshow'].forEach(e=>(e==='visibilitychange'?document:window).addEventListener(e,risveglia));
 setInterval(risveglia,60000);

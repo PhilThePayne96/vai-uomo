@@ -85,8 +85,8 @@ RIR e la nota dell'esercizio se l'avevi scritta.
 
 Quanto hai lavorato in un giorno, una settimana (dal lunedi'), un mese o un
 anno: volume, allenamenti, esercizi, serie, ripetizioni, giorni attivi, riposi e
-attivita' fuori scheda. Toccando un numero il grafico mostra quello, toccando una
-barra si apre quel giorno o quel mese.
+attivita' fuori scheda. Toccando un numero il grafico mostra quello. Passando il
+dito sulle barre si leggono i dati di quel giorno o mese, e con **Apri** ci si va.
 
 - **Solo le serie scritte.** "Esercizi" somma quelli di ogni seduta: lo stesso
   fatto due volte vale due
