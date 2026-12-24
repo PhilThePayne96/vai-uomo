@@ -56,8 +56,8 @@ nell'app e arriva da sola sul telefono con l'aggiornamento.
 
 - **Grafica nuova** (dal 24 dicembre 2026), stile "Bumper": marroni caldi, oro,
   colori dei bumper per i blocchi. Fatte le fondamenta (colori, caratteri, tema
-  chiaro e scuro, barra in basso), la Home e il Log. Da rifare una alla volta:
-  Schede, Statistiche, Progressi, Setup. Nel Log i campi delle serie chiuse
+  chiaro e scuro, barra in basso), la Home, il Log e le Schede. Da rifare una alla
+  volta: Statistiche, Progressi, Setup. Nel Log i campi delle serie chiuse
   restano nella pagina, nascosti: bozza e Salva leggono sempre tutte le serie
 - **File unico anche per la grafica**: con lo stile a parte, senza rete buona si
   potrebbe vedere la pagina nuova con lo stile vecchio
@@ -86,6 +86,7 @@ Le altre proposte del 24 dicembre 2026 sono applicate: numeri in
 - Tema chiaro: la fascia dell'orologio in alto resta nera, vedere se stona
 - Log: tasti + e - toccati in fretta, senza zoom, e la riga che si apre sotto il
   dito
+- Schede: giorni e "Come si fa" che si aprono, tasti BLK sotto il dito
 - Tastiera: gli apici nelle durate, e nessuno zoom toccando un campo
 - Swipe fra le pagine, fra le settimane sulle caselle della Home e fra i periodi
   sulla riga delle date di Statistiche

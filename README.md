@@ -234,6 +234,13 @@ I pulsanti Avanti, Riepilogo e Salva restano sempre visibili sopra la
 barra in basso. Gli esercizi fuori dalla sessione stanno chiusi dietro
 **Aggiungi altri esercizi**.
 
+## La pagina Schede
+
+I giorni partono chiusi e si aprono con un tocco. Ogni esercizio mostra le serie
+del blocco in corso e i quattro BLK; la nota su come si esegue sta dietro
+**Come si fa**. Quello che apri resta aperto finche' non cambi scheda. Nel
+CrossFit l'etichetta arancione dice i giorni in cui le gambe vanno leggere.
+
 ## Il blocco BLK: globale e per esercizio
 
 Il blocco globale si sceglie in Setup e vale per tutti. Nelle Schede puoi

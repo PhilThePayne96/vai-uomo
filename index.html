@@ -217,33 +217,38 @@ label{font-size:13px;color:var(--muted);margin-bottom:4px;display:block;font-wei
 .t2{font-size:13.5px;line-height:1.45;color:var(--muted)}
 
 /* SCHEDE */
-.top-tabs{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;padding-bottom:2px}
+.top-tabs{margin-bottom:12px;overflow-x:auto;scrollbar-width:none}
 .top-tabs::-webkit-scrollbar{display:none}
-.top-tab{padding:8px 16px;border-radius:22px;border:1px solid var(--border);background:var(--bg2);color:var(--muted);font-size:12px;font-weight:700;cursor:pointer;transition:all .15s;white-space:nowrap}
-.top-tab.active{background:var(--accent);color:var(--accink);border-color:var(--forte)}
-.sub-tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;padding-bottom:2px}
-.sub-tab{padding:6px 14px;border-radius:16px;border:1px solid var(--border);background:var(--bg3);color:var(--muted);font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;transition:all .15s}
-.sub-tab.active{background:var(--tinta);color:var(--forte);border-color:var(--forte)}
-
-/* GIORNO CARD */
+.seg.top-tabs button{flex:1 0 auto;padding:0 8px}
+.pillole:not([hidden]){display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.pillola{min-height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--border);background:var(--bg2);color:var(--muted);font:600 15px var(--font);cursor:pointer}
+.pillola.on{background:var(--tinta);color:var(--forte);border-color:var(--forte)}
+.blocco-ora{display:flex;align-items:center;gap:12px}
+.blocco-ora>svg{width:44px;height:44px;flex:none}
+.blocco-ora b{display:block;font:700 23px/1.15 var(--num)}
 .day-scheda{background:var(--bg2);border-radius:var(--r);overflow:hidden;margin-bottom:10px;border:1px solid var(--border)}
-.day-scheda-hdr{padding:14px 16px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;user-select:none}
-.day-scheda-hdr:active{opacity:.8}
-.day-scheda-title{font-size:15px;font-weight:700}
-.day-scheda-sub{font-size:11px;color:var(--muted);margin-top:2px}
-.day-scheda-body{border-top:1px solid var(--border);padding:14px 16px;display:none}
+.day-scheda-hdr{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;border:0;background:none;color:var(--text);font-family:var(--font);text-align:left;cursor:pointer}
+.day-scheda-hdr>span{flex:1;min-width:0}
+.day-scheda-hdr>.ico{color:var(--muted);transform:rotate(90deg)}
+.day-scheda-hdr[aria-expanded=true]>.ico{transform:rotate(-90deg)}
+.day-scheda-title{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font:700 23px/1.15 var(--num)}
+.day-scheda-title small{font:500 13px var(--font);color:var(--muted);white-space:nowrap}
+.day-scheda-hdr .t2{display:block;margin-top:4px}
+.gambe{display:block;font-size:13.5px;font-weight:700;color:var(--text2);margin-top:5px}
+.gambe.piano{color:var(--orange)}
+.day-scheda-body{border-top:1px solid var(--border);padding:0 16px;display:none}
 .day-scheda-body.open{display:block}
-
-/* EXERCISE ROW */
-.ex-row{padding:12px 0;border-bottom:1px solid var(--border)}
+.ex-row{padding:16px 0;border-bottom:1px solid var(--border)}
 .ex-row:last-child{border-bottom:none}
-.ex-row-name{font-size:13px;font-weight:600}
-.ex-row-meta{font-size:11px;color:var(--muted);margin-top:2px;line-height:1.5}
-.ex-row-blk{display:inline-block;padding:2px 8px;border-radius:5px;font-size:11px;font-weight:700;margin-top:5px}
-.ex-vid{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--forte);text-decoration:none;font-weight:600}
-.ex-vid:active{opacity:.6}
-.ex-row-note{font-size:11px;color:var(--muted);font-style:italic;margin-top:5px;line-height:1.5;display:block}
-.ex-row-note.closed{display:none}
+.ex-row .t1{font-size:17px}
+.ex-row-ora{font:700 26px/1.15 var(--num);margin:5px 0 3px}
+.ex-row-note{font-size:14.5px;line-height:1.5;color:var(--text2);margin:2px 0 10px}
+.blk-tasti{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.blk-tasti.lunghi{grid-template-columns:1fr}
+.ex-row-blk{min-height:48px;min-width:0;padding:6px 11px;border:0;border-radius:12px;background:var(--bg3);color:var(--text2);font:600 14.5px/1.25 var(--font);text-align:left;cursor:pointer}
+.ex-row-blk small{display:block;font-size:13px;font-weight:700}
+.ex-row-blk.on{color:var(--accink);font-weight:700}
+.ex-row-blk.on small{color:inherit}
 
 /* LOG */
 .log-step{display:none}.log-step.active{display:block}
@@ -265,7 +270,10 @@ label{font-size:13px;color:var(--muted);margin-bottom:4px;display:block;font-wei
 .avanza .qui{background:var(--warm)}.avanza .fatto{background:var(--forte)}
 .riga-ex{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:10px 0 6px}
 .riga-ex .badge{font-size:14.5px;padding:7px 13px}
-.riga-ex .ex-vid{min-height:44px;padding:0 15px 0 12px;gap:7px;border-radius:22px;background:var(--bg3);font-size:14px}
+.ex-vid,.come{display:inline-flex;align-items:center;min-height:44px;padding:0 15px 0 12px;gap:7px;border:0;border-radius:22px;background:var(--bg3);color:var(--forte);font:600 14px var(--font);text-decoration:none;cursor:pointer}
+.come{color:var(--text);padding:0 12px 0 15px}
+.come .ico{width:17px;height:17px;transform:rotate(90deg)}
+.come[aria-expanded=true] .ico{transform:rotate(-90deg)}
 .avviso{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:14px;font-weight:600;color:var(--orange)}
 .ultima{display:flex;gap:10px;margin:12px 2px;font-size:14px;line-height:1.45}
 .ultima .ico{color:var(--muted);margin-top:1px}
@@ -316,6 +324,8 @@ label{font-size:13px;color:var(--muted);margin-bottom:4px;display:block;font-wei
 
 /* STATISTICHE */
 .st-tipi{display:flex;gap:6px;margin-bottom:12px}
+.sub-tab{border-radius:16px;border:1px solid var(--border);background:var(--bg3);color:var(--muted);font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
+.sub-tab.active{background:var(--tinta);color:var(--forte);border-color:var(--forte)}
 .st-tipi .sub-tab{flex:1;padding:8px 2px;text-align:center;font-family:var(--font)}
 #page-stats .wk-nav h3{color:var(--text);font-size:13px;text-transform:none;letter-spacing:0}
 #stNext:disabled{opacity:.3;cursor:default}
@@ -454,8 +464,8 @@ label{font-size:13px;color:var(--muted);margin-bottom:4px;display:block;font-wei
 <!-- SCHEDE -->
 <div id="page-schede" class="page">
   <div class="hrow"><h1>Schede</h1></div>
-  <div class="top-tabs" id="topTabs"></div>
-  <div class="sub-tabs" id="subTabs" style="display:none"></div>
+  <div class="seg top-tabs" id="topTabs"></div>
+  <div class="pillole" id="subTabs" hidden></div>
   <div id="schedaContent"></div>
 </div>
 
@@ -643,19 +653,19 @@ const SCHEDE = {
               {id:"bb_hammer_lun", name:"Curl Hammer Bicipiti in piedi alternati", target:"Bicipite brachiale + avambraccio", peso:"DB 10 kg (BLK1-3) / 16 kg (BLK4)", note:"Per braccio. Presa neutra, pollice in su, alterna le braccia. Rec. 60''.", blk:{"1":"2×10 10kg","2":"3×10 10kg","3":"3×12 10kg","4":"3×10 16kg"}, vid:"https://www.youtube.com/results?search_query=alternating+dumbbell+hammer+curl"},
               {id:"bb_alzlat_lun", name:"Alzate Laterali sopra spalle su panca 70°", target:"Deltoide medio", peso:"DB 6 kg (BLK1-2) / 10 kg (BLK3-4)", note:"Seduto su panca a 70°, mignolo in alto, porta i DB sopra le spalle. Rec. 60''. Esercizio chiave per la larghezza delle spalle.", blk:{"1":"2×12 6kg","2":"3×12 6kg","3":"3×10 10kg","4":"3×12 10kg+myo"}, vid:"https://www.youtube.com/watch?v=3VcKaXpzqRo"},
               {id:"bb_crocinv_lun", name:"Croci Inverse su panca 30-40°", target:"Deltoide posteriore + romboide", peso:"DB 6 kg (BLK1-2) / 10 kg (BLK3-4)", note:"Pancia sulla panca inclinata, apri le braccia lateralmente. Rec. 60''. Fondamentale per bilanciare le spalle.", blk:{"1":"2×12 6kg","2":"3×12 6kg","3":"3×10 10kg","4":"3×12 10kg"}, vid:"https://www.youtube.com/results?search_query=incline+bench+reverse+fly+dumbbell"},
-              {id:"bb_shrug_lun", name:"Shrug DB seduto su panca 70°", target:"Trapezio superiore", peso:"DB 16 kg (BLK1-3) / 25 kg (BLK4)", note:"Spostato dal giovedi', che con le spinte inclinate sarebbe diventato il giorno piu' lungo. Seduto, alzate le spalle verso le orecchie, tieni 1'', scendi lento. Rec. 60''.", blk:{"1":"2×12 16kg","2":"3×12 16kg","3":"3×18 16kg","4":"3×15 25kg"}, vid:"https://www.youtube.com/results?search_query=seated+dumbbell+shrug"},
+              {id:"bb_shrug_lun", name:"Shrug DB seduto su panca 70°", target:"Trapezio superiore", peso:"DB 16 kg (BLK1-3) / 25 kg (BLK4)", note:"Spostato dal giovedì, che con le spinte inclinate sarebbe diventato il giorno più lungo. Seduto, alzate le spalle verso le orecchie, tieni 1'', scendi lento. Rec. 60''.", blk:{"1":"2×12 16kg","2":"3×12 16kg","3":"3×18 16kg","4":"3×15 25kg"}, vid:"https://www.youtube.com/results?search_query=seated+dumbbell+shrug"},
             ]},
 
           { giorno:"MARTEDÌ", sessione:"bb_mar", colore:"#1a0a1a",
             note:"💪 Petto + Schiena + Spalle — Warm-up polpacci · Spinte + Croci · due Rematori + Pullover · Alzate laterali",
             exs:[
               {id:"bb_wup_mar", name:"Warm-up — Calf Raise in piedi con DB", target:"Gastrocnemio + soleo", peso:"Corpo libero (BLK1) / DB 16 kg (BLK2-3) / 25 kg (BLK4), uno per mano", note:"Calf Raise in piedi, DB ai fianchi. Pausa 2'' in cima, discesa 3'' controllata. Rec. 30''. In piedi attiva il gastrocnemio, il muscolo più visibile del polpaccio.", blk:{"1":"3×15 corpo libero","2":"3×15 DB 16kg","3":"3×20 DB 16kg","4":"3×20 DB 25kg"}, vid:"https://www.youtube.com/results?search_query=standing+dumbbell+calf+raise"},
-              {id:"bb_spinte_mar", name:"Spinte su panca 0° (Press piana DB)", target:"Petto medio + tricipite", peso:"DB 16 kg (BLK1-3) / 25 kg (BLK4)", note:"Panca piatta, abbassa i DB a livello del petto, spingi. Rec. 90''. Esercizio pesante: fallo fresco. A fine BLK3 prova una serie a 25 kg, e da li' decidi se al BLK4 ci passi.", blk:{"1":"2×10 16kg","2":"3×10 16kg","3":"3×15 16kg","4":"3×10 25kg"}, vid:"https://www.youtube.com/watch?v=VmB1G1K7v94"},
-              {id:"bb_croci_mar", name:"Croci su panca 0°/30°", target:"Petto isolamento", peso:"DB 10 kg (BLK1-2) / 16 kg (BLK3-4)", note:"Gomiti morbidi, arco ampio, stop alla linea delle spalle. Si parte a 10 kg in fascia alta: le croci caricano la spalla nel punto di massimo allungamento, e 12-15 rip. danno piu' stimolo di 6 rip. pesanti. I 16 kg rientrano dal BLK3. Rec. 60''.", blk:{"1":"2×12 10kg","2":"3×15 10kg","3":"3×8 16kg","4":"3×10 16kg"}, vid:"https://www.youtube.com/watch?v=eozdVDA78K0"},
-              {id:"bb_rematore_mar", name:"Rematore DB un braccio su panca 30°", target:"Dorsale + romboide + bicipite", peso:"DB 16 kg (BLK1-3) / 25 kg (BLK4)", note:"Per braccio. Panca a 30°, petto appoggiato. Tira il gomito verso il soffitto, pausa 1'' in cima. Il salto 16→25 e' grosso: al BLK3 si sale di ripetizioni, non di carico. Rec. 75''.", blk:{"1":"2×8 16kg","2":"3×8 16kg","3":"3×12 16kg","4":"3×8 25kg"}, vid:"https://www.youtube.com/results?search_query=one+arm+chest+supported+dumbbell+row"},
-              {id:"bb_rem_bil_mar", name:"Rematore bilaterale busto inclinato (2 DB)", target:"Dorsale + romboide + trapezio medio", peso:"DB 16 kg (BLK1-2) / 25 kg (BLK3-4)", note:"NUOVO. Due manubri, busto a 45°, schiena neutra, tira i gomiti verso l'anca, pausa 1'' in alto. E' il tirare orizzontale pesante che serve allo spessore: con due DB si carica il doppio di un rematore a un braccio. Rec. 90''.", blk:{"1":"2×10 16kg","2":"3×10 16kg","3":"3×8 25kg","4":"3×10 25kg"}, vid:"https://www.youtube.com/results?search_query=dumbbell+bent+over+row+two+arms"},
+              {id:"bb_spinte_mar", name:"Spinte su panca 0° (Press piana DB)", target:"Petto medio + tricipite", peso:"DB 16 kg (BLK1-3) / 25 kg (BLK4)", note:"Panca piatta, abbassa i DB a livello del petto, spingi. Rec. 90''. Esercizio pesante: fallo fresco. A fine BLK3 prova una serie a 25 kg, e da lì decidi se al BLK4 ci passi.", blk:{"1":"2×10 16kg","2":"3×10 16kg","3":"3×15 16kg","4":"3×10 25kg"}, vid:"https://www.youtube.com/watch?v=VmB1G1K7v94"},
+              {id:"bb_croci_mar", name:"Croci su panca 0°/30°", target:"Petto isolamento", peso:"DB 10 kg (BLK1-2) / 16 kg (BLK3-4)", note:"Gomiti morbidi, arco ampio, stop alla linea delle spalle. Si parte a 10 kg in fascia alta: le croci caricano la spalla nel punto di massimo allungamento, e 12-15 rip. danno più stimolo di 6 rip. pesanti. I 16 kg rientrano dal BLK3. Rec. 60''.", blk:{"1":"2×12 10kg","2":"3×15 10kg","3":"3×8 16kg","4":"3×10 16kg"}, vid:"https://www.youtube.com/watch?v=eozdVDA78K0"},
+              {id:"bb_rematore_mar", name:"Rematore DB un braccio su panca 30°", target:"Dorsale + romboide + bicipite", peso:"DB 16 kg (BLK1-3) / 25 kg (BLK4)", note:"Per braccio. Panca a 30°, petto appoggiato. Tira il gomito verso il soffitto, pausa 1'' in cima. Il salto 16→25 è grosso: al BLK3 si sale di ripetizioni, non di carico. Rec. 75''.", blk:{"1":"2×8 16kg","2":"3×8 16kg","3":"3×12 16kg","4":"3×8 25kg"}, vid:"https://www.youtube.com/results?search_query=one+arm+chest+supported+dumbbell+row"},
+              {id:"bb_rem_bil_mar", name:"Rematore bilaterale busto inclinato (2 DB)", target:"Dorsale + romboide + trapezio medio", peso:"DB 16 kg (BLK1-2) / 25 kg (BLK3-4)", note:"NUOVO. Due manubri, busto a 45°, schiena neutra, tira i gomiti verso l'anca, pausa 1'' in alto. È il tirare orizzontale pesante che serve allo spessore: con due DB si carica il doppio di un rematore a un braccio. Rec. 90''.", blk:{"1":"2×10 16kg","2":"3×10 16kg","3":"3×8 25kg","4":"3×10 25kg"}, vid:"https://www.youtube.com/results?search_query=dumbbell+bent+over+row+two+arms"},
               {id:"bb_pullover_mar", name:"Pullover DB su panca", target:"Dorsale + petto basso", peso:"DB 16 kg (BLK1-3) / 25 kg (BLK4)", note:"Panca trasversale, DB sopra il petto, scendi dietro la testa con braccia tese. Rec. 60''.", blk:{"1":"2×10 16kg","2":"3×12 16kg","3":"3×15 16kg","4":"3×10 25kg"}, vid:"https://www.youtube.com/results?search_query=dumbbell+pullover+tecnica"},
-              {id:"bb_alzlat_lean_mar", name:"Alzate Laterali in piedi a un braccio", target:"Deltoide medio", peso:"DB 6 kg (BLK1-2) / 10 kg (BLK3-4)", note:"Al posto dell'Incline Front Raise: l'anteriore lavora gia' con le spinte e con il press del giovedi', il laterale e' la priorita'. Una mano a un appoggio, prima tutte le ripetizioni con un braccio e poi l'altro. Busto un poco inclinato avanti, gomito morbido, mignolo in alto, stop a livello spalla. Quando le 15 a 6 kg diventano facili, inclinarsi via dall'appoggio (lean-away) la rende piu' dura senza cambiare peso. Rec. 60''.", blk:{"1":"2×15 6kg","2":"3×15 6kg","3":"3×12 10kg","4":"3×15 10kg"}, vid:"https://www.youtube.com/watch?v=3VcKaXpzqRo"},
+              {id:"bb_alzlat_lean_mar", name:"Alzate Laterali in piedi a un braccio", target:"Deltoide medio", peso:"DB 6 kg (BLK1-2) / 10 kg (BLK3-4)", note:"Al posto dell'Incline Front Raise: l'anteriore lavora già con le spinte e con il press del giovedì, il laterale è la priorità. Una mano a un appoggio, prima tutte le ripetizioni con un braccio e poi l'altro. Busto un poco inclinato avanti, gomito morbido, mignolo in alto, stop a livello spalla. Quando le 15 a 6 kg diventano facili, inclinarsi via dall'appoggio (lean-away) la rende più dura senza cambiare peso. Rec. 60''.", blk:{"1":"2×15 6kg","2":"3×15 6kg","3":"3×12 10kg","4":"3×15 10kg"}, vid:"https://www.youtube.com/watch?v=3VcKaXpzqRo"},
             ]},
 
           { giorno:"GIOVEDÌ", sessione:"bb_gio", colore:"#0a1a1a",
@@ -664,20 +674,20 @@ const SCHEDE = {
               {id:"bb_wup_gio", name:"Warm-up — Rotazioni pesi su mani", target:"Avambracci", peso:"DB 16 kg", note:"Rotazioni in pronazione e supinazione. Rec. 30''.", blk:{"1":"2×20 16kg","2":"3×20 16kg","3":"3×20 16kg","4":"3×25 16kg"}, vid:"https://www.youtube.com/results?search_query=dumbbell+wrist+pronation+supination"},
               {id:"bb_press_gio", name:"Press Spalle su panca 60-70°", target:"Deltoide anteriore + medio", peso:"DB 16 kg (BLK1-3) / 25 kg (BLK4)", note:"Panca a 60-70°, premi i DB sopra la testa. Rec. 90''. Esercizio base spalle.", blk:{"1":"2×10 16kg","2":"3×10 16kg","3":"3×15 16kg","4":"3×10 25kg"}, vid:"https://www.youtube.com/results?search_query=seated+dumbbell+shoulder+press+tecnica"},
               {id:"bb_alzlat2_gio", name:"Alzate Laterali in piedi", target:"Deltoide medio", peso:"DB 6 kg (BLK1-2) / 10 kg (BLK3-4)", note:"Busto leggermente inclinato avanti, gomiti morbidi. Rec. 60''. Variante rispetto a lunedì.", blk:{"1":"2×12 6kg","2":"3×12 6kg","3":"3×10 10kg","4":"3×12 10kg"}, vid:"https://www.youtube.com/watch?v=3VcKaXpzqRo"},
-              {id:"bb_spinte_inc_gio", name:"Spinte su panca inclinata 30° (DB)", target:"Petto alto + deltoide anteriore + tricipite", peso:"DB 16 kg (BLK1-3) / 25 kg (BLK4)", note:"NUOVO, al posto delle Alzate frontali. Il petto passa a due sedute a settimana (martedi' e giovedi') e la parte alta prima non aveva niente; l'anteriore lavora qui e nel press, non serve isolarlo. Dopo le alzate laterali, cosi' l'anteriore riposa fra le due spinte. Panca a 30°, gomiti a 45°, scendi fino a sentire lo stretch sul petto, pausa 1'' in basso. Rec. 90''. A fine BLK3 prova una serie a 25 kg, e da li' decidi se al BLK4 ci passi.", blk:{"1":"2×10 16kg","2":"3×10 16kg","3":"3×12 16kg","4":"3×8 25kg"}, vid:"https://www.youtube.com/results?search_query=incline+dumbbell+press+30+degrees"},
+              {id:"bb_spinte_inc_gio", name:"Spinte su panca inclinata 30° (DB)", target:"Petto alto + deltoide anteriore + tricipite", peso:"DB 16 kg (BLK1-3) / 25 kg (BLK4)", note:"NUOVO, al posto delle Alzate frontali. Il petto passa a due sedute a settimana (martedì e giovedì) e la parte alta prima non aveva niente; l'anteriore lavora qui e nel press, non serve isolarlo. Dopo le alzate laterali, così l'anteriore riposa fra le due spinte. Panca a 30°, gomiti a 45°, scendi fino a sentire lo stretch sul petto, pausa 1'' in basso. Rec. 90''. A fine BLK3 prova una serie a 25 kg, e da lì decidi se al BLK4 ci passi.", blk:{"1":"2×10 16kg","2":"3×10 16kg","3":"3×12 16kg","4":"3×8 25kg"}, vid:"https://www.youtube.com/results?search_query=incline+dumbbell+press+30+degrees"},
               {id:"bb_crocinv2_gio", name:"Croci Inverse panca 30-40°", target:"Deltoide posteriore + schiena alta", peso:"DB 6 kg (BLK1-3) / 10 kg (BLK4)", note:"Pancia sulla panca, apri lateralmente. Rec. 60''. Bilancia il lavoro delle spalle anteriori.", blk:{"1":"2×12 6kg","2":"3×15 6kg","3":"3×18 6kg","4":"3×10 10kg"}, vid:"https://www.youtube.com/results?search_query=incline+bench+reverse+fly+dumbbell"},
-              {id:"bb_clown_gio", name:"Clown Curl su panca", target:"Bicipite in allungamento", peso:"DB 6 kg", note:"Sdraiato sulla panca piana, un manubrio per mano, braccia distese in basso fino a sfiorare terra. Porta i pesi verso le spalle con le due braccia insieme, poi scendi lento fino in fondo. Se la spalla tira, fermati piu' in alto. Rec. 60''. Mantieni per toccare anche bicipiti.", blk:{"1":"2×10 6kg","2":"3×12 6kg","3":"3×15 6kg","4":"3×15 6kg+myo"}, vid:"https://www.youtube.com/watch?v=kSDRUnjg3xE&t=150s"},
-              {id:"bb_french_gio", name:"French Press seduto su panca 90° (1 DB)", target:"Tricipite lungo", peso:"DB 10 kg (BLK1-2) / 16 kg (BLK3-4)", note:"NUOVO. Un manubrio a due mani sopra la testa, schiena appoggiata alla panca a 90°, scendi dietro la nuca con i gomiti stretti. Serve a portare i tricipiti a due sedute a settimana come i bicipiti: prima erano solo al lunedi'. Rec. 75''.", blk:{"1":"2×12 10kg","2":"3×12 10kg","3":"3×10 16kg","4":"3×12 16kg"}, vid:"https://www.youtube.com/results?search_query=seated+overhead+dumbbell+triceps+extension"},
+              {id:"bb_clown_gio", name:"Clown Curl su panca", target:"Bicipite in allungamento", peso:"DB 6 kg", note:"Sdraiato sulla panca piana, un manubrio per mano, braccia distese in basso fino a sfiorare terra. Porta i pesi verso le spalle con le due braccia insieme, poi scendi lento fino in fondo. Se la spalla tira, fermati più in alto. Rec. 60''. Mantieni per toccare anche bicipiti.", blk:{"1":"2×10 6kg","2":"3×12 6kg","3":"3×15 6kg","4":"3×15 6kg+myo"}, vid:"https://www.youtube.com/watch?v=kSDRUnjg3xE&t=150s"},
+              {id:"bb_french_gio", name:"French Press seduto su panca 90° (1 DB)", target:"Tricipite lungo", peso:"DB 10 kg (BLK1-2) / 16 kg (BLK3-4)", note:"NUOVO. Un manubrio a due mani sopra la testa, schiena appoggiata alla panca a 90°, scendi dietro la nuca con i gomiti stretti. Serve a portare i tricipiti a due sedute a settimana come i bicipiti: prima erano solo al lunedì. Rec. 75''.", blk:{"1":"2×12 10kg","2":"3×12 10kg","3":"3×10 16kg","4":"3×12 16kg"}, vid:"https://www.youtube.com/results?search_query=seated+overhead+dumbbell+triceps+extension"},
             ]},
 
           { giorno:"VENERDÌ", sessione:"bb_ven", colore:"#0a0a1a",
             note:"💪 Gambe + Core — Warm-up polpacci · Squat + Stacchi + Core · Alzate laterali leggere",
             exs:[
               {id:"bb_wup_ven", name:"Warm-up — Calf Raise in piedi con DB", target:"Gastrocnemio (riscaldamento)", peso:"Corpo libero (BLK1) / DB 16 kg (BLK2-3) / 25 kg (BLK4), uno per mano", note:"Calf Raise in piedi, DB ai fianchi. Pausa 2'' in cima, discesa 3'' controllata. Rec. 30''.", blk:{"1":"3×15 corpo libero","2":"3×15 DB 16kg","3":"3×20 DB 16kg","4":"3×20 DB 25kg"}, vid:"https://www.youtube.com/results?search_query=standing+dumbbell+calf+raise"},
-              {id:"bb_squat_ven", name:"Goblet Squat con KB — discesa lenta e pausa", target:"Quadricipiti + glutei", peso:"KB 24 kg (BLK1-3) / KB 40 kg (BLK4)", note:"KB in posizione goblet al petto: piu' stabile di due manubri e con una scala di carico vera (24 → 40). Discesa 3'', pausa 1'' in fondo, risalita esplosiva. Rec. 90''. Max 45° di flessione se da' fastidio.", blk:{"1":"2×8 KB24","2":"3×8 KB24","3":"3×10 KB24","4":"3×6 KB40"}, vid:"https://www.youtube.com/results?search_query=kettlebell+goblet+squat"},
+              {id:"bb_squat_ven", name:"Goblet Squat con KB — discesa lenta e pausa", target:"Quadricipiti + glutei", peso:"KB 24 kg (BLK1-3) / KB 40 kg (BLK4)", note:"KB in posizione goblet al petto: più stabile di due manubri e con una scala di carico vera (24 → 40). Discesa 3'', pausa 1'' in fondo, risalita esplosiva. Rec. 90''. Max 45° di flessione se dà fastidio.", blk:{"1":"2×8 KB24","2":"3×8 KB24","3":"3×10 KB24","4":"3×6 KB40"}, vid:"https://www.youtube.com/results?search_query=kettlebell+goblet+squat"},
               {id:"bb_rum_ven", name:"Stacchi Rumeni DB/KB — Femorali", target:"Femorali + glutei", peso:"DB 16 kg (BLK1-3) / KB 40 kg (BLK4)", note:"Schiena neutra, i pesi scorrono lungo le gambe fino a sentire lo stretch sui femorali. Non bloccare le ginocchia. Rec. 90''.", blk:{"1":"2×10 16kg","2":"3×10 16kg","3":"3×12 16kg","4":"3×10 KB40"}, vid:"https://www.youtube.com/results?search_query=dumbbell+romanian+deadlift"},
               {id:"bb_plank_ven", name:"Plank frontale", target:"Core", peso:"Corpo libero", note:"Gomiti sotto le spalle, bacino in linea, respira. Rec. 45''. Core statico, nessun carico sul ginocchio.", blk:{"1":"2×30'' corpo libero","2":"3×40'' corpo libero","3":"3×45'' corpo libero","4":"3×60'' corpo libero"}, vid:"https://www.youtube.com/results?search_query=plank+frontale+tecnica"},
-              {id:"bb_crunch_ven", name:"Crunch", target:"Core", peso:"Corpo libero", note:"Lento e controllato, non tirare col collo. Rec. 45''. Si puo' alternare al plank, una serie e una.", blk:{"1":"2×10 corpo libero","2":"3×12 corpo libero","3":"3×15 corpo libero","4":"3×20 corpo libero"}, vid:"https://www.youtube.com/results?search_query=crunch+tecnica+addominali"},
+              {id:"bb_crunch_ven", name:"Crunch", target:"Core", peso:"Corpo libero", note:"Lento e controllato, non tirare col collo. Rec. 45''. Si può alternare al plank, una serie e una.", blk:{"1":"2×10 corpo libero","2":"3×12 corpo libero","3":"3×15 corpo libero","4":"3×20 corpo libero"}, vid:"https://www.youtube.com/results?search_query=crunch+tecnica+addominali"},
               {id:"bb_alzlat_light_ven", name:"Alzate Laterali leggere — chiusura spalle", target:"Deltoide medio", peso:"DB 6 kg (BLK1-3) / 10 kg (BLK4)", note:"Solo mantenimento: peso leggero fino al BLK3, i 10 kg solo al BLK4. Chiusura settimanale.", blk:{"1":"2×12 6kg","2":"2×15 6kg","3":"3×15 6kg","4":"3×15 10kg"}, vid:"https://www.youtube.com/watch?v=3VcKaXpzqRo"},
             ]},
 
@@ -708,7 +718,7 @@ const SCHEDE = {
             exs:[
               {id:"wup_calf_pom_lun", name:"Warm-up — Calf Raise in piedi con DB", target:"Gastrocnemio (riscaldamento)", peso:"Corpo libero (BLK1) / DB 16 kg (BLK2-3) / 25 kg (BLK4), uno per mano", note:"Calf Raise in piedi, DB ai fianchi. Pausa 2'' in cima, discesa 3'' controllata. Rec. 30''.", blk:{"1":"3×15 corpo libero","2":"3×15 DB 16kg","3":"3×20 DB 16kg","4":"3×20 DB 25kg"}, vid:"https://www.youtube.com/results?search_query=standing+dumbbell+calf+raise"},
               {id:"press_sp_p_lun", name:"Press Spalle DB su panca 60-70°", target:"Deltoide anteriore + medio", peso:"DB 16 kg (BLK1-3) / 25 kg (BLK4)", note:"Seduto su panca a 60-70°, DB ai lati delle orecchie, spingi verso l'alto fino a braccia quasi tese. Rec. 75''. Stimolo diverso dalle alzate laterali di stamattina: qui il deltoide spinge invece di alzare.", blk:{"1":"2×10 16kg","2":"3×10 16kg","3":"3×15 16kg","4":"3×10 25kg"}, vid:"https://www.youtube.com/results?search_query=seated+dumbbell+shoulder+press+tecnica"},
-              {id:"spinte_p_lun", name:"Spinte su panca 0° (Press piana DB)", target:"Petto medio + tricipite", peso:"DB 16 kg (BLK1-3) / 25 kg (BLK4)", note:"Panca piatta, abbassa i DB a petto, spingi. Rec. 90''. A fine BLK3 prova una serie a 25 kg, e da li' decidi se al BLK4 ci passi.", blk:{"1":"2×10 16kg","2":"3×10 16kg","3":"3×15 16kg","4":"3×10 25kg"}, vid:"https://www.youtube.com/watch?v=VmB1G1K7v94"},
+              {id:"spinte_p_lun", name:"Spinte su panca 0° (Press piana DB)", target:"Petto medio + tricipite", peso:"DB 16 kg (BLK1-3) / 25 kg (BLK4)", note:"Panca piatta, abbassa i DB a petto, spingi. Rec. 90''. A fine BLK3 prova una serie a 25 kg, e da lì decidi se al BLK4 ci passi.", blk:{"1":"2×10 16kg","2":"3×10 16kg","3":"3×15 16kg","4":"3×10 25kg"}, vid:"https://www.youtube.com/watch?v=VmB1G1K7v94"},
               {id:"rematore_p_lun", name:"Rematore DB alternato su panca 30°", target:"Dorsale + romboide + bicipite", peso:"DB 16 kg (BLK1-3) / 25 kg (BLK4)", note:"Per braccio. Panca a 30°, petto appoggiato. A panca quasi piatta si può spingere più peso: fino a 25 kg. Tira il gomito verso il soffitto, pausa 1'' in cima. Rec. 75''.", blk:{"1":"2×8 16kg","2":"3×8 16kg","3":"3×12 16kg","4":"3×10 25kg"}, vid:"https://www.youtube.com/results?search_query=one+arm+chest+supported+dumbbell+row"},
             ]},
 
@@ -726,8 +736,8 @@ const SCHEDE = {
             exs:[
               {id:"wup_calf_pom_mar", name:"Warm-up — Calf Raise in piedi con DB", target:"Gastrocnemio (riscaldamento)", peso:"Corpo libero (BLK1) / DB 16 kg (BLK2-3) / 25 kg (BLK4), uno per mano", note:"Calf Raise in piedi, DB ai fianchi. Pausa 2'' in cima, discesa 3'' controllata. Rec. 30''.", blk:{"1":"3×15 corpo libero","2":"3×15 DB 16kg","3":"3×20 DB 16kg","4":"3×20 DB 25kg"}, vid:"https://www.youtube.com/results?search_query=standing+dumbbell+calf+raise"},
               {id:"shrug_p_mar", name:"Shrug DB seduto su panca 70°", target:"Trapezio superiore", peso:"DB 16 kg (BLK1-3) / 25 kg (BLK4)", note:"Spalle verso orecchie, tieni 1'', scendi lento. Rec. 60''.", blk:{"1":"2×12 16kg","2":"3×12 16kg","3":"3×18 16kg","4":"3×15 25kg"}, vid:"https://www.youtube.com/results?search_query=seated+dumbbell+shrug"},
-              {id:"alzlat_lean_p_mar", name:"Alzate Laterali in piedi a un braccio", target:"Deltoide medio", peso:"DB 6 kg (BLK1-2) / 10 kg (BLK3-4)", note:"Sostituisce il Press Spalle presa chiusa: l'anteriore prendeva quanto il laterale, e il laterale e' la priorita'. Una mano a un appoggio, prima tutte le ripetizioni con un braccio e poi l'altro. Busto un poco inclinato avanti, gomito morbido, mignolo in alto, stop a livello spalla. Quando le 15 a 6 kg diventano facili, inclinarsi via dall'appoggio (lean-away) la rende piu' dura senza cambiare peso. Rec. 60''.", blk:{"1":"2×15 6kg","2":"3×15 6kg","3":"3×12 10kg","4":"3×15 10kg"}, vid:"https://www.youtube.com/watch?v=3VcKaXpzqRo"},
-              {id:"rematore50_p_mar", name:"Rematore bilaterale DB su panca 50°", target:"Dorsale medio + trapezio medio", peso:"2 DB 16 kg (BLK1-3) / 2 DB 25 kg (BLK4)", note:"A due braccia insieme, un manubrio per mano, petto appoggiato. Panca a 50° (piu' verticale): controllo tecnico superiore, carico minore rispetto al 30°. Tira verso i fianchi, gomiti a 90°, pausa 1'' in alto. E' il rematore bilaterale della settimana: l'altro e' a un braccio. Rec. 75''.", blk:{"1":"2×12 16kg","2":"3×12 16kg","3":"3×15 16kg","4":"3×12 25kg"}, vid:"https://www.youtube.com/results?search_query=chest+supported+dumbbell+row"},
+              {id:"alzlat_lean_p_mar", name:"Alzate Laterali in piedi a un braccio", target:"Deltoide medio", peso:"DB 6 kg (BLK1-2) / 10 kg (BLK3-4)", note:"Sostituisce il Press Spalle presa chiusa: l'anteriore prendeva quanto il laterale, e il laterale è la priorità. Una mano a un appoggio, prima tutte le ripetizioni con un braccio e poi l'altro. Busto un poco inclinato avanti, gomito morbido, mignolo in alto, stop a livello spalla. Quando le 15 a 6 kg diventano facili, inclinarsi via dall'appoggio (lean-away) la rende più dura senza cambiare peso. Rec. 60''.", blk:{"1":"2×15 6kg","2":"3×15 6kg","3":"3×12 10kg","4":"3×15 10kg"}, vid:"https://www.youtube.com/watch?v=3VcKaXpzqRo"},
+              {id:"rematore50_p_mar", name:"Rematore bilaterale DB su panca 50°", target:"Dorsale medio + trapezio medio", peso:"2 DB 16 kg (BLK1-3) / 2 DB 25 kg (BLK4)", note:"A due braccia insieme, un manubrio per mano, petto appoggiato. Panca a 50° (più verticale): controllo tecnico superiore, carico minore rispetto al 30°. Tira verso i fianchi, gomiti a 90°, pausa 1'' in alto. È il rematore bilaterale della settimana: l'altro è a un braccio. Rec. 75''.", blk:{"1":"2×12 16kg","2":"3×12 16kg","3":"3×15 16kg","4":"3×12 25kg"}, vid:"https://www.youtube.com/results?search_query=chest+supported+dumbbell+row"},
             ]},
 
           { giorno:"GIOVEDÌ – Mattina", sessione:"bb_mat_gio", colore:"#0a1a1a",
@@ -744,8 +754,8 @@ const SCHEDE = {
             exs:[
               {id:"wup_calf_pom_gio", name:"Warm-up — Calf Raise in piedi con DB", target:"Gastrocnemio (riscaldamento)", peso:"Corpo libero (BLK1) / DB 16 kg (BLK2-3) / 25 kg (BLK4), uno per mano", note:"Calf Raise in piedi, DB ai fianchi. Pausa 2'' in cima, discesa 3'' controllata. Rec. 30''.", blk:{"1":"3×15 corpo libero","2":"3×15 DB 16kg","3":"3×20 DB 16kg","4":"3×20 DB 25kg"}, vid:"https://www.youtube.com/results?search_query=standing+dumbbell+calf+raise"},
               {id:"alzlat_pip_p_gio", name:"Alzate Laterali in piedi variante", target:"Deltoide medio", peso:"DB 6 kg (BLK1-2) / 10 kg (BLK3-4)", note:"Busto inclinato avanti 15-20°, gomiti morbidi. Questa inclinazione sposta il carico verso la parte media del deltoide rispetto all'alzata in posizione eretta. Rec. 60''.", blk:{"1":"2×15 6kg","2":"3×15 6kg","3":"3×10 10kg","4":"3×12 10kg+myo"}, vid:"https://www.youtube.com/watch?v=3VcKaXpzqRo"},
-              {id:"spinte_inc_p_gio", name:"Spinte su panca inclinata 30° (DB)", target:"Petto alto + tricipite", peso:"DB 16 kg (BLK1-3) / 25 kg (BLK4)", note:"NUOVO. Panca a 30°, gomiti a 45°, scendi fino a sentire lo stretch sul petto, pausa 1'' in basso. E' la seconda spinta della settimana: prima il petto aveva un solo press. Rec. 90''. A fine BLK3 prova una serie a 25 kg, e da li' decidi se al BLK4 ci passi.", blk:{"1":"2×10 16kg","2":"3×10 16kg","3":"3×12 16kg","4":"3×8 25kg"}, vid:"https://www.youtube.com/results?search_query=incline+dumbbell+press+30+degrees"},
-              {id:"pullover_p_gio", name:"Pullover DB su panca", target:"Dorsale (ampiezza) + petto basso", peso:"DB 16 kg (BLK1-3) / 25 kg (BLK4)", note:"Sostituisce il Rematore 30°: il dorso aveva tre rematori e nessun movimento verticale, e con questa attrezzatura il pullover e' l'unico sostituto delle trazioni. Come si fa: sdraiato di schiena sulla panca piana, un solo manubrio tenuto a due mani (palmi contro il disco superiore, pollici incrociati) sopra il petto, braccia quasi tese. Scendi lento ad arco dietro la testa finche' senti tirare sotto le ascelle, senza inarcare la schiena ne' aprire le costole; poi risali tirando con i gomiti fino sopra il petto, non oltre. Gomiti leggermente piegati e fissi per tutto il movimento. Se la spalla da' fastidio in fondo, accorcia la discesa. Rec. 75''.", blk:{"1":"2×12 16kg","2":"3×12 16kg","3":"3×15 16kg","4":"3×10 25kg"}, vid:"https://www.youtube.com/results?search_query=dumbbell+pullover+tecnica"},
+              {id:"spinte_inc_p_gio", name:"Spinte su panca inclinata 30° (DB)", target:"Petto alto + tricipite", peso:"DB 16 kg (BLK1-3) / 25 kg (BLK4)", note:"NUOVO. Panca a 30°, gomiti a 45°, scendi fino a sentire lo stretch sul petto, pausa 1'' in basso. È la seconda spinta della settimana: prima il petto aveva un solo press. Rec. 90''. A fine BLK3 prova una serie a 25 kg, e da lì decidi se al BLK4 ci passi.", blk:{"1":"2×10 16kg","2":"3×10 16kg","3":"3×12 16kg","4":"3×8 25kg"}, vid:"https://www.youtube.com/results?search_query=incline+dumbbell+press+30+degrees"},
+              {id:"pullover_p_gio", name:"Pullover DB su panca", target:"Dorsale (ampiezza) + petto basso", peso:"DB 16 kg (BLK1-3) / 25 kg (BLK4)", note:"Sostituisce il Rematore 30°: il dorso aveva tre rematori e nessun movimento verticale, e con questa attrezzatura il pullover è l'unico sostituto delle trazioni. Come si fa: sdraiato di schiena sulla panca piana, un solo manubrio tenuto a due mani (palmi contro il disco superiore, pollici incrociati) sopra il petto, braccia quasi tese. Scendi lento ad arco dietro la testa finché senti tirare sotto le ascelle, senza inarcare la schiena né aprire le costole; poi risali tirando con i gomiti fino sopra il petto, non oltre. Gomiti leggermente piegati e fissi per tutto il movimento. Se la spalla dà fastidio in fondo, accorcia la discesa. Rec. 75''.", blk:{"1":"2×12 16kg","2":"3×12 16kg","3":"3×15 16kg","4":"3×10 25kg"}, vid:"https://www.youtube.com/results?search_query=dumbbell+pullover+tecnica"},
             ]},
 
           { giorno:"VENERDÌ – Mattina", sessione:"bb_mat_ven", colore:"#0a0a1a",
@@ -764,8 +774,8 @@ const SCHEDE = {
               {id:"alzlat_p_ven", name:"Alzate Laterali panca 60-70°", target:"Deltoide medio", peso:"DB 6 kg (BLK1-2) / 10 kg (BLK3-4)", note:"Chiusura settimanale spalle. Rec. 60''.", blk:{"1":"2×12 6kg","2":"3×12 6kg","3":"3×10 10kg","4":"3×12 10kg"}, vid:"https://www.youtube.com/watch?v=3VcKaXpzqRo"},
               {id:"crocinv_p_ven", name:"Croci Inverse panca 30-40°", target:"Deltoide posteriore", peso:"DB 6 kg (BLK1-2) / 10 kg (BLK3-4)", note:"Pancia sulla panca. Rec. 60''.", blk:{"1":"2×12 6kg","2":"3×12 6kg","3":"3×10 10kg","4":"3×12 10kg"}, vid:"https://www.youtube.com/results?search_query=incline+bench+reverse+fly+dumbbell"},
               {id:"croci_p_ven", name:"Croci su panca 0°/30°", target:"Petto isolamento", peso:"DB 10 kg (BLK1-2) / 16 kg (BLK3-4)", note:"Sostituisce il Janicki Fly, che a 6 kg × 6 rip. dava poco stimolo. Gomiti morbidi, arco ampio, stop alla linea delle spalle. I 16 kg dal BLK3. Rec. 60''.", blk:{"1":"2×12 10kg","2":"3×15 10kg","3":"3×8 16kg","4":"3×10 16kg"}, vid:"https://www.youtube.com/watch?v=eozdVDA78K0"},
-              {id:"sumo_p_ven", name:"Stacco Sumo con KB 40", target:"Glutei + adduttori + femorali", peso:"KB 40 kg", note:"NUOVO, al posto di Plank + Crunch. Variante degli stacchi del mattino. Piedi piu' larghi delle spalle, punte in fuori, KB a terra fra i piedi. Scendi portando indietro il bacino e aprendo le ginocchia verso le punte, afferra la maniglia a due mani, schiena neutra; sali spingendo il pavimento e chiudendo coi glutei, senza inarcare in cima. Il busto resta piu' verticale che nel rumeno: meno carico sulla lombare, piu' lavoro per glutei e adduttori. La progressione e' sulle ripetizioni e, dal BLK3, sulla discesa in 3''. Rec. 90''.", blk:{"1":"2×10 KB40","2":"3×10 KB40","3":"3×12 KB40","4":"3×15 KB40"}, vid:"https://www.youtube.com/results?search_query=kettlebell+sumo+deadlift"},
-              {id:"bulg_p_ven", name:"Squat Bulgaro con DB — busto in avanti", target:"Glutei + quadricipiti", peso:"DB 16 kg (BLK1-3) / 25 kg (BLK4)", note:"NUOVO, prende il posto del Goblet Squat del mattino: copre i quadricipiti e in piu' i glutei. Collo del piede posteriore sul bordo della panca, passo lungo. Un manubrio nella mano opposta alla gamba avanti, l'altra mano al muro: cosi' non si sbilancia. Busto inclinato in avanti di circa 30°: sposta il lavoro dal quadricipite al gluteo. Scendi finche' la coscia avanti e' parallela, spingi dal tallone. Prima tutte le ripetizioni con una gamba, poi l'altra. No myo-rep. Rec. 60'' dopo le due gambe.", blk:{"1":"2×8xlato 16kg","2":"3×8xlato 16kg","3":"3×10xlato 16kg","4":"3×8xlato 25kg"}, vid:"https://www.youtube.com/watch?v=2C-uNgKwPLE"},
+              {id:"sumo_p_ven", name:"Stacco Sumo con KB 40", target:"Glutei + adduttori + femorali", peso:"KB 40 kg", note:"NUOVO, al posto di Plank + Crunch. Variante degli stacchi del mattino. Piedi più larghi delle spalle, punte in fuori, KB a terra fra i piedi. Scendi portando indietro il bacino e aprendo le ginocchia verso le punte, afferra la maniglia a due mani, schiena neutra; sali spingendo il pavimento e chiudendo coi glutei, senza inarcare in cima. Il busto resta più verticale che nel rumeno: meno carico sulla lombare, più lavoro per glutei e adduttori. La progressione è sulle ripetizioni e, dal BLK3, sulla discesa in 3''. Rec. 90''.", blk:{"1":"2×10 KB40","2":"3×10 KB40","3":"3×12 KB40","4":"3×15 KB40"}, vid:"https://www.youtube.com/results?search_query=kettlebell+sumo+deadlift"},
+              {id:"bulg_p_ven", name:"Squat Bulgaro con DB — busto in avanti", target:"Glutei + quadricipiti", peso:"DB 16 kg (BLK1-3) / 25 kg (BLK4)", note:"NUOVO, prende il posto del Goblet Squat del mattino: copre i quadricipiti e in più i glutei. Collo del piede posteriore sul bordo della panca, passo lungo. Un manubrio nella mano opposta alla gamba avanti, l'altra mano al muro: così non si sbilancia. Busto inclinato in avanti di circa 30°: sposta il lavoro dal quadricipite al gluteo. Scendi finché la coscia avanti è parallela, spingi dal tallone. Prima tutte le ripetizioni con una gamba, poi l'altra. No myo-rep. Rec. 60'' dopo le due gambe.", blk:{"1":"2×8xlato 16kg","2":"3×8xlato 16kg","3":"3×10xlato 16kg","4":"3×8xlato 25kg"}, vid:"https://www.youtube.com/watch?v=2C-uNgKwPLE"},
             ]},
 
         ]
@@ -904,7 +914,7 @@ const SCHEDE = {
             note:"EMOM TacFit + WOD Ripetizioni",
             exs:[
               {id:"tf_emom", name:"EMOM – Swing/Snatch/Affondi", target:"Resistenza + coord.", peso:"Una clava sola: Swing 12.5 kg a due mani · Snatch 7.5 kg a una mano · Affondi a corpo libero", note:"1' Swing · 1' Snatch alternando la mano a ogni ripetizione · 1' Affondi · 1' Riposo attivo. Ripeti per i minuti del BLK.", blk:{"1":"EMOM 16min · una clava: swing 12.5, snatch 7.5","2":"EMOM 20min · una clava: swing 12.5, snatch 7.5","3":"EMOM 28min · una clava: swing 12.5, snatch 7.5","4":"EMOM 28min · una clava: swing 12.5, snatch 7.5"}, vid:"https://www.youtube.com/results?search_query=clubbell+swing+emom"},
-              {id:"wod_rep", name:"WOD ripetizioni: Swipe · Cast&Press · Shoulder Park · Barbarian", target:"Volume clave – benchmark", peso:"Leggeri (BLK1-3): Swipe una clava da 7.5 · Cast&Press due clave da 5 · Shoulder Park una clava da 12.5 · Barbarian una clava da 7.5 kg. Pesanti (BLK4): Swipe una clava da 12.5 · Cast&Press due clave da 7.5 · Shoulder Park una clava da 12.5 · Barbarian una clava da 12.5 kg", note:"Stesse impugnature degli esercizi del lunedi' e del martedi'. Le ripetizioni del BLK sono per ogni esercizio. Blocchi da 10, riposa 30'' tra blocchi. Registra tempo totale.", blk:{"1":"25 rip. pesi leggeri","2":"35 rip. pesi leggeri","3":"50 rip. pesi leggeri","4":"50 rip. pesi pesanti"}, vid:"https://www.youtube.com/results?search_query=clubbell+swipe+cast+shoulder+park+barbarian"},
+              {id:"wod_rep", name:"WOD ripetizioni: Swipe · Cast&Press · Shoulder Park · Barbarian", target:"Volume clave – benchmark", peso:"Leggeri (BLK1-3): Swipe una clava da 7.5 · Cast&Press due clave da 5 · Shoulder Park una clava da 12.5 · Barbarian una clava da 7.5 kg. Pesanti (BLK4): Swipe una clava da 12.5 · Cast&Press due clave da 7.5 · Shoulder Park una clava da 12.5 · Barbarian una clava da 12.5 kg", note:"Stesse impugnature degli esercizi del lunedì e del martedì. Le ripetizioni del BLK sono per ogni esercizio. Blocchi da 10, riposa 30'' tra blocchi. Registra tempo totale.", blk:{"1":"25 rip. pesi leggeri","2":"35 rip. pesi leggeri","3":"50 rip. pesi leggeri","4":"50 rip. pesi pesanti"}, vid:"https://www.youtube.com/results?search_query=clubbell+swipe+cast+shoulder+park+barbarian"},
             ] },
         ]
       }
@@ -993,7 +1003,7 @@ const EX_SCHEDE = (()=>{
 // mod: quando hai cambiato blocco, target, inizio, eccezioni. Fra telefono,
 // backup e PC vince il cambio piu' recente.
 let S={block:1,week:1,target:4,inizio:'',sessions:[],exBLK:{},deleted:[],days:{},mod:{},corpo:{}};
-const VERSIONE='2026-12-24.17';   // la aggiorna  node controlla.js --versione
+const VERSIONE='2026-12-24.18';   // la aggiorna  node controlla.js --versione
 const IMPOSTAZIONI=['block','target','inizio','exBLK'];
 const LIM={block:[1,4],target:[1,8]};
 function valida(k,v){return LIM[k]?Number.isInteger(v)&&v>=LIM[k][0]&&v<=LIM[k][1]:k==='inizio'?dataValida(v):!!v&&typeof v==='object'&&!Array.isArray(v);}
@@ -1466,32 +1476,24 @@ function togliGiorno(){
 // ══════════════════════════════════════════════════════════
 //  SCHEDE
 // ══════════════════════════════════════════════════════════
+function tastoScheda(nome,cls,on,fai){
+  const b=document.createElement('button');
+  b.className=cls+(on?' on':''); b.setAttribute('aria-pressed',on);
+  b.textContent=nome; b.onclick=fai; return b;
+}
 function buildTopTabs(){
   const el=document.getElementById('topTabs'); el.innerHTML='';
-  Object.keys(SCHEDE).forEach(k=>{
-    const s=SCHEDE[k];
-    const b=document.createElement('button');
-    b.className='top-tab'+(k===curTopTab?' active':'');
-    b.textContent=s.icon+' '+k;
-    b.onclick=()=>{curTopTab=k;curSubTab=Object.keys(SCHEDE[k].subs)[0];ricordaTab();buildTopTabs();};
-    el.appendChild(b);
-  });
+  // "TacFit/Clubbell" intero su un telefono stretto non ci sta.
+  Object.keys(SCHEDE).forEach(k=>el.appendChild(tastoScheda(k.split('/')[0],'',k===curTopTab,
+    ()=>{curTopTab=k;curSubTab=Object.keys(SCHEDE[k].subs)[0];ricordaTab();buildTopTabs();})));
   buildSubTabs();
 }
 
 function buildSubTabs(){
-  const subs=SCHEDE[curTopTab].subs;
-  const keys=Object.keys(subs);
-  const el=document.getElementById('subTabs');
-  if(keys.length<=1){el.style.display='none';curSubTab=keys[0];renderSchedaContent();return;}
-  el.style.display='flex'; el.innerHTML='';
-  keys.forEach(k=>{
-    const b=document.createElement('button');
-    b.className='sub-tab'+(k===curSubTab?' active':'');
-    b.textContent=subs[k].icon+' '+k.split('–')[0].trim();
-    b.onclick=()=>{curSubTab=k;ricordaTab();buildSubTabs();};
-    el.appendChild(b);
-  });
+  const keys=Object.keys(SCHEDE[curTopTab].subs);
+  const el=document.getElementById('subTabs'); el.innerHTML='';
+  el.hidden=keys.length<2; if(el.hidden) curSubTab=keys[0];
+  else keys.forEach(k=>el.appendChild(tastoScheda(k,'pillola',k===curSubTab,()=>{curSubTab=k;ricordaTab();buildSubTabs();})));
   renderSchedaContent();
 }
 
@@ -1515,35 +1517,12 @@ function setExBLK(exId,n){
   segnaMod('exBLK'); save();
   aggiornaEccezioni();
   aggiornaLogBLK();
-  // update only the BLK buttons and meta for this exercise, no full re-render
-  const row=document.getElementById('exrow_'+exId);
-  if(!row)return;
-  const blkColors={1:"var(--kt1)",2:"var(--kt2)",3:"var(--kt3)",4:"var(--kt4)"};
-  const curB=String(n);
-  // update meta (series value)
-  const scheda=SCHEDE[curTopTab];
-  const sub=scheda.subs[curSubTab];
-  // find ex object
-  let exObj=null;
-  for(const g of sub.giorni){
-    for(const e of g.exs){
-      const obj=typeof e==='string'?EX[e]:e;
-      if(obj&&obj.id===exId){exObj=obj;break;}
-    }
-    if(exObj)break;
-  }
-  if(!exObj)return;
-  const val=exObj.blk?exObj.blk[curB]:'—';
-  const metaEl=row.querySelector('.ex-row-meta strong');
-  if(metaEl)metaEl.textContent=val;
-  // update BLK buttons
-  row.querySelectorAll('.ex-row-blk').forEach(btn=>{
-    const k=btn.dataset.blk;
-    const active=(k===curB);
-    // 'var(--k1)20' non e' un colore: la dichiarazione veniva scartata e
-    // i badge non attivi restavano trasparenti.
-    btn.style.background=active?`var(--kb${k})`:'var(--bg2)';
-    btn.style.border=(active?'2px':'1px')+` solid var(--k${k})`;
+  // Si aggiornano solo i tasti e la riga delle serie, senza ridisegnare la pagina.
+  const row=document.getElementById('exrow_'+exId); if(!row)return;
+  row.querySelectorAll('.ex-row-blk').forEach(b=>{
+    const k=b.dataset.blk, on=k===String(n);
+    b.classList.toggle('on',on); b.style.background=on?`var(--k${k})`:''; b.setAttribute('aria-pressed',on);
+    if(on){const o=row.querySelector('.ex-row-ora'); o.textContent=b.lastChild.textContent; o.style.color=`var(--kt${k})`;}
   });
 }
 
@@ -1564,72 +1543,67 @@ function normalizzaExBLK(){
 function aggiornaEccezioni(){
   const el=document.getElementById('blkEcc'); if(!el) return;
   const n=Object.keys((S.exBLK&&S.exBLK[exKey()])||{}).length;
-  el.innerHTML=n?`${n} ${n===1?'esercizio segue':'esercizi seguono'} un BLK diverso · <a href="#" onclick="riallineaBLK();return false" style="color:var(--forte)">Riporta tutti al Blocco ${S.block}</a>`:
-    'Clicca BLK su un esercizio per cambiarlo singolarmente';
+  el.innerHTML=n?`<div class="avviso"><span>${n} ${n===1?'esercizio segue':'esercizi seguono'} un altro BLK</span>
+    <button class="btn btn-ghost btn-sm" onclick="riallineaBLK()">Riporta tutti al Blocco ${S.block}</button></div>`:
+    '<div class="t2" style="margin-top:10px">Tocca un BLK per cambiarlo solo a quell\'esercizio.</div>';
 }
 function riallineaBLK(){
   if(S.exBLK) delete S.exBLK[exKey()];
   segnaMod('exBLK'); save(); renderSchedaContent(); aggiornaLogBLK();
-  toast('Tutti gli esercizi al Blocco '+S.block+' ✓');
+  toast('Tutti gli esercizi al Blocco '+S.block);
 }
 
+// "LUNEDÌ – Mattina" si legge "Lunedì mattina".
+function nomeGiorno(g){const t=g.replace(/\s+[—–]\s+/g,' ').toLowerCase();return t[0].toUpperCase()+t.slice(1);}
+// La riga sotto il giorno, senza emoji. Nel CrossFit comincia con quanto caricare
+// le gambe ("⚠️ GAMBE LEGGERE — ..."): diventa un'etichetta a parte, arancione se
+// ci vanno piano.
+function notaGiorno(n){
+  const t=n.replace(/[\p{Extended_Pictographic}\uFE0F]+\s*/gu,''), [capo,...resto]=t.split(/\s+[—–]\s+/);
+  if(!/GAMBE|gambe/.test(capo)||!resto.length) return `<span class="t2">${esc(nomeEs(t))}</span>`;
+  const c=capo.toLowerCase();
+  return `<span class="gambe${/leggere/.test(c)?' piano':''}">${esc(c[0].toUpperCase()+c.slice(1))}</span><span class="t2">${esc(resto.join(', '))}</span>`;
+}
+
+// I giorni e le note partono chiusi. Quello che apri resta aperto se la pagina si
+// ridisegna, ma solo per la scheda che stai guardando: cambiandola si riparte.
 let lastSchedaKey='';
+const APERTI=new Set();
 function renderSchedaContent(){
-  const scheda=SCHEDE[curTopTab];
-  let sub=scheda.subs[curSubTab]; if(!sub){curSubTab=Object.keys(scheda.subs)[0]; sub=scheda.subs[curSubTab];}
-  const blkColors={1:"var(--kt1)",2:"var(--kt2)",3:"var(--kt3)",4:"var(--kt4)"};
+  const subs=SCHEDE[curTopTab].subs;
+  if(!subs[curSubTab]) curSubTab=Object.keys(subs)[0];
+  const sub=subs[curSubTab];
+  if(exKey()!==lastSchedaKey) APERTI.clear();
+  lastSchedaKey=exKey();
 
-  // I giorni partono chiusi: si apre solo quello che serve. Restano aperti
-  // quelli aperti a mano, ma solo ridisegnando la stessa scheda: "LUNEDÌ –
-  // Mattina" esiste sia in BB Doppio sia in CrossFit, e cambiando scheda
-  // si sarebbe aperto da solo.
-  const openDays=new Set();
-  const schedaKey=curTopTab+' | '+curSubTab;
-  if(schedaKey===lastSchedaKey) document.querySelectorAll('.day-scheda-body.open').forEach(el=>{
-    openDays.add(el.previousElementSibling.querySelector('.day-scheda-title').textContent);
-  });
-  lastSchedaKey=schedaKey;
-
-  let html=`<div class="card" style="padding:12px 14px;margin-bottom:10px">
-    <div style="font-size:12px;color:var(--muted)">${sub.desc}</div>
-    <div style="font-size:12px;margin-top:4px">Blocco globale: <strong style="color:${blkColors[S.block]}">Blocco ${S.block}</strong> · <span id="blkEcc" style="color:var(--muted);font-size:11px"></span></div>
+  let html=`<div class="card">
+    <div class="blocco-ora">${discoFaccia(S.block)}<div><b>Blocco ${S.block}</b><div class="t2">Si cambia per tutti da Setup</div></div></div>
+    <div class="t2" style="margin-top:10px">${esc(sub.desc)}</div>
+    <div id="blkEcc"></div>
   </div>`;
 
   sub.giorni.forEach(g=>{
-    const exObjs=g.exs.map(e=>typeof e==='string'?EX[e]:e).filter(Boolean);
-    const isOpen=openDays.has(g.giorno);
+    const exs=g.exs.map(e=>typeof e==='string'?EX[e]:e).filter(Boolean), aperto=APERTI.has(g.sessione);
     html+=`<div class="day-scheda">
-      <div class="day-scheda-hdr" onclick="toggleDay(this)">
-        <div>
-          <div class="day-scheda-title">${g.giorno}</div>
-          <div class="day-scheda-sub">${g.note}</div>
-        </div>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
-      </div>
-      <div class="day-scheda-body${isOpen?' open':''}">`;
-
-    exObjs.forEach(ex=>{
-      const curB=getExBLK(ex.id);
-      const cur=ex.blk?ex.blk[curB]:'—';
-      html+=`<div class="ex-row" id="exrow_${ex.id}">
-        <div class="ex-row-name">${ex.name}</div>
-        <div class="ex-row-meta">${ex.target} · <strong style="color:var(--forte)">${cur}</strong> · ${ex.peso}</div>
-        <div style="display:flex;gap:10px;align-items:center;margin-top:6px;flex-wrap:wrap">
-          <div onclick="toggleNote(this)" style="cursor:pointer;display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--muted)">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-            <span class="note-lbl">Nascondi note</span>
-          </div>
-          ${linkVid(ex)}
-        </div>
-        <div class="ex-row-note">${ex.note}</div>
-        ${ex.blk?`<div style="margin-top:6px;display:flex;gap:5px;flex-wrap:wrap">${Object.entries(ex.blk).map(([k,v])=>`<span class="ex-row-blk" data-blk="${k}" style="background:${k===curB?`var(--kb${k})`:'var(--bg2)'};color:${blkColors[k]};border:${k===curB?'2px':'1px'} solid var(--k${k});cursor:pointer" onclick="setExBLK('${ex.id}',${k})">BLK${k}: ${v}</span>`).join('')}</div>`:''}
-      </div>`;
-    });
-    html+='</div></div>';
+      <button class="day-scheda-hdr" aria-expanded="${aperto}" onclick="toggleDay(this,'${g.sessione}')">
+        <span><span class="day-scheda-title">${esc(nomeGiorno(g.giorno))}<small>${quante(exs.length,'esercizio','esercizi')}</small></span>${notaGiorno(g.note)}</span>${icona('dx')}
+      </button>
+      <div class="day-scheda-body${aperto?' open':''}">${exs.map(rigaScheda).join('')}</div></div>`;
   });
 
   document.getElementById('schedaContent').innerHTML=html;
   aggiornaEccezioni();
+}
+function rigaScheda(ex){
+  const b=getExBLK(ex.id), blk=Object.entries(ex.blk||{}), nota=APERTI.has(ex.id);
+  return `<div class="ex-row" id="exrow_${ex.id}">
+    <div class="t1">${esc(nomeEs(ex.name))}</div>
+    <div class="ex-row-ora" style="color:var(--kt${b})">${esc((ex.blk||{})[b]||'')}</div>
+    <div class="t2">${esc([nomeEs(ex.target),pesoScheda(ex)].filter(Boolean).join(' · '))}</div>
+    <div class="riga-ex">${linkVid(ex)}${ex.note?`<button class="come" aria-expanded="${nota}" onclick="toggleNote(this,'${ex.id}')">Come si fa${icona('dx')}</button>`:''}</div>
+    <div class="ex-row-note"${nota?'':' hidden'}>${esc(ex.note)}</div>
+    <div class="blk-tasti${blk.some(([,v])=>v.length>20)?' lunghi':''}">${blk.map(([k,v])=>`<button class="ex-row-blk${k===b?' on':''}" data-blk="${k}" aria-pressed="${k===b}"${k===b?` style="background:var(--k${k})"`:''} onclick="setExBLK('${ex.id}',${k})"><small>BLK${k}</small><span>${esc(v)}</span></button>`).join('')}</div>
+  </div>`;
 }
 
 // Il link alla tecnica c'era nei dati (campo vid) da sempre, ma non veniva
@@ -1642,8 +1616,9 @@ function linkVid(ex){
     'Tecnica</a>';
 }
 
-function toggleDay(hdr){hdr.nextElementSibling.classList.toggle('open');}
-function toggleNote(btn){const note=btn.parentElement.nextElementSibling;const closed=note.classList.toggle('closed');btn.querySelector('.note-lbl').textContent=closed?'Mostra note':'Nascondi note';}
+function apriChiudi(tasto,k){const su=!APERTI.has(k);APERTI[su?'add':'delete'](k);tasto.setAttribute('aria-expanded',su);return su;}
+function toggleDay(hdr,k){hdr.nextElementSibling.classList.toggle('open',apriChiudi(hdr,k));}
+function toggleNote(btn,id){btn.parentElement.nextElementSibling.hidden=!apriChiudi(btn,id);}
 
 // ══════════════════════════════════════════════════════════
 //  LOG
